@@ -1,7 +1,7 @@
 # Fiskarnas Planet
 
 Two 3D sea games and the small web site that hosts them. The built site lives in `/docs` and is served by
-GitHub Pages at https://aliteex55-bit.github.io/wiwi/.
+GitHub Pages at https://aliteex55-bit.github.io/wiwi/docs/.
 
 | Folder | What it is |
 |---|---|

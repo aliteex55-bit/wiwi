@@ -2,7 +2,7 @@
 import pathlib, shutil, json, base64, re
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'site'
-BASE = 'https://aliteex55-bit.github.io/wiwi/'
+BASE = 'https://aliteex55-bit.github.io/wiwi/docs/'
 RESET = ':root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}'
 def head(title, desc, path, img):
     return ('<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
