@@ -1,0 +1,159 @@
+
+<canvas id="sea" role="img" aria-label="Fiskarnas Planet"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="floats" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div class="hud-in">
+    <div class="h-left">
+      <div class="h-row">
+        <div id="hPort" class="port" aria-hidden="true"></div>
+        <div class="h-sc">
+          <div class="score"><span id="hScore">0</span><span id="hMult" class="mult" hidden>×2</span></div>
+          <div class="bar combo"><i id="hCombo"></i></div>
+        </div>
+      </div>
+      <div class="lvl">
+        <span id="hLvl"></span>
+        <div class="bar"><i id="hGrow"></i></div>
+        <span id="hNext" class="nx"></span>
+      </div>
+      <div id="hFx" class="fx"></div>
+      <div id="hTarget" class="target" hidden></div>
+    </div>
+    <div class="h-mid">
+      <div id="hTime" class="time">1:30</div>
+      <div class="h-btns">
+        <button id="bSound" class="icon" type="button" aria-label="Ljud"></button>
+        <button id="bQuit" class="icon" type="button" aria-label="Avsluta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <ol id="hRank" class="rank"></ol>
+    <div id="hFeed" class="feed" aria-live="off"></div>
+    <span id="keyHint" class="keyhint"></span>
+    <button id="bLook" class="look" type="button"></button>
+    <button id="bAbility" class="ability" type="button"><span><span id="abIcon"></span><small id="abName"></small></span></button>
+  </div>
+</div>
+
+<div id="banner" aria-live="polite"></div>
+<div id="count" hidden></div>
+
+<main id="menu" class="screen">
+  <div class="menu-grid">
+    <figure class="poster" id="stage">
+      <img id="heroImg" src="hero.webp" width="1024" height="1192" alt="">
+    </figure>
+    <div class="panel wrap">
+      <h1 class="logo"><img src="logo.webp" width="880" height="267" alt="Fiskarnas Planet"></h1>
+
+      <section id="chalBox" class="chal" hidden>
+        <h2 id="chalTitle"></h2>
+        <ol id="chalBoard" class="board"></ol>
+        <button id="bChalClear" class="linkbtn" type="button"></button>
+      </section>
+
+      <section>
+        <h2 class="label" id="pickLabel"></h2>
+        <div class="chars" role="radiogroup" aria-labelledby="pickLabel">
+          <button class="char" type="button" role="radio" data-ch="0" style="--skin:#4d626f"><span class="face"><img src="f0.webp" alt=""></span><span></span></button>
+          <button class="char" type="button" role="radio" data-ch="1" style="--skin:#55654f"><span class="face"><img src="f1.webp" alt=""></span><span></span></button>
+          <button class="char" type="button" role="radio" data-ch="2" style="--skin:#8a7354"><span class="face"><img src="f2.webp" alt=""></span><span></span></button>
+          <button class="char" type="button" role="radio" data-ch="3" style="--skin:#d8742c"><span class="face"><img src="f3.webp" alt=""></span><span></span></button>
+        </div>
+        <p id="abil" class="abil"></p>
+      </section>
+
+      <label class="name">
+        <span class="label" id="nameLabel" style="margin:0"></span>
+        <input id="inName" class="field" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      </label>
+
+      <div class="cta">
+        <button id="bPlay" class="btn primary" type="button"></button>
+        <button id="bLive" class="btn second" type="button" hidden><i class="dot"></i><span id="liveLabel"></span><span id="liveN" class="count-n"></span></button>
+      </div>
+      <p id="liveHint" class="hint" hidden></p>
+      <p id="padLine" class="hint padline" hidden></p>
+
+      <details class="code" id="codeBox">
+        <summary id="codeSum"></summary>
+        <form id="fCode" novalidate>
+          <input id="inCode" class="field" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+          <button id="bCode" class="btn primary" type="submit"></button>
+        </form>
+        <p id="codeErr" class="err" hidden></p>
+      </details>
+
+      <ul class="how">
+        <li><i class="i-eat"></i><span id="how1"></span></li>
+        <li><i class="i-run"></i><span id="how2"></span></li>
+        <li><i class="i-win"></i><span id="how3"></span></li>
+        <li><i></i><span id="how4"></span></li>
+      </ul>
+
+      <div class="opts">
+        <span id="bestLine" class="best"></span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <button id="bInv" class="chip" type="button"></button>
+          <button id="bSound2" class="chip" type="button"></button>
+          <button id="bLang" class="chip" type="button"></button>
+        </span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section id="lobby" class="screen" hidden>
+  <div class="sheet wrap">
+    <div class="card">
+      <h2><span id="lobTitle"></span><small id="lobSub"></small></h2>
+      <ul id="lobPeers" class="peers"></ul>
+      <p id="lobEmpty" class="empty" hidden></p>
+      <p id="lobStatus" class="note" hidden></p>
+      <div class="row">
+        <button id="bLobStart" class="btn primary" type="button"></button>
+        <button id="bLobBack" class="btn ghost" type="button"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="screen" hidden>
+  <div class="sheet wrap">
+    <figure id="resStage" class="res-stage" aria-hidden="true"></figure>
+    <div class="card">
+      <h2><span id="resTitle"></span><small id="resSub"></small></h2>
+      <div id="resPodium" class="podium"></div>
+      <ol id="resAlso" class="also" hidden></ol>
+      <dl id="resStats" class="stats"></dl>
+      <section id="resChal" class="chal" hidden>
+        <h2 id="resChalTitle"></h2>
+        <ol id="resBoard" class="board"></ol>
+      </section>
+      <p id="resVerdict" class="verdict" hidden></p>
+      <div class="row">
+        <button id="bAgain" class="btn primary" type="button"></button>
+        <button id="bShare" class="btn second" type="button"></button>
+      </div>
+      <div id="shareBox" class="share" hidden>
+        <p id="shareNote" class="note"></p>
+        <textarea id="shareText" readonly rows="4"></textarea>
+      </div>
+      <button id="bMenu" class="btn ghost" type="button"></button>
+    </div>
+  </div>
+</section>
+
+<div id="quit" class="modal" hidden>
+  <div class="card">
+    <h2 id="quitTitle"></h2>
+    <div class="row">
+      <button id="bQuitNo" class="btn primary" type="button"></button>
+      <button id="bQuitYes" class="btn ghost" type="button"></button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03131d">
+<title>Fiskarnas Planet</title>
+<meta name="description" content="Två havsspel i 3D. Skicka länken till en kompis och spela live.">
+<meta property="og:title" content="Fiskarnas Planet">
+<meta property="og:description" content="Två havsspel i 3D. Skicka länken till en kompis och spela live.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aliteex55-bit.github.io/wiwi/skatt/cover.jpg">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Titan+One&display=swap">
+<style>
+/* One column: the lettering, the invite line, then the two games as big cards (side by side when there is room). */
+:root {
+  --abyss: #03131d; --deep: #0a3346; --sun: #7fe3df; --cream: #f6ecd0; --gold: #ff9a2a; --gold-dk: #c4610c; --ink: #06202c; --danger: #ff5148;
+  --line: rgba(246, 236, 208, .18);
+  --font-display: "Titan One", "Arial Black", Impact, system-ui, sans-serif;
+  --font-ui: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--cream); font: 700 15px/1.45 var(--font-ui);
+  background: radial-gradient(120% 70% at 50% -10%, #17788f 0, #0a4257 38%, var(--abyss) 78%) fixed var(--abyss);
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  max-width: 940px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 28px) calc(env(safe-area-inset-bottom, 0px) + 32px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1 { margin: 0; line-height: 0; text-align: center; }
+h1 img { width: min(100%, 420px); height: auto; filter: drop-shadow(0 3px 0 rgba(3, 19, 29, .75)) drop-shadow(0 12px 22px rgba(3, 19, 29, .55)); }
+.lead { margin: -8px auto 0; max-width: 52ch; text-align: center; font-size: 16px; color: rgba(246, 236, 208, .88); text-wrap: balance; }
+.invite { display: grid; gap: 8px; padding: 14px; border: 2px solid var(--line); border-radius: 18px; background: rgba(6, 32, 44, .7); }
+.invite b { font: 400 13px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); background: rgba(3, 19, 29, .6); color: var(--cream); font: 800 13.5px/1 var(--font-ui); }
+.row button { flex: none; height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--gold); color: var(--ink); font: 400 15px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 0 var(--gold-dk); }
+.row button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-dk); }
+.invite p { margin: 0; font-size: 13px; color: rgba(246, 236, 208, .7); }
+.games { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.game { display: grid; grid-template-rows: auto 1fr; border-radius: 22px; overflow: hidden; background: rgba(6, 32, 44, .92); border: 2px solid var(--line); color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
+.game:hover, .game:focus-visible { transform: translateY(-4px); border-color: var(--gold); outline: none; }
+.game img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.game div { display: grid; gap: 6px; padding: 14px 16px 16px; align-content: start; }
+.game small { font: 400 11.5px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--sun); }
+.game h2 { margin: 0; font: 400 26px/1.05 var(--font-display); letter-spacing: .03em; text-transform: uppercase; }
+.game p { margin: 0; font-size: 14px; color: rgba(246, 236, 208, .82); }
+.game span { justify-self: start; margin-top: 6px; padding: 9px 18px 10px; border-radius: 12px; background: var(--gold); color: var(--ink); font: 400 17px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; box-shadow: 0 4px 0 var(--gold-dk); }
+footer { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: rgba(246, 236, 208, .6); }
+footer button { background: none; border: 0; padding: 0; color: var(--sun); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="skatt/logo.webp" alt="Fiskarnas Planet" width="880" height="267"></h1>
+  <p class="lead" data-t="lead"></p>
+  <section class="invite" aria-labelledby="invT">
+    <b id="invT" data-t="inv"></b>
+    <div class="row"><input id="link" readonly aria-labelledby="invT"><button id="copy" type="button" data-t="copy"></button></div>
+    <p data-t="how"></p>
+  </section>
+  <section class="games">
+    <a class="game" id="g1" href="skatt/">
+      <img src="skatt/cover.jpg" alt="" width="1200" height="630">
+      <div><small data-t="g1k"></small><h2 data-t="g1n"></h2><p data-t="g1d"></p><span data-t="play"></span></div>
+    </a>
+    <a class="game" id="g2" href="klassisk/">
+      <img src="klassisk/hero.webp" alt="" width="1024" height="576" style="object-position:50% 18%">
+      <div><small data-t="g2k"></small><h2 data-t="g2n"></h2><p data-t="g2d"></p><span data-t="play"></span></div>
+    </a>
+  </section>
+  <footer><span data-t="foot"></span><button id="lang" type="button"></button></footer>
+</main>
+<script>
+(() => {
+  const T = {
+    sv: { lead: 'Två havsspel i 3D. Spela själv mot datorfiskar, eller skicka länken till en kompis och spela live.', inv: 'Spela med kompisar', copy: 'Kopiera', how: 'Alla som öppnar samma länk hamnar i samma rum. Välj samma spel och tryck på Live i menyn.',
+      g1k: 'Nytt · fysik · skattjakt', g1n: 'Skattbråket', g1d: 'Simma fritt, släpa kistor till jättemusslan, ramma, bit tag och släng iväg de andra.', g2k: 'Originalet', g2n: 'Ät och väx', g2d: 'Ät allt som är mindre än du, fly från allt som är större. Flest poäng på 90 sekunder vinner.',
+      play: 'Spela', foot: 'Inget konto behövs. Fungerar med mus, tangentbord, handkontroll och pekskärm.', lang: 'English', done: 'Kopierat' },
+    en: { lead: 'Two 3D sea games. Play alone against computer fish, or send the link to a friend and play live.', inv: 'Play with friends', copy: 'Copy', how: 'Everyone who opens the same link lands in the same room. Pick the same game and press Live in its menu.',
+      g1k: 'New · physics · treasure', g1n: 'Treasure Brawl', g1d: 'Swim free, drag chests to the giant clam, ram, bite and fling the others around.', g2k: 'The original', g2n: 'Eat and grow', g2d: 'Eat everything smaller than you, flee everything bigger. Most points in 90 seconds wins.',
+      play: 'Play', foot: 'No account needed. Works with mouse, keyboard, controller and touch.', lang: 'Svenska', done: 'Copied' },
+  };
+  let lang; try { lang = localStorage.getItem('fb_lang'); lang = lang ? JSON.parse(lang) : null; } catch { lang = null; }
+  if (lang !== 'sv' && lang !== 'en') lang = (navigator.language || 'sv').toLowerCase().startsWith('sv') ? 'sv' : 'en';
+  const qs = new URLSearchParams(location.search);
+  let code = (qs.get('rum') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  if (!code) { const abc = 'abcdefghjkmnpqrstuvwxyz23456789'; for (let i = 0; i < 6; i++) code += abc[Math.floor(Math.random() * abc.length)]; try { history.replaceState(null, '', location.pathname + '?rum=' + code); } catch { /* fine */ } }
+  const url = location.origin + location.pathname + '?rum=' + code;
+  const link = document.getElementById('link'); link.value = url; link.addEventListener('focus', () => link.select());
+  document.getElementById('g1').href = 'skatt/?rum=' + code; document.getElementById('g2').href = 'klassisk/?rum=' + code;
+  function paint() { document.documentElement.lang = lang; for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[lang][e.dataset.t]; document.getElementById('lang').textContent = T[lang].lang; }
+  document.getElementById('lang').addEventListener('click', () => { lang = lang === 'sv' ? 'en' : 'sv'; try { localStorage.setItem('fb_lang', JSON.stringify(lang)); } catch { /* fine */ } paint(); });
+  document.getElementById('copy').addEventListener('click', e => {
+    const b = e.currentTarget, done = ok => { if (ok) { b.textContent = T[lang].done; setTimeout(paint, 1400); } else { link.focus(); link.select(); } };
+    try { navigator.clipboard.writeText(url).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

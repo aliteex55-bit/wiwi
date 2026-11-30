@@ -1,0 +1,35 @@
+// Phone emulation with real touch events: joystick drag, ram tap, bite toggle.  node touch.js
+const { chromium } = require('playwright'); const path = require('path');
+const VENDOR = path.join(__dirname, '..', 'vendor', 'three.min.js'), OUT = path.join(__dirname, '..', 'shots2');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'sv-SE' });
+  const page = await ctx.newPage();
+  await page.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ path: VENDOR, contentType: 'application/javascript' }));
+  await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); });
+  await page.goto('http://127.0.0.1:8766/test.html');
+  await page.waitForFunction(() => window.__fb && window.__fb.V.ready, null, { timeout: 120000 });
+  await page.screenshot({ path: path.join(OUT, 'touch_menu.png') });
+  const box = await page.locator('#bPlay').boundingBox(); console.log('play button on screen without scrolling:', !!box && box.y + box.height <= 390, box && Math.round(box.y));
+  await page.locator('#bPlay').scrollIntoViewIfNeeded(); await page.locator('#bPlay').tap();
+  await page.waitForFunction(() => window.__fb.App.state === 'play' && window.__fb.App.G.t > 4.3, null, { timeout: 240000 });
+  const st = () => page.evaluate(() => { const m = window.__fb.App.me; return { yaw: +m.yaw.toFixed(2), y: +m.body.position.y.toFixed(1), sp: +Math.hypot(m.body.velocity.x, m.body.velocity.y, m.body.velocity.z).toFixed(1), grabBtn: window.__fb.Input.touch.grab, last: window.__fb.Input.last, t: +window.__fb.App.G.t.toFixed(1) }; });
+  const cdp = await ctx.newCDPSession(page);
+  const s0 = await st();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 110, y: 300, id: 1 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 158, y: 300, id: 1 }] });
+  await page.waitForFunction(x => window.__fb.App.G.t > x, s0.t + 1.2, { timeout: 120000 });
+  const s1 = await st();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 110, y: 252, id: 1 }] });
+  await page.waitForFunction(x => window.__fb.App.G.t > x, s1.t + 1.5, { timeout: 120000 });
+  const s2 = await st();
+  await page.screenshot({ path: path.join(OUT, 'touch_play.png') });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.locator('#tbBash').tap(); await sleep(250); const s3 = await st();
+  await page.locator('#tbGrab').tap(); await sleep(150); const s4 = await st();
+  console.log('input kind', s1.last, '| stick right: yaw', s0.yaw, '->', s1.yaw, '| stick up: y', s1.y, '->', s2.y, '| ram tap: speed', s2.sp, '->', s3.sp, '| bite toggled on:', s4.grabBtn);
+  if (errs.length) console.log('ERRORS', [...new Set(errs)].slice(0, 8).join('\n'));
+  await browser.close();
+})();

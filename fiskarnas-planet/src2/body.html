@@ -1,0 +1,101 @@
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="load"><b>Fiskarnas Planet</b><div class="lbar"><i id="loadBar"></i></div><p id="loadMsg">Hämtar fiskarna…</p></div>
+<div id="floats" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div class="hud-in">
+    <div class="h-left">
+      <div class="score"><span id="hScore">0</span><small id="hCarry"></small></div>
+      <div class="lvl"><span id="hLvl"></span><div class="bar"><i id="hGrow"></i></div></div>
+      <div class="bal" id="hBalWrap"><div class="bar"><i id="hBal"></i></div></div>
+    </div>
+    <div class="h-mid">
+      <div class="time" id="hTime" role="timer">2:00</div>
+      <div class="h-btns">
+        <button class="icon" id="bSound" type="button"></button>
+        <button class="icon" id="bPause" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      </div>
+    </div>
+    <ol class="rank" id="hRank"></ol>
+    <div class="feed" id="hFeed" aria-live="polite"></div>
+    <p class="help" id="hHint" hidden></p>
+    <div class="pad left" id="padL"><div class="stick" id="stick"><i id="knob"></i></div></div>
+    <div class="pad right" id="padR">
+      <button class="tb grab" id="tbGrab" type="button"></button>
+      <button class="tb bash" id="tbBash" type="button"></button>
+    </div>
+  </div>
+</div>
+<div id="banner" aria-live="assertive"></div>
+<div id="count" hidden></div>
+
+<main id="menu" class="screen" hidden>
+  <div class="panel">
+    <h1 class="logo"><img src="logo.webp" alt="Fiskarnas Planet" width="880" height="267"><span id="tSub"></span></h1>
+    <p class="chal" id="chalBox" hidden></p>
+    <section>
+      <p class="label" id="lPick"></p>
+      <div class="chars" id="chars" role="radiogroup" aria-labelledby="lPick"></div>
+      <div class="abil" id="abil"></div>
+    </section>
+    <div class="two">
+      <label class="name"><span class="label" id="lName"></span><input class="field" id="inName" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <div>
+        <p class="label" id="lDiff"></p>
+        <div class="seg" id="segDiff" role="radiogroup" aria-labelledby="lDiff">
+          <button type="button" role="radio" data-d="0"></button><button type="button" role="radio" data-d="1"></button><button type="button" role="radio" data-d="2"></button>
+        </div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn primary" id="bPlay" type="button"></button>
+      <button class="btn second" id="bLive" type="button" hidden><i class="dot"></i><span id="tLive"></span></button>
+      <button class="btn second" id="bInvite" type="button" data-invite-copy hidden></button>
+    </div>
+    <p class="hint" id="liveHint" hidden></p>
+    <p class="hint padline" id="padLine" hidden></p>
+    <ul class="how" id="how"></ul>
+    <p class="keys" id="keys"></p>
+    <div class="opts">
+      <span class="best" id="bestLine"></span>
+      <button class="chip" id="bSound2" type="button"></button>
+      <button class="chip" id="bInv" type="button"></button>
+      <button class="chip" id="bLang" type="button"></button>
+      <button class="chip" id="bCred" type="button"></button>
+      <a class="chip" id="aHub" hidden></a>
+    </div>
+  </div>
+</main>
+
+<section id="lobby" class="screen" hidden>
+  <div class="sheet"><div class="card">
+    <h2><span id="lbTitle"></span><small id="lbSub"></small></h2>
+    <ul class="peers" id="lbPeers"></ul>
+    <div class="invite"><input class="field" id="lbLink" data-invite-link readonly><button class="btn ghost" type="button" id="bLbCopy" data-invite-copy></button></div>
+    <p class="hint" id="lbNote"></p>
+    <div class="row"><button class="btn primary" id="bLiveGo" type="button"></button><button class="btn ghost" id="bLiveBack" type="button"></button></div>
+  </div></div>
+</section>
+
+<section id="results" class="screen" hidden>
+  <div class="sheet"><div class="card">
+    <h2><span id="resTitle"></span><small id="resSub"></small></h2>
+    <ol class="ranks" id="resRanks"></ol>
+    <div class="unlock" id="resUnlock" hidden><img id="resUnlockImg" alt=""><div><b id="resUnlockT"></b><span id="resUnlockN"></span></div></div>
+    <p class="verdict" id="resVerdict"></p>
+    <div class="row">
+      <button class="btn primary" id="bAgain" type="button"></button>
+      <button class="btn ghost" id="bMenu" type="button"></button>
+      <button class="btn ghost" id="bShare" type="button"></button>
+    </div>
+    <div class="share" id="shareBox" hidden><textarea id="shareText" readonly></textarea><p class="note" id="shareNote"></p></div>
+  </div></div>
+</section>
+
+<div id="pause" class="modal" hidden>
+  <div class="card center"><h2 id="pzTitle"></h2><div class="row"><button class="btn primary" id="bResume" type="button"></button><button class="btn ghost" id="bQuit" type="button"></button></div></div>
+</div>
+<div id="credits" class="modal" hidden>
+  <div class="card"><h2 id="crTitle"></h2><p id="crIntro"></p><ul class="credits" id="crList"></ul><p id="crLibs"></p><div class="row"><button class="btn ghost" id="bCredClose" type="button"></button></div></div>
+</div>
