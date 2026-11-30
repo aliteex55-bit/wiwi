@@ -17,7 +17,7 @@
   const pid = 'p' + Math.random().toString(36).slice(2, 12);
   const link = () => location.origin + location.pathname + '?rum=' + code;
 
-  let peer = null, isHost = false, hostConn = null, status = 'connecting', dead = false, tries = 0, lastSent = 0, lastHost = 0, joinTimer = 0;
+  let peer = null, isHost = false, hostConn = null, status = 'connecting', dead = false, tries = 0, lastSent = 0, lastHost = 0, joinTimer = 0, joined = false;
   const conns = new Map();            // host only: pid -> { conn, seen }
   const others = new Map();           // pid -> { presence, updatedAt }
   let my = {}, myAt = Date.now();
@@ -85,8 +85,9 @@
     const fail = () => { if (done) return; done = true; clearTimeout(joinTimer); try { p.destroy(); } catch { /* gone already */ } if (peer === p) { peer = null; hostConn = null; dropAll(); setStatus('connecting'); } retry(); };
     p.on('open', () => {
       const c = p.connect(ROOM, { reliable: false, serialization: 'json', metadata: { pid } });
-      joinTimer = setTimeout(() => { if (!hostConn || hostConn !== c) fail(); }, 9000);     // the room's name is taken but nobody answers
-      c.on('open', () => { clearTimeout(joinTimer); peer = p; isHost = false; hostConn = c; lastHost = Date.now(); tries = 0; setStatus('on'); safeSend(c, { k: 's', s: my }); sched(); });
+      // the room's name is taken but nobody answers: give a first join time, a rejoin (the holder just left) much less
+      joinTimer = setTimeout(() => { if (!hostConn || hostConn !== c) fail(); }, joined ? 5000 : 15000);
+      c.on('open', () => { clearTimeout(joinTimer); joined = true; peer = p; isHost = false; hostConn = c; lastHost = Date.now(); tries = 0; setStatus('on'); safeSend(c, { k: 's', s: my }); sched(); });
       c.on('data', m => {
         if (!m || typeof m !== 'object') return; lastHost = Date.now();
         if (m.k === 'w' && Array.isArray(m.all)) { for (const e of m.all) if (Array.isArray(e) && typeof e[0] === 'string' && e[0] !== pid) setOther(e[0].slice(0, 16), e[1]); }
