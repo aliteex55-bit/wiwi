@@ -161,7 +161,12 @@ button { cursor: pointer; }
 .peers li.me { box-shadow: inset 0 0 0 2px var(--gold); }
 .peers img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--teal); }
 .peers .nm { font: 400 15px/1.1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.peers .st { font-size: 12.5px; color: rgba(246, 236, 208, .62); white-space: nowrap; }
+.peers .st { font: 400 12px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: rgba(246, 236, 208, .1); color: rgba(246, 236, 208, .75); }
+.peers li.rd .st { background: var(--kelp); color: var(--ink); }
+.btn.primary.is-ready { background: var(--kelp); box-shadow: 0 5px 0 #6f8f22, 0 14px 24px rgba(0, 0, 0, .35); }
+.away { margin: 0; font-size: 13px; color: rgba(246, 236, 208, .7); }
+#lobby .row .btn.primary { flex-basis: 100%; }
+#lobby .note { font-size: 14px; }
 .empty { margin: 0; padding: 14px; border: 2px dashed var(--line); border-radius: 12px; color: rgba(246, 236, 208, .75); font-size: 14px; text-wrap: balance; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row .btn { flex: 1 1 130px; }
@@ -412,9 +417,11 @@ button { cursor: pointer; }
       <h2><span id="lobTitle"></span><small id="lobSub"></small></h2>
       <ul id="lobPeers" class="peers"></ul>
       <p id="lobEmpty" class="empty" hidden></p>
+      <p id="lobAway" class="away" hidden></p>
       <p id="lobStatus" class="note" hidden></p>
       <div class="row">
         <button id="bLobStart" class="btn primary" type="button"></button>
+        <button id="bLobForce" class="btn ghost" type="button" hidden></button>
         <button id="bLobBack" class="btn ghost" type="button"></button>
       </div>
     </div>
@@ -526,9 +533,11 @@ const STR = {
     share_text: 'Fiskarnas Planet: {n} fick {s} poäng som {c}. Slå det!', share_code: 'Kod: {code}',
     chal_from: 'Utmaning: slå {n} på {s} p', chal_clear: 'Ta bort utmaningen', board: 'Stimmets topplista',
     beat: 'Du slog {n}!', not_beat: '{n} leder fortfarande med {s} p.',
-    lob_title: 'Live', lob_sub: 'Alla som har sidan öppen just nu hamnar i samma hav.',
+    lob_title: 'Live', lob_sub: 'Tryck Redo när du vill köra. Rundan startar när alla i lobbyn är redo.',
     lob_empty: 'Ingen annan är här just nu. Skicka länken till kompisarna och be dem öppna den.',
-    lob_start: 'Starta runda', lob_back: 'Tillbaka', lob_soon: 'En runda är snart slut. Nästa börjar strax.',
+    lob_ready: 'Jag är redo', lob_unready: 'Redo ✓ (ångra)', lob_jump: 'Hoppa in i rundan', lob_force: 'Starta ändå', lob_back: 'Tillbaka', lob_soon: 'En runda är snart slut. Nästa börjar strax.',
+    lob_away: 'Har sidan öppen men är inte i lobbyn: {a}. De måste trycka på Live.', lob_all: 'Alla är redo. Startar…', lob_count: '{r} av {n} är redo.', lob_busy: 'En runda pågår. Du kan hoppa in i den.', lob_playing: 'Spelar just nu: {a}.', lob_old: '{a} har en äldre version av sidan öppen och behöver ladda om den.',
+    st_rd: 'Redo', st_no: 'Inte redo', st_hid: 'Fliken är dold', live_wait: '{a} väntar',
     lob_starting: '{n} startar rundan!', lob_off: 'Live-anslutningen bröts. Du kan fortfarande spela solo.',
     m_t: 'i menyn', m_l: 'redo', m_c: 'startar', m_p: 'spelar', m_d: 'kollar resultatet', m_s: 'spelar solo', you: 'du',
     quit_q: 'Avsluta rundan?', quit_no: 'Fortsätt', quit_yes: 'Avsluta', joined: '{n} hoppade in', key_hint: 'Mellanslag',
@@ -563,9 +572,11 @@ const STR = {
     share_text: 'Fiskarnas Planet: {n} scored {s} points as {c}. Beat that!', share_code: 'Code: {code}',
     chal_from: 'Challenge: beat {n} at {s} pts', chal_clear: 'Remove the challenge', board: 'The shoal leaderboard',
     beat: 'You beat {n}!', not_beat: '{n} still leads with {s} pts.',
-    lob_title: 'Live', lob_sub: 'Everyone who has this page open right now shares one sea.',
+    lob_title: 'Live', lob_sub: 'Press Ready when you want to go. The round starts when everyone in the lobby is ready.',
     lob_empty: 'Nobody else is here right now. Send the link to your friends and ask them to open it.',
-    lob_start: 'Start round', lob_back: 'Back', lob_soon: 'A round is about to end. The next one starts shortly.',
+    lob_ready: 'I am ready', lob_unready: 'Ready ✓ (undo)', lob_jump: 'Jump into the round', lob_force: 'Start anyway', lob_back: 'Back', lob_soon: 'A round is about to end. The next one starts shortly.',
+    lob_away: 'Has the page open but is not in the lobby: {a}. They need to press Live.', lob_all: 'Everyone is ready. Starting…', lob_count: '{r} of {n} are ready.', lob_busy: 'A round is on. You can jump into it.', lob_playing: 'Playing right now: {a}.', lob_old: '{a} has an older version of the page open and needs to reload it.',
+    st_rd: 'Ready', st_no: 'Not ready', st_hid: 'Tab hidden', live_wait: '{a} is waiting',
     lob_starting: '{n} is starting the round!', lob_off: 'The live connection dropped. You can still play solo.',
     m_t: 'in the menu', m_l: 'ready', m_c: 'starting', m_p: 'playing', m_d: 'reading results', m_s: 'playing solo', you: 'you',
     quit_q: 'Quit this round?', quit_no: 'Keep playing', quit_yes: 'Quit', joined: '{n} jumped in', key_hint: 'Space',
@@ -866,6 +877,7 @@ function react(dt, P) {
 // ============================================================ who is swimming
 const G = {
   state: 'menu',        // menu | lobby | count | play | results
+  ready: false,         // in the live lobby: "count me in"
   mode: 'solo',         // solo | live
   seed: 1, id: '', origin: null,
   t0: 0, t: -5,         // round clock: t = (Date.now() - t0) / 1000
@@ -2163,6 +2175,7 @@ const R = (() => {
     causT.value.offset.x += dt * 0.012; causT.value.offset.y += dt * 0.008;
     placeCamera(dt);
     syncNpc(); syncDrifters(); syncHeroes(dt); syncParticles(dt);
+    if (window.__fpNoDraw) return;          // tests can skip the drawing itself
     drawPortrait();
     renderer.render(scene, camera);
     if (portMesh.visible) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(hudScene, hudCam); renderer.autoClear = true; }
@@ -2198,7 +2211,8 @@ const Live = (() => {
 
   function read(r, pr, upd, fresh) {
     const p = pr && typeof pr === 'object' ? pr : {};
-    r.name = clean(p.n); r.ch = num(p.c, 0, 0, 3) | 0; r.mode = str(p.m, 1) || 't';
+    r.name = clean(p.n); r.ch = num(p.c, 0, 0, 3) | 0; r.mode = str(p.m, 1) || 't'; r.hid = p.hd === 1; r.rd = r.mode === 'l' && p.rd === 1 && !r.hid;
+    r.old = (num(p.v, 0, 0, 99) | 0) < 3;          // a page opened before the ready button existed: it has to be reloaded
     const ts = num(p.ts, 0, 0, 1e15);
     if (ts && upd !== r.upd) { r.offs.push(upd - ts); if (r.offs.length > 30) r.offs.shift(); r.off = Math.min(...r.offs); }
     r.upd = upd;
@@ -2255,7 +2269,7 @@ const Live = (() => {
     for (const p of ch.joined) handle(p);
     for (const p of ch.updated) handle(p);
     let s = me + '|';
-    for (const r of peers.values()) s += r.peer + r.name + r.ch + r.mode + r.ri + '|';
+    for (const r of peers.values()) s += r.peer + r.name + r.ch + r.mode + r.ri + (r.rd ? 'R' : '') + (r.hid ? 'H' : '') + (r.old ? 'O' : '') + '|';
     if (s !== sig) { sig = s; UI.liveChanged(); }
     else if (G.state === 'results' && G.mode === 'live') UI.liveScores();
   }
@@ -2293,7 +2307,7 @@ const Live = (() => {
     const now = Date.now(), inRound = G.mode === 'live' && (G.state === 'count' || G.state === 'play'), P = G.me;
     if (!force && now - lastSend < (inRound ? 85 : 1600)) return;
     lastSend = now;
-    const p = { v: 2, n: G.name || '', c: G.ch, m: modeCode(), ts: now };
+    const p = { v: 3, n: G.name || '', c: G.ch, m: modeCode(), ts: now, rd: G.state === 'lobby' && G.ready ? 1 : 0, hd: document.hidden ? 1 : 0 };
     if (inRound && P) {
       if (eatDirty) {
         eatDirty = false; eatArr = [];
@@ -2366,6 +2380,15 @@ const Live = (() => {
     ate(id, end) { if (G.mode === 'live') { myEaten.set(id, end); eatDirty = true; } },
     players() { const out = []; for (const r of peers.values()) if (r.active) out.push(r); return out; },
     roster() { return [...peers.values()]; },
+    /** the lobby as it stands: who is in it, who is ready, who only has the page open */
+    lobby() {
+      const inL = [], away = [], playing = [], old = [];
+      for (const r of peers.values()) (r.mode === 'p' || r.mode === 'c' ? playing : r.old ? old : r.mode === 'l' ? inL : away).push(r);
+      inL.sort((a, b) => (a.peer < b.peer ? -1 : 1));
+      const rdy = inL.filter(r => r.rd), n = inL.length + 1, nr = rdy.length + (G.ready ? 1 : 0);
+      // one of the ready ones gets the round going: the one whose label sorts first
+      return { inL, away, playing, old, n, nr, all: n >= 2 && nr === n, some: nr >= 2 && nr < n, first: G.ready && rdy.every(r => me < r.peer) };
+    },
     /** everyone who took part in the current round, for the results */
     roundList() {
       const out = [];
@@ -2453,7 +2476,7 @@ const UI = (() => {
     D.codeSum.textContent = t('code_sum'); D.inCode.placeholder = t('code_ph'); D.inCode.setAttribute('aria-label', t('code_ph')); D.bCode.textContent = t('code_go'); D.codeErr.textContent = t('code_bad');
     D.how1.textContent = t('how1'); D.how2.textContent = t('how2'); D.how3.textContent = t('how3');
     D.bLang.textContent = t('lang'); D.bChalClear.textContent = t('chal_clear');
-    D.lobTitle.textContent = t('lob_title'); D.lobSub.textContent = t('lob_sub'); D.lobEmpty.textContent = t('lob_empty'); D.bLobStart.textContent = t('lob_start'); D.bLobBack.textContent = t('lob_back');
+    D.lobTitle.textContent = t('lob_title'); D.lobSub.textContent = t('lob_sub'); D.lobEmpty.textContent = t('lob_empty'); D.bLobForce.textContent = t('lob_force'); D.bLobBack.textContent = t('lob_back');
     D.bMenu.textContent = t('menu'); D.bShare.textContent = t('share'); D.bAgain.textContent = t('again');
     D.quitTitle.textContent = t('quit_q'); D.bQuitNo.textContent = t('quit_no'); D.bQuitYes.textContent = t('quit_yes');
     D.inName.placeholder = t('c' + G.ch).toUpperCase();
@@ -2505,25 +2528,30 @@ const UI = (() => {
   function liveChanged() {
     const on = Live.on, n = Live.others;
     D.bLive.hidden = !on || !R.ready;
-    D.liveN.textContent = on && n ? t('live_n', { n: n + 1 }) : '';
+    const wt = on ? Live.lobby().inL : [];
+    D.liveN.textContent = wt.length && G.state === 'menu' ? t('live_wait', { a: displayName(wt[0]) }) : on && n ? t('live_n', { n: n + 1 }) : '';
     if (R.ok && !window.__fpFail) { D.liveHint.hidden = Live.state !== 'off'; D.liveHint.textContent = t('live_hint'); }
     if (G.state === 'lobby') lobby();
     if (G.state === 'results' && G.mode === 'live') liveScores();
   }
   function lobby() {
     D.lobPeers.textContent = '';
-    const row = (ch, name, st, me) => {
-      const li = el('li', me ? 'me' : '');
+    const row = (ch, name, st, cls) => {
+      const li = el('li', cls);
       li.append(face(ch), el('span', 'nm', name), el('span', 'st', st));
       D.lobPeers.append(li);
     };
-    row(G.ch, (G.name || t('c' + G.ch)).toUpperCase(), t('you'), true);
-    const others = Live.roster();
-    for (const r of others) row(r.ch, displayName(r), t('m_' + ('tlcpds'.includes(r.mode) ? r.mode : 't')), false);
-    D.lobEmpty.hidden = others.length > 0;
-    const b = Live.bestRound(), late = b && Date.now() > b.t0 + (ROUND - 12) * 1000;
-    D.lobStatus.hidden = !late; D.lobStatus.textContent = t('lob_soon');
-    D.bLobStart.disabled = !!b || !others.length;
+    // only the people who are in the lobby, each with a ready mark; the rest of the link gets one line
+    const L = Live.lobby(), b = Live.bestRound(), late = b && Date.now() > b.t0 + (ROUND - 12) * 1000;
+    row(G.ch, (G.name || t('c' + G.ch)).toUpperCase() + ' · ' + t('you'), t(G.ready ? 'st_rd' : 'st_no'), 'me' + (G.ready ? ' rd' : ''));
+    for (const r of L.inL) row(r.ch, displayName(r), t(r.hid ? 'st_hid' : r.rd ? 'st_rd' : 'st_no'), r.rd ? 'rd' : '');
+    D.lobEmpty.hidden = L.inL.length + L.away.length + L.playing.length + L.old.length > 0;
+    const names = a => a.map(displayName).join(', '), aw = [L.playing.length ? t('lob_playing', { a: names(L.playing) }) : '', L.away.length ? t('lob_away', { a: names(L.away) }) : '', L.old.length ? t('lob_old', { a: names(L.old) }) : ''].filter(Boolean).join(' ');
+    D.lobAway.hidden = !aw; D.lobAway.textContent = aw;
+    const msg = late ? t('lob_soon') : b ? t('lob_busy') : L.n < 2 ? '' : L.all ? t('lob_all') : t('lob_count', { r: L.nr, n: L.n });
+    D.lobStatus.hidden = !msg; D.lobStatus.textContent = msg;
+    D.bLobStart.textContent = t(G.ready ? 'lob_unready' : b && !late ? 'lob_jump' : 'lob_ready'); D.bLobStart.classList.toggle('is-ready', G.ready); D.bLobStart.disabled = !!late;
+    D.bLobForce.hidden = !(G.ready && L.some && !b);
   }
 
   // ---------------------------------------------------------- results
@@ -2811,7 +2839,7 @@ const UI = (() => {
     if (dir) { navAt = now + 230; navStep(dir); }
     if (hit[0]) { sfx.init(); const a = document.activeElement; if (a && a !== document.body && a.click && focusables().includes(a)) a.click(); else navStep(1); }
     if (hit[1]) { if (!D.quit.hidden) Main.resume(); else if (G.state === 'lobby' || G.state === 'results') Main.toMenu(); }
-    if (hit[9]) { sfx.init(); if (!D.quit.hidden) Main.resume(); else if (G.state === 'menu') Main.startSolo(); else if (G.state === 'results') Main.again(); else if (G.state === 'lobby') Main.startLive(); }
+    if (hit[9]) { sfx.init(); if (!D.quit.hidden) Main.resume(); else if (G.state === 'menu') Main.startSolo(); else if (G.state === 'results') Main.again(); else if (G.state === 'lobby') Main.setReady(!G.ready); }
   }
   function readInput() {
     const o = inp.out, k = inp.k, kx = k.r - k.l, ky = k.u - k.d;
@@ -2900,7 +2928,8 @@ const UI = (() => {
     D.bQuit.addEventListener('click', () => Main.askQuit());
     D.bQuitNo.addEventListener('click', () => Main.resume());
     D.bQuitYes.addEventListener('click', () => Main.toMenu());
-    D.bLobStart.addEventListener('click', () => Main.startLive());
+    D.bLobStart.addEventListener('click', () => { sfx.init(); sfx.ui(); Main.setReady(!G.ready); });
+    D.bLobForce.addEventListener('click', () => Main.startLive(true));
     D.bLobBack.addEventListener('click', () => Main.toMenu());
     D.bAgain.addEventListener('click', () => Main.again());
     D.bMenu.addEventListener('click', () => Main.toMenu());
@@ -2920,7 +2949,7 @@ const UI = (() => {
 // ============================================================ rounds, the camera, the loop, and getting started
 const DEMO_SEED = 4242;
 const Main = (() => {
-  let last = 0, demoT = 0, booted = false, countShown = null, lobT = 0, myHash = '';
+  let last = 0, demoT = 0, booted = false, countShown = null, lobT = 0, myHash = '', autoAt = 0;
   const newSeed = () => 1 + Math.floor(Math.random() * 1679615);   // four base-36 digits
   const brain = c => Object.assign({ think: Math.random() * 0.3, tx: 0, ty: SEA / 2, tz: 0, mode: 2, wt: 0, wx: 0, wy: 0, wz: 0 }, BOT[c]);
   /** start positions: spaced round a ring, all facing the middle */
@@ -2967,11 +2996,18 @@ const Main = (() => {
   function enterLobby() {
     if (!Live.on || !R.ready) return;
     sfx.init();
-    G.mode = 'live'; G.state = 'lobby'; G.me = null; G.locals = []; G.bots = []; G.final = null;
+    G.mode = 'live'; G.state = 'lobby'; G.ready = false; autoAt = 0; G.me = null; G.locals = []; G.bots = []; G.final = null;
     resetWorld(DEMO_SEED); UI.show(); Live.push(true);
   }
-  function startLive() {
-    if (!Live.on || Live.bestRound() || !Live.others) return;
+  /** "count me in": the round starts when everyone in the lobby has said so; a round already on is joined at once */
+  function setReady(v) {
+    if (G.state !== 'lobby') return;
+    G.ready = !!v; autoAt = 0; UI.liveChanged(); Live.push(true);
+  }
+  function startLive(force) {
+    if (!Live.on || G.state !== 'lobby' || !G.ready || Live.bestRound()) return;
+    const L = Live.lobby();
+    if (!(L.all || (force && L.some))) return;
     startRound({ mode: 'live', seed: newSeed(), t0: Date.now() + 4300, id: Math.random().toString(36).slice(2, 7), origin: Live.me });
   }
   function joinRound(b) {
@@ -3121,8 +3157,13 @@ const Main = (() => {
     if (G.mode === 'live' && Live.on) {
       if (G.state === 'lobby') {
         const b = Live.bestRound();
-        if (b && now < b.t0 + (ROUND - 12) * 1000) joinRound(b);
-        else { lobT -= dt; if (lobT <= 0) { lobT = 1; UI.liveChanged(); } }
+        if (b && G.ready && now < b.t0 + (ROUND - 12) * 1000) joinRound(b);
+        else {
+          // everyone ready: one of them starts after a short beat and the rest follow it in (anyone, if that one stalls)
+          const L = Live.lobby();
+          if (!b && G.ready && L.all) { if (!autoAt) autoAt = now + (L.first ? 2400 : 6000); else if (now >= autoAt) { autoAt = 0; startLive(); } } else autoAt = 0;
+          lobT -= dt; if (lobT <= 0) { lobT = 1; UI.liveChanged(); }
+        }
       } else if (G.state === 'count' || (G.state === 'play' && G.t < 5)) {
         const b = Live.bestRound();
         if (b && b.id !== G.id && (b.t0 < G.t0 - 80 || (Math.abs(b.t0 - G.t0) <= 80 && b.id < G.id))) joinRound(b);
@@ -3158,6 +3199,7 @@ const Main = (() => {
     document.addEventListener('visibilitychange', () => {
       sfx.hush(document.hidden);
       if (document.hidden && G.mode === 'solo') askQuit();
+      if (document.hidden && G.state === 'lobby' && G.ready) { G.ready = false; autoAt = 0; UI.liveChanged(); }      // a tab nobody is looking at cannot play
       Live.push(true);
     });
     Live.init();
@@ -3192,7 +3234,7 @@ const Main = (() => {
       setTimeout(() => boot(hot.data || {}), 1200);
     } else boot((hot && hot.data) || {});
   }
-  return { go, startSolo, enterLobby, startLive, toMenu, again, askQuit, resume, liveLost, relist, setHash };
+  return { go, startSolo, enterLobby, startLive, setReady, toMenu, again, askQuit, resume, liveLost, relist, setHash };
 })();
 Main.go();
 })();

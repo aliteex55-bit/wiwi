@@ -72,7 +72,7 @@ const UI = (() => {
     D.codeSum.textContent = t('code_sum'); D.inCode.placeholder = t('code_ph'); D.inCode.setAttribute('aria-label', t('code_ph')); D.bCode.textContent = t('code_go'); D.codeErr.textContent = t('code_bad');
     D.how1.textContent = t('how1'); D.how2.textContent = t('how2'); D.how3.textContent = t('how3');
     D.bLang.textContent = t('lang'); D.bChalClear.textContent = t('chal_clear');
-    D.lobTitle.textContent = t('lob_title'); D.lobSub.textContent = t('lob_sub'); D.lobEmpty.textContent = t('lob_empty'); D.bLobStart.textContent = t('lob_start'); D.bLobBack.textContent = t('lob_back');
+    D.lobTitle.textContent = t('lob_title'); D.lobSub.textContent = t('lob_sub'); D.lobEmpty.textContent = t('lob_empty'); D.bLobForce.textContent = t('lob_force'); D.bLobBack.textContent = t('lob_back');
     D.bMenu.textContent = t('menu'); D.bShare.textContent = t('share'); D.bAgain.textContent = t('again');
     D.quitTitle.textContent = t('quit_q'); D.bQuitNo.textContent = t('quit_no'); D.bQuitYes.textContent = t('quit_yes');
     D.inName.placeholder = t('c' + G.ch).toUpperCase();
@@ -124,25 +124,30 @@ const UI = (() => {
   function liveChanged() {
     const on = Live.on, n = Live.others;
     D.bLive.hidden = !on || !R.ready;
-    D.liveN.textContent = on && n ? t('live_n', { n: n + 1 }) : '';
+    const wt = on ? Live.lobby().inL : [];
+    D.liveN.textContent = wt.length && G.state === 'menu' ? t('live_wait', { a: displayName(wt[0]) }) : on && n ? t('live_n', { n: n + 1 }) : '';
     if (R.ok && !window.__fpFail) { D.liveHint.hidden = Live.state !== 'off'; D.liveHint.textContent = t('live_hint'); }
     if (G.state === 'lobby') lobby();
     if (G.state === 'results' && G.mode === 'live') liveScores();
   }
   function lobby() {
     D.lobPeers.textContent = '';
-    const row = (ch, name, st, me) => {
-      const li = el('li', me ? 'me' : '');
+    const row = (ch, name, st, cls) => {
+      const li = el('li', cls);
       li.append(face(ch), el('span', 'nm', name), el('span', 'st', st));
       D.lobPeers.append(li);
     };
-    row(G.ch, (G.name || t('c' + G.ch)).toUpperCase(), t('you'), true);
-    const others = Live.roster();
-    for (const r of others) row(r.ch, displayName(r), t('m_' + ('tlcpds'.includes(r.mode) ? r.mode : 't')), false);
-    D.lobEmpty.hidden = others.length > 0;
-    const b = Live.bestRound(), late = b && Date.now() > b.t0 + (ROUND - 12) * 1000;
-    D.lobStatus.hidden = !late; D.lobStatus.textContent = t('lob_soon');
-    D.bLobStart.disabled = !!b || !others.length;
+    // only the people who are in the lobby, each with a ready mark; the rest of the link gets one line
+    const L = Live.lobby(), b = Live.bestRound(), late = b && Date.now() > b.t0 + (ROUND - 12) * 1000;
+    row(G.ch, (G.name || t('c' + G.ch)).toUpperCase() + ' · ' + t('you'), t(G.ready ? 'st_rd' : 'st_no'), 'me' + (G.ready ? ' rd' : ''));
+    for (const r of L.inL) row(r.ch, displayName(r), t(r.hid ? 'st_hid' : r.rd ? 'st_rd' : 'st_no'), r.rd ? 'rd' : '');
+    D.lobEmpty.hidden = L.inL.length + L.away.length + L.playing.length + L.old.length > 0;
+    const names = a => a.map(displayName).join(', '), aw = [L.playing.length ? t('lob_playing', { a: names(L.playing) }) : '', L.away.length ? t('lob_away', { a: names(L.away) }) : '', L.old.length ? t('lob_old', { a: names(L.old) }) : ''].filter(Boolean).join(' ');
+    D.lobAway.hidden = !aw; D.lobAway.textContent = aw;
+    const msg = late ? t('lob_soon') : b ? t('lob_busy') : L.n < 2 ? '' : L.all ? t('lob_all') : t('lob_count', { r: L.nr, n: L.n });
+    D.lobStatus.hidden = !msg; D.lobStatus.textContent = msg;
+    D.bLobStart.textContent = t(G.ready ? 'lob_unready' : b && !late ? 'lob_jump' : 'lob_ready'); D.bLobStart.classList.toggle('is-ready', G.ready); D.bLobStart.disabled = !!late;
+    D.bLobForce.hidden = !(G.ready && L.some && !b);
   }
 
   // ---------------------------------------------------------- results
@@ -430,7 +435,7 @@ const UI = (() => {
     if (dir) { navAt = now + 230; navStep(dir); }
     if (hit[0]) { sfx.init(); const a = document.activeElement; if (a && a !== document.body && a.click && focusables().includes(a)) a.click(); else navStep(1); }
     if (hit[1]) { if (!D.quit.hidden) Main.resume(); else if (G.state === 'lobby' || G.state === 'results') Main.toMenu(); }
-    if (hit[9]) { sfx.init(); if (!D.quit.hidden) Main.resume(); else if (G.state === 'menu') Main.startSolo(); else if (G.state === 'results') Main.again(); else if (G.state === 'lobby') Main.startLive(); }
+    if (hit[9]) { sfx.init(); if (!D.quit.hidden) Main.resume(); else if (G.state === 'menu') Main.startSolo(); else if (G.state === 'results') Main.again(); else if (G.state === 'lobby') Main.setReady(!G.ready); }
   }
   function readInput() {
     const o = inp.out, k = inp.k, kx = k.r - k.l, ky = k.u - k.d;
@@ -519,7 +524,8 @@ const UI = (() => {
     D.bQuit.addEventListener('click', () => Main.askQuit());
     D.bQuitNo.addEventListener('click', () => Main.resume());
     D.bQuitYes.addEventListener('click', () => Main.toMenu());
-    D.bLobStart.addEventListener('click', () => Main.startLive());
+    D.bLobStart.addEventListener('click', () => { sfx.init(); sfx.ui(); Main.setReady(!G.ready); });
+    D.bLobForce.addEventListener('click', () => Main.startLive(true));
     D.bLobBack.addEventListener('click', () => Main.toMenu());
     D.bAgain.addEventListener('click', () => Main.again());
     D.bMenu.addEventListener('click', () => Main.toMenu());

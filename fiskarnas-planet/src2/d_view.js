@@ -593,7 +593,7 @@ const V = (() => {
     backdrop.material.uniforms.uCamW.value.copy(camera.matrixWorld); backdrop.material.uniforms.uCamP.value.copy(camera.position);
     const tv = Math.tan(camera.fov * Math.PI / 360); backdrop.material.uniforms.uTan.value.set(tv * camera.aspect, tv);
     snow.material.uniforms.uC.value.copy(camera.position).addScaledVector(camera.getWorldDirection(v3), 18);
-    renderer.render(scene, camera);
+    if (!window.__fbNoDraw) renderer.render(scene, camera);          // tests can skip the drawing itself
     // slow machine? step the resolution down once or twice
     frames++; if (frames > 120 && real > 0.034) { lagT += real; if (lagT > 2.5 && slow < 2) { slow++; lagT = 0; resize(); } } else if (real < 0.02) lagT = Math.max(0, lagT - real * 0.5);
   }

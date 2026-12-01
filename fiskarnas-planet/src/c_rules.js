@@ -2,6 +2,7 @@
 // ============================================================ who is swimming
 const G = {
   state: 'menu',        // menu | lobby | count | play | results
+  ready: false,         // in the live lobby: "count me in"
   mode: 'solo',         // solo | live
   seed: 1, id: '', origin: null,
   t0: 0, t: -5,         // round clock: t = (Date.now() - t0) / 1000

@@ -245,6 +245,7 @@
     causT.value.offset.x += dt * 0.012; causT.value.offset.y += dt * 0.008;
     placeCamera(dt);
     syncNpc(); syncDrifters(); syncHeroes(dt); syncParticles(dt);
+    if (window.__fpNoDraw) return;          // tests can skip the drawing itself
     drawPortrait();
     renderer.render(scene, camera);
     if (portMesh.visible) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(hudScene, hudCam); renderer.autoClear = true; }

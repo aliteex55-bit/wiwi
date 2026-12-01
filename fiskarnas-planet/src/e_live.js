@@ -18,7 +18,8 @@ const Live = (() => {
 
   function read(r, pr, upd, fresh) {
     const p = pr && typeof pr === 'object' ? pr : {};
-    r.name = clean(p.n); r.ch = num(p.c, 0, 0, 3) | 0; r.mode = str(p.m, 1) || 't';
+    r.name = clean(p.n); r.ch = num(p.c, 0, 0, 3) | 0; r.mode = str(p.m, 1) || 't'; r.hid = p.hd === 1; r.rd = r.mode === 'l' && p.rd === 1 && !r.hid;
+    r.old = (num(p.v, 0, 0, 99) | 0) < 3;          // a page opened before the ready button existed: it has to be reloaded
     const ts = num(p.ts, 0, 0, 1e15);
     if (ts && upd !== r.upd) { r.offs.push(upd - ts); if (r.offs.length > 30) r.offs.shift(); r.off = Math.min(...r.offs); }
     r.upd = upd;
@@ -75,7 +76,7 @@ const Live = (() => {
     for (const p of ch.joined) handle(p);
     for (const p of ch.updated) handle(p);
     let s = me + '|';
-    for (const r of peers.values()) s += r.peer + r.name + r.ch + r.mode + r.ri + '|';
+    for (const r of peers.values()) s += r.peer + r.name + r.ch + r.mode + r.ri + (r.rd ? 'R' : '') + (r.hid ? 'H' : '') + (r.old ? 'O' : '') + '|';
     if (s !== sig) { sig = s; UI.liveChanged(); }
     else if (G.state === 'results' && G.mode === 'live') UI.liveScores();
   }
@@ -113,7 +114,7 @@ const Live = (() => {
     const now = Date.now(), inRound = G.mode === 'live' && (G.state === 'count' || G.state === 'play'), P = G.me;
     if (!force && now - lastSend < (inRound ? 85 : 1600)) return;
     lastSend = now;
-    const p = { v: 2, n: G.name || '', c: G.ch, m: modeCode(), ts: now };
+    const p = { v: 3, n: G.name || '', c: G.ch, m: modeCode(), ts: now, rd: G.state === 'lobby' && G.ready ? 1 : 0, hd: document.hidden ? 1 : 0 };
     if (inRound && P) {
       if (eatDirty) {
         eatDirty = false; eatArr = [];
@@ -186,6 +187,15 @@ const Live = (() => {
     ate(id, end) { if (G.mode === 'live') { myEaten.set(id, end); eatDirty = true; } },
     players() { const out = []; for (const r of peers.values()) if (r.active) out.push(r); return out; },
     roster() { return [...peers.values()]; },
+    /** the lobby as it stands: who is in it, who is ready, who only has the page open */
+    lobby() {
+      const inL = [], away = [], playing = [], old = [];
+      for (const r of peers.values()) (r.mode === 'p' || r.mode === 'c' ? playing : r.old ? old : r.mode === 'l' ? inL : away).push(r);
+      inL.sort((a, b) => (a.peer < b.peer ? -1 : 1));
+      const rdy = inL.filter(r => r.rd), n = inL.length + 1, nr = rdy.length + (G.ready ? 1 : 0);
+      // one of the ready ones gets the round going: the one whose label sorts first
+      return { inL, away, playing, old, n, nr, all: n >= 2 && nr === n, some: nr >= 2 && nr < n, first: G.ready && rdy.every(r => me < r.peer) };
+    },
     /** everyone who took part in the current round, for the results */
     roundList() {
       const out = [];

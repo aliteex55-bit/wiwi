@@ -1,5 +1,5 @@
 // ============================================================ the loop: menu sea, a round, results
-const App = { state: 'load', live: null, G: null, me: null, acc: 0, last: 0, slowT: 0, paused: false, introT: 0, lastCount: 9, eatN: 0, eatT: 0, warned: false, busy: false, tGrab: 0 };
+const App = { state: 'load', live: null, waiting: false, G: null, me: null, acc: 0, last: 0, slowT: 0, paused: false, introT: 0, lastCount: 9, eatN: 0, eatT: 0, warned: false, busy: false, tGrab: 0 };
 const Main = {
   async attract() {
     const chs = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).slice(0, 4);
@@ -23,27 +23,39 @@ const Main = {
     UI.hudStart(G, App.me); App.busy = false;
   },
   /** a live round: the same sea on every screen, built from the same seed and cast */
-  async startLive(cfg, role) {
-    if (App.busy) return; App.busy = true;
-    sfx.init(); sfx.go();
+  async startLive(cfg, role, sid) {
+    // the menu sea may be mid-rebuild: wait for it rather than miss the round
+    for (let i = 0; App.busy && i < 300; i++) await new Promise(r => setTimeout(r, 50));
+    if (App.busy || App.state === 'play') { Net.abort(role, sid); return; } App.busy = true;
+    sfx.init(); sfx.ui();
     const G = newGame({ seed: cfg.seed, players: cfg.players.map(p => ({ ch: p.ch, kind: p.kind, slot: p.slot, name: p.name, skill: p.skill, net: p.net })) });
     G.freeze = true;
-    await V.buildWorld(G);
+    try { await V.buildWorld(G); } catch (e) { console.error(e); App.busy = false; Net.abort(role, sid); return; }
     const idx = Math.max(0, cfg.players.findIndex(p => p.net === Net.id));
-    App.G = G; App.me = G.fish[idx]; V.cam.who = idx; V.cam.snap = true; App.live = role; Net.begin(role);
-    App.state = 'play'; App.paused = false; App.introT = 3.3; App.lastCount = 9; App.eatN = 0; App.warned = false; App.acc = 0; Input.touch.grab = false;
+    if (window.__fbSlow) await new Promise(r => setTimeout(r, window.__fbSlow));      // tests: a slow device
+    App.G = G; App.me = G.fish[idx]; V.cam.who = idx; V.cam.snap = true; App.live = role;
+    if (window.__fbAuto && role === 'host') App.me.ai = newBrain(1, G.rng);          // tests: let a bot brain steer the player
+    // nobody counts down until every screen has the sea built: the host says go
+    App.state = 'play'; Net.begin(role, sid); App.paused = false; App.waiting = true; App.introT = 0; App.lastCount = 9; App.eatN = 0; App.warned = false; App.acc = 0; Input.touch.grab = false;
     $('#menu').hidden = true; $('#lobby').hidden = true; $('#results').hidden = true; $('#hud').hidden = false; $('#pause').hidden = true; $('#bPause').hidden = true;
-    UI.hudStart(G, App.me); App.busy = false;
+    UI.hudStart(G, App.me); UI.count('wait'); App.busy = false;
+    if (role === 'guest') Net.loaded();
+  },
+  /** every screen is ready: count down together (or, if the signal was missed, just get going) */
+  go(skip) {
+    if (!App.waiting || App.state !== 'play') return;
+    App.waiting = false; App.lastCount = 9; App.introT = skip ? 0 : 3.3;
+    if (skip) { UI.count(null); if (App.live !== 'guest' && App.G) App.G.freeze = false; } else sfx.go();
   },
   toLobby() {
     if (!Net.on) return Main.toMenu();
     sfx.init(); sfx.ui();
     $('#hud').hidden = true; UI.count(null); $('#floats').textContent = '';
-    App.state = 'lobby'; App.live = null; V.cam.who = -1; Net.enter(); UI.show('lobby'); UI.liveChanged();
+    App.state = 'lobby'; App.live = null; App.waiting = false; V.cam.who = -1; Net.enter(); UI.show('lobby'); UI.liveChanged();
   },
   liveLost() {
     if (App.state !== 'play' || !App.live) return;
-    UI.banner(t('live_lost'), 'bad'); App.live = null; Net.end(); Main.toMenu();
+    UI.banner(t('live_lost'), 'bad'); App.live = null; App.waiting = false; Net.end(); Main.toMenu();
   },
   pause(on) {
     if (App.state !== 'play' || App.introT > 0 || App.live) return;
@@ -52,7 +64,7 @@ const Main = {
   async toMenu() {
     if (App.busy) return; App.busy = true;
     $('#pause').hidden = true; $('#hud').hidden = true; UI.count(null); $('#floats').textContent = '';
-    App.state = 'menu'; App.paused = false; App.live = null; Net.leave();
+    App.state = 'menu'; App.paused = false; App.live = null; App.waiting = false; Net.leave();
     await Main.attract();
     UI.show('menu'); UI.buildChars(); App.busy = false;
   },
@@ -130,7 +142,7 @@ const Main = {
     let dt = real;
     if (App.state === 'play' && G) {
       if (Input.nav.start) Main.pause(!App.paused);
-      if (App.introT > 0) {
+      if (!App.waiting && App.introT > 0) {
         App.introT -= real;
         const c = Math.ceil(App.introT / 0.8) - 1;      // 3, 2, 1, then go
         if (c !== App.lastCount && c >= 0) { App.lastCount = c; UI.count(c); if (c > 0) sfx.count(); else { sfx.go(); if (App.live !== 'guest') G.freeze = false; const n = store.get('seen', 0); if (n < 3) { store.set('seen', n + 1); setTimeout(() => { if (App.state === 'play') UI.banner(t('h2t'), 'gold'); }, 900); } } }
@@ -151,7 +163,7 @@ const Main = {
           App.acc += dt + (window.__fbWarp || 0) * DT; let n = 0; const cap = 4 + (window.__fbWarp || 0);
           while (App.acc >= DT && n++ < cap) { gameStep(G); if (App.live === 'host') Net.collect(G.ev, G); Main.events(G); App.acc -= DT; }
           if (n >= cap) App.acc = 0;
-          if (App.live === 'host') Net.hostTick(G, now);
+          if (App.live === 'host') Net.hostTick(G, now, G.phase === 'done');
         }
         UI.hud(G, me, real);
         if (G.phase === 'done') Main.finish();
@@ -177,7 +189,7 @@ const Main = {
     return o;
   },
   async boot() {
-    window.__fb = { V, App, Main, UI, Input, CH, get G() { return App.G; } };
+    window.__fb = { V, App, Main, UI, Input, CH, Net, get G() { return App.G; } };
     UI.applyLang();
     const fail = k => { $('#loadMsg').textContent = t(k); $('#loadBar').parentNode.hidden = true; };
     $('#loadMsg').textContent = t('load');
@@ -194,7 +206,8 @@ const Main = {
     $('#bPlay').addEventListener('click', () => Main.start());
     $('#bAgain').addEventListener('click', () => (App.wasLive && Net.on ? Main.toLobby() : Main.start()));
     $('#bLive').addEventListener('click', () => Main.toLobby());
-    $('#bLiveGo').addEventListener('click', () => Net.start());
+    $('#bLiveGo').addEventListener('click', () => { sfx.init(); sfx.ui(); Net.setReady(!Net.N.ready); });
+    $('#bLiveForce').addEventListener('click', () => Net.start());
     $('#bLiveBack').addEventListener('click', () => Main.toMenu());
     $('#bMenu').addEventListener('click', () => Main.toMenu());
     $('#bPause').addEventListener('click', () => Main.pause(true));

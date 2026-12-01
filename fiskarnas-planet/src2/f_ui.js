@@ -27,8 +27,9 @@ const STR = {
     load: 'Hämtar fiskarna…', load_fail: 'Det gick inte att ladda spelet. Ladda om sidan och försök igen.', no_gl: 'Din webbläsare kan inte visa 3D här (WebGL saknas).',
     share_text: 'Jag fick {n} poäng som {c} i Fiskarnas Planet: Skattbråket. Slå det!', copied: 'Kopierat. Klistra in till en kompis.', copy_fail: 'Markera texten och kopiera.',
     live: 'Live', live_n: 'Live · {n} här', live_hint: 'Spela mot kompisar: skicka länken, så dyker de upp under Live.', invite: 'Kopiera länk till kompis', hub: '← Alla spel',
-    lb_title: 'Live-runda', lb_sub: 'Alla som har länken öppen syns här. Upp till fyra spelar; tomma platser fylls med datorfiskar.', lb_go: 'Starta för alla', lb_wait: 'Väntar på att {a} startar', lb_conn: 'Kopplar upp…',
-    lb_busy: 'En runda pågår. Du är med i nästa.', lb_tip: 'Den som startar håller i rundan: ha fliken öppen och synlig tills den är slut.', st_l: 'redo', st_m: 'i menyn', st_p: 'spelar', st_r: 'läser resultat', copy: 'Kopiera länk', back: 'Tillbaka',
+    lb_title: 'Live-runda', lb_sub: 'Tryck Redo när du vill köra. Rundan startar när alla i lobbyn är redo. Upp till fyra spelar; tomma platser fylls med datorfiskar.', lb_ready: 'Jag är redo', lb_unready: 'Redo ✓ (ångra)', lb_force: 'Starta ändå', lb_conn: 'Kopplar upp…',
+    lb_busy: 'En runda pågår. Du är med i nästa.', lb_alone: 'Du är ensam i lobbyn. Skicka länken till en kompis.', lb_away: 'Har sidan öppen men är inte i lobbyn: {a}. De måste trycka på Live.', lb_holder: '{a} håller i rummet och måste också gå in i lobbyn.', lb_old: '{a} har en äldre version av sidan öppen och behöver ladda om den.',
+    lb_all: 'Alla är redo. Startar…', lb_count: '{r} av {n} är redo.', lb_tip: '★ håller i rundan: den fliken ska vara öppen och synlig tills rundan är slut.', st_rd: 'Redo', st_no: 'Inte redo', st_hid: 'Fliken är dold', live_wait: 'Live · {a} väntar', wait_players: 'Väntar på de andra…', back_in: '{a} är tillbaka.', copy: 'Kopiera länk', back: 'Tillbaka',
     live_lost: 'Tappade kontakten med rundan', left: '{a} lämnade. En datorfisk tar över.', to_lobby: 'Till lobbyn',
     grab: 'Bit', drop: 'Släpp', bash: 'Ramma', thrw: 'Kasta',
   },
@@ -59,8 +60,9 @@ const STR = {
     load: 'Fetching the fish…', load_fail: 'The game could not be loaded. Reload the page and try again.', no_gl: 'Your browser cannot show 3D here (no WebGL).',
     share_text: 'I scored {n} points as {c} in Fiskarnas Planet: Treasure Brawl. Beat that!', copied: 'Copied. Paste it to a friend.', copy_fail: 'Select the text and copy it.',
     live: 'Live', live_n: 'Live · {n} here', live_hint: 'Play against friends: send them the link and they show up under Live.', invite: 'Copy link for a friend', hub: '← All games',
-    lb_title: 'Live round', lb_sub: 'Everyone who has the link open shows up here. Up to four play; empty seats are filled with computer fish.', lb_go: 'Start for everyone', lb_wait: 'Waiting for {a} to start', lb_conn: 'Connecting…',
-    lb_busy: 'A round is on. You are in the next one.', lb_tip: 'Whoever starts holds the round: keep the tab open and visible until it ends.', st_l: 'ready', st_m: 'in the menu', st_p: 'playing', st_r: 'reading results', copy: 'Copy link', back: 'Back',
+    lb_title: 'Live round', lb_sub: 'Press Ready when you want to go. The round starts when everyone in the lobby is ready. Up to four play; empty seats are filled with computer fish.', lb_ready: 'I am ready', lb_unready: 'Ready ✓ (undo)', lb_force: 'Start anyway', lb_conn: 'Connecting…',
+    lb_busy: 'A round is on. You are in the next one.', lb_alone: 'You are alone in the lobby. Send the link to a friend.', lb_away: 'Has the page open but is not in the lobby: {a}. They need to press Live.', lb_holder: '{a} holds the room and has to come into the lobby too.', lb_old: '{a} has an older version of the page open and needs to reload it.',
+    lb_all: 'Everyone is ready. Starting…', lb_count: '{r} of {n} are ready.', lb_tip: '★ holds the round: that tab has to stay open and visible until the round ends.', st_rd: 'Ready', st_no: 'Not ready', st_hid: 'Tab hidden', live_wait: 'Live · {a} is waiting', wait_players: 'Waiting for the others…', back_in: '{a} is back.', copy: 'Copy link', back: 'Back',
     live_lost: 'Lost touch with the round', left: '{a} left. A computer fish takes over.', to_lobby: 'To the lobby',
     grab: 'Bite', drop: 'Drop', bash: 'Ram', thrw: 'Throw',
   },
@@ -255,19 +257,22 @@ const UI = (() => {
     const on = Net.on, n = Net.others;
     $('#bLive').hidden = !on; $('#bInvite').hidden = !on; $('#liveHint').hidden = !on; $('#aHub').hidden = !on;
     if (!on) return;
-    $('#tLive').textContent = n ? t('live_n', { n: n + 1 }) : t('live'); $('#liveHint').textContent = t('live_hint'); $('#aHub').href = '../?rum=' + Net.code;
-    const ul = $('#lbPeers'); ul.textContent = '';
-    let host = null;
-    for (const p of Net.N.people) {
-      if (p.host) host = p;
-      const li = el('li', p.me ? 'me' : ''), im = el('img'); im.src = S.ports[p.ch] || ''; im.alt = '';
-      li.appendChild(im); li.appendChild(el('span', 'nm', (p.name || t('c' + p.ch)) + (p.host ? ' ★' : ''))); li.appendChild(el('span', 'st', p.me ? t('you') : t('st_' + (p.live ? 'p' : p.mode))));
+    const wt = Net.waiting; $('#tLive').textContent = wt.length ? t('live_wait', { a: wt[0].name || t('c' + wt[0].ch) }) : n ? t('live_n', { n: n + 1 }) : t('live'); $('#bLive').classList.toggle('calling', wt.length > 0); $('#liveHint').textContent = t('live_hint'); $('#aHub').href = '../?rum=' + Net.code;
+    // the lobby: only the people who are actually in it, each with a ready mark
+    const L = Net.lobbyState(), ul = $('#lbPeers'), nm = p => (p.name || t('c' + p.ch));
+    ul.textContent = '';
+    for (const p of L.inL) {
+      const li = el('li', (p.me ? 'me ' : '') + (p.ready ? 'rd' : '')), im = el('img'); im.src = S.ports[p.ch] || ''; im.alt = '';
+      li.appendChild(im); li.appendChild(el('span', 'nm', nm(p) + (p.host ? ' ★' : '') + (p.me ? ' · ' + t('you') : ''))); li.appendChild(el('span', 'st', t(p.hid ? 'st_hid' : p.ready ? 'st_rd' : 'st_no')));
       ul.appendChild(li);
     }
-    const go = $('#bLiveGo'), busy = Net.N.people.some(p => p.live && !p.me);
-    go.disabled = !Net.isHost || !Net.connected || busy;
-    go.textContent = !Net.connected ? t('lb_conn') : Net.isHost ? t('lb_go') : t('lb_wait', { a: host ? host.name || t('c' + host.ch) : '…' });
-    $('#lbNote').textContent = busy ? t('lb_busy') : t('lb_tip');
+    const aw = L.away.filter(p => !p.old), olds = L.away.filter(p => p.old), awTxt = [aw.length ? t('lb_away', { a: aw.map(nm).join(', ') }) : '', olds.length ? t('lb_old', { a: olds.map(nm).join(', ') }) : ''].filter(Boolean).join(' ');
+    const away = $('#lbAway'); away.hidden = !awTxt; away.textContent = awTxt;
+    const go = $('#bLiveGo'), me = Net.N.ready, note = $('#lbNote');
+    go.disabled = !Net.connected || L.busy; go.textContent = !Net.connected ? t('lb_conn') : t(me ? 'lb_unready' : 'lb_ready'); go.classList.toggle('is-ready', me);
+    const force = $('#bLiveForce'); force.hidden = !(Net.isHost && me && L.some && !L.busy); force.textContent = t('lb_force');
+    const msg = L.busy ? t('lb_busy') : L.inL.length < 2 ? t('lb_alone') : !L.hostIn && L.host ? t('lb_holder', { a: nm(L.host) }) : L.all ? t('lb_all') : t('lb_count', { r: L.rdy.length, n: L.inL.length }) + ' ' + t('lb_tip');
+    note.textContent = msg; note.classList.toggle('go', L.all && !L.busy);
   }
   function keys() {
     const k = Input.last === 'pad' && Input.padOn ? 'keys_pad' : Input.last === 'touch' ? 'keys_touch' : 'keys_kb';
@@ -385,7 +390,7 @@ const UI = (() => {
   }
   function banner(text, cls) { const b = $('#banner'); while (b.children.length > 1) b.firstChild.remove(); const d = el('div', cls || '', text); b.appendChild(d); setTimeout(() => d.remove(), 2700); }
   function feed(text) { const f = $('#hFeed'); while (f.children.length > 3) f.firstChild.remove(); const s = el('span', '', text); f.appendChild(s); setTimeout(() => s.remove(), 4600); }
-  function count(n) { const c = $('#count'); if (n == null) { c.hidden = true; return; } c.hidden = false; c.className = n === 0 ? 'go' : ''; c.innerHTML = ''; c.appendChild(el('span', '', n === 0 ? t('go') : String(n))); }
+  function count(n) { const c = $('#count'); if (n == null) { c.hidden = true; return; } c.hidden = false; c.className = n === 'wait' ? 'wait' : n === 0 ? 'go' : ''; c.innerHTML = ''; c.appendChild(el('span', '', n === 'wait' ? t('wait_players') : n === 0 ? t('go') : String(n))); }
   function flash() { const f = $('#flash'); f.style.opacity = 0.85; setTimeout(() => { f.style.opacity = 0; }, 140); }
   // ---------------------------------------------------------- after the round
   function results(G, me, info) {

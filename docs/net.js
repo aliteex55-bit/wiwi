@@ -13,7 +13,7 @@
     qs.set('rum', code);
     try { history.replaceState(null, '', location.pathname + '?' + qs.toString() + location.hash); } catch { /* the link just will not carry the code */ }
   }
-  const ROOM = 'fiskplanet1-' + GAME + '-' + code, MAX = 8;
+  const ROOM = 'fiskplanet1-' + GAME + '-' + code, MAX = 8, QUIET = 8000;      // everyone says something at least every 2.5 s; this long without a word means gone
   const pid = 'p' + Math.random().toString(36).slice(2, 12);
   const link = () => location.origin + location.pathname + '?rum=' + code;
 
@@ -40,6 +40,8 @@
   function dropAll() { for (const id of [...others.keys()]) dropOther(id); }
   const emitMsg = (from, d) => { for (const h of msgHandlers) { try { h(from, d); } catch (e) { console.error(e); } } };
   const safeSend = (conn, m) => { try { if (conn && conn.open) conn.send(m); } catch { /* it will be noticed as a lost connection */ } };
+  const soft = e => !!e && (e.type === 'not-open-yet' || e.type === 'message-too-big');      // one refused message is not a lost link
+  const serverTrouble = t => t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' || t === 'disconnected';
 
   // ---------------------------------------------------------- holding the room open
   function tryHost() {
@@ -52,7 +54,12 @@
     p.on('error', err => {
       const type = err && err.type;
       if (!mine && type === 'unavailable-id') { try { p.destroy(); } catch { /* gone already */ } asGuest(); return; }
-      if (mine) { if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') try { p.reconnect(); } catch { /* keep the links we have */ } return; }
+      if (mine) {
+        // away too long and someone else holds the room now: join them instead of sitting in an empty copy of it
+        if (type === 'unavailable-id') { try { p.destroy(); } catch { /* gone already */ } if (peer === p) { peer = null; isHost = false; conns.clear(); dropAll(); setStatus('connecting'); retry(); } return; }
+        if (serverTrouble(type)) try { p.reconnect(); } catch { /* keep the links we have */ }
+        return;
+      }
       try { p.destroy(); } catch { /* gone already */ }
       retry();
     });
@@ -75,7 +82,7 @@
       else if (m.k === 'm') emitMsg(id, m.d);
     });
     const gone = () => { if (!id) return; const c = conns.get(id); if (c && c.conn === conn) { conns.delete(id); dropOther(id); for (const o of conns.values()) safeSend(o.conn, { k: 'l', pid: id }); } };
-    conn.on('close', gone); conn.on('error', gone);
+    conn.on('close', gone); conn.on('error', e => { if (!soft(e)) gone(); });
   }
   // ---------------------------------------------------------- joining someone else's
   function asGuest() {
@@ -95,21 +102,23 @@
         else if (m.k === 'l' && typeof m.pid === 'string') dropOther(m.pid);
         else if (m.k === 'm') emitMsg(typeof m.from === 'string' ? m.from : 'host', m.d);
       });
-      c.on('close', fail); c.on('error', fail);
+      c.on('close', fail); c.on('error', e => { if (!soft(e)) fail(); });
     });
-    p.on('error', fail);
+    // once the link to the room is up, trouble with the meeting-point server does not touch it
+    p.on('error', err => { if (peer === p && hostConn && hostConn.open && serverTrouble(err && err.type)) return; fail(); });
+    p.on('disconnected', () => { if (!done && !dead) setTimeout(() => { try { if (!done && !p.destroyed && p.disconnected) p.reconnect(); } catch { /* the room link itself is still fine */ } }, 2000); });
   }
   function retry() {
     if (dead) return;
     tries++;
-    if (tries > 12) { dead = true; setStatus('off'); for (const h of peerHandlers) if (h.dead) { try { h.dead(); } catch (e) { console.error(e); } } return; }
-    setTimeout(tryHost, 300 + Math.random() * 1400 + Math.min(tries, 6) * 400);
+    // keep trying for as long as the page is open: quickly at first, then every several seconds
+    setTimeout(tryHost, 300 + Math.random() * 1400 + Math.min(tries, 14) * 500);
   }
   // quiet links are dead links; and say hello now and then so nobody thinks we left
   setInterval(() => {
     if (dead) return; const now = Date.now();
-    if (isHost) { for (const [id, c] of conns) if (now - c.seen > 12000) { try { c.conn.close(); } catch { /* fine */ } conns.delete(id); dropOther(id); for (const o of conns.values()) safeSend(o.conn, { k: 'l', pid: id }); } }
-    else if (hostConn && now - lastHost > 12000) { try { hostConn.close(); } catch { /* fine */ } }
+    if (isHost) { for (const [id, c] of conns) if (now - c.seen > QUIET) { try { c.conn.close(); } catch { /* fine */ } conns.delete(id); dropOther(id); for (const o of conns.values()) safeSend(o.conn, { k: 'l', pid: id }); } }
+    else if (hostConn && now - lastHost > QUIET) { try { hostConn.close(); } catch { /* fine */ } }
     if (status === 'on' && now - lastSent > 2500) push();
   }, 1000);
   function push() {
@@ -118,6 +127,7 @@
     else safeSend(hostConn, { k: 's', s: my });
   }
   addEventListener('pagehide', () => { try { if (peer) peer.destroy(); } catch { /* closing anyway */ } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && status === 'on') push(); });
 
   const room = {
     presence(patch) {

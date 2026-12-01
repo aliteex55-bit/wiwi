@@ -13,7 +13,9 @@ INVITE_CSS = '<style>.invite{display:flex;gap:8px}.invite .field{text-transform:
 LANG_JS = ("<script>(function(){var L={sv:['Kopiera l\\u00e4nk','Alla spel'],en:['Copy link','All games']};function f(){var l=L[(document.documentElement.lang||'sv').slice(0,2)]||L.en;"
            "document.querySelectorAll('[data-invite-copy]').forEach(function(b){if(b.textContent!=='\\u2713')b.textContent=l[0];});document.querySelectorAll('[data-hub]').forEach(function(a){a.textContent='\\u2190 '+l[1];a.href='../?rum='+(window.FiskNet?FiskNet.code:'');});}"
            "new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});if(document.readyState==='loading')addEventListener('DOMContentLoaded',f);else f();})();</script>\n")
-NET = '<script>window.FISK_GAME="%s"</script>\n<script src="../peerjs.min.js"></script>\n<script src="../net.js"></script>\n'
+import hashlib
+STAMP = hashlib.sha1((root / 'site_src' / 'net.js').read_bytes()).hexdigest()[:8]
+NET = '<script>window.FISK_GAME="%s"</script>\n<script src="../peerjs.min.js"></script>\n<script src="../net.js?v=' + STAMP + '"></script>\n'
 def must(s, a, b, n=1):
     assert a in s, a[:70]
     return s.replace(a, b, n)

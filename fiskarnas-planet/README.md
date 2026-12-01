@@ -31,8 +31,32 @@ directly (WebRTC through PeerJS and its free public meeting-point server); one b
 passes messages along, and another takes over if it leaves. No server of our own and no accounts.
 
 - First game: every player runs their own fish and tells the others where it is.
-- Second game: the browser that starts the round runs the whole sea; the others send their controls and draw
-  what comes back. That tab has to stay open and visible for the round.
+- Second game: the browser that holds the room (★ in the lobby) runs the whole sea; the others send their
+  controls and draw what comes back. That tab has to stay open and visible for the round.
+
+A live round starts from the lobby (the Live button). Everyone in the lobby presses Ready; when all of them
+(at least two) are ready the round starts by itself after a short beat. People who have the page open but are
+not in the lobby are listed apart and are never pulled into a round. In the second game the start is a
+handshake: every screen builds the sea, reports in, and only then does the countdown begin on all of them.
+A hidden tab loses its ready mark; a player who goes silent mid-round is replaced by a computer fish until
+they are back.
+
+## Tests
+
+The live tests put each player in a browser of their own and need the built site on a local server:
+
+```
+(cd site && python3 -m http.server 8767 --bind 127.0.0.1) &
+node tools2/sync_new.js             # second game: lobby, handshake, sync at three network qualities, 3 players, leavers
+node tools2/sync_old.js             # first game: the same, plus device clocks that disagree by seconds
+node tools2/real_sync.js skatt      # the real PeerJS library and server instead of the stand-in (also: klassisk)
+BASE=https://aliteex55-bit.github.io/wiwi/docs/ node tools2/real_sync.js skatt     # against the hosted site
+node tools2/solo_check.js           # solo play and the front page still work
+node tools2/old_version.js          # a friend with an outdated copy of the page open
+```
+
+`tools2/bridge.js` is the stand-in network: it carries the room messages through the test process, so delay,
+uneven delay (messages overtaking each other) and short freezes can be dialled in.
 
 ## Credits
 

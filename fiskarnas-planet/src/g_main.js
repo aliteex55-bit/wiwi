@@ -2,7 +2,7 @@
 // ============================================================ rounds, the camera, the loop, and getting started
 const DEMO_SEED = 4242;
 const Main = (() => {
-  let last = 0, demoT = 0, booted = false, countShown = null, lobT = 0, myHash = '';
+  let last = 0, demoT = 0, booted = false, countShown = null, lobT = 0, myHash = '', autoAt = 0;
   const newSeed = () => 1 + Math.floor(Math.random() * 1679615);   // four base-36 digits
   const brain = c => Object.assign({ think: Math.random() * 0.3, tx: 0, ty: SEA / 2, tz: 0, mode: 2, wt: 0, wx: 0, wy: 0, wz: 0 }, BOT[c]);
   /** start positions: spaced round a ring, all facing the middle */
@@ -49,11 +49,18 @@ const Main = (() => {
   function enterLobby() {
     if (!Live.on || !R.ready) return;
     sfx.init();
-    G.mode = 'live'; G.state = 'lobby'; G.me = null; G.locals = []; G.bots = []; G.final = null;
+    G.mode = 'live'; G.state = 'lobby'; G.ready = false; autoAt = 0; G.me = null; G.locals = []; G.bots = []; G.final = null;
     resetWorld(DEMO_SEED); UI.show(); Live.push(true);
   }
-  function startLive() {
-    if (!Live.on || Live.bestRound() || !Live.others) return;
+  /** "count me in": the round starts when everyone in the lobby has said so; a round already on is joined at once */
+  function setReady(v) {
+    if (G.state !== 'lobby') return;
+    G.ready = !!v; autoAt = 0; UI.liveChanged(); Live.push(true);
+  }
+  function startLive(force) {
+    if (!Live.on || G.state !== 'lobby' || !G.ready || Live.bestRound()) return;
+    const L = Live.lobby();
+    if (!(L.all || (force && L.some))) return;
     startRound({ mode: 'live', seed: newSeed(), t0: Date.now() + 4300, id: Math.random().toString(36).slice(2, 7), origin: Live.me });
   }
   function joinRound(b) {
@@ -203,8 +210,13 @@ const Main = (() => {
     if (G.mode === 'live' && Live.on) {
       if (G.state === 'lobby') {
         const b = Live.bestRound();
-        if (b && now < b.t0 + (ROUND - 12) * 1000) joinRound(b);
-        else { lobT -= dt; if (lobT <= 0) { lobT = 1; UI.liveChanged(); } }
+        if (b && G.ready && now < b.t0 + (ROUND - 12) * 1000) joinRound(b);
+        else {
+          // everyone ready: one of them starts after a short beat and the rest follow it in (anyone, if that one stalls)
+          const L = Live.lobby();
+          if (!b && G.ready && L.all) { if (!autoAt) autoAt = now + (L.first ? 2400 : 6000); else if (now >= autoAt) { autoAt = 0; startLive(); } } else autoAt = 0;
+          lobT -= dt; if (lobT <= 0) { lobT = 1; UI.liveChanged(); }
+        }
       } else if (G.state === 'count' || (G.state === 'play' && G.t < 5)) {
         const b = Live.bestRound();
         if (b && b.id !== G.id && (b.t0 < G.t0 - 80 || (Math.abs(b.t0 - G.t0) <= 80 && b.id < G.id))) joinRound(b);
@@ -240,6 +252,7 @@ const Main = (() => {
     document.addEventListener('visibilitychange', () => {
       sfx.hush(document.hidden);
       if (document.hidden && G.mode === 'solo') askQuit();
+      if (document.hidden && G.state === 'lobby' && G.ready) { G.ready = false; autoAt = 0; UI.liveChanged(); }      // a tab nobody is looking at cannot play
       Live.push(true);
     });
     Live.init();
@@ -274,7 +287,7 @@ const Main = (() => {
       setTimeout(() => boot(hot.data || {}), 1200);
     } else boot((hot && hot.data) || {});
   }
-  return { go, startSolo, enterLobby, startLive, toMenu, again, askQuit, resume, liveLost, relist, setHash };
+  return { go, startSolo, enterLobby, startLive, setReady, toMenu, again, askQuit, resume, liveLost, relist, setHash };
 })();
 Main.go();
 })();

@@ -161,7 +161,15 @@ a { color: var(--sun); }
 .peers li.me { box-shadow: inset 0 0 0 2px var(--gold); }
 .peers img { width: 40px; height: 40px; object-fit: contain; }
 .peers .nm { font: 400 15px/1.1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.peers .st { font-size: 12.5px; color: rgba(246, 236, 208, .62); white-space: nowrap; }
+.peers .st { font: 400 12px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; padding: 5px 9px 6px; border-radius: 99px; background: rgba(246, 236, 208, .1); color: rgba(246, 236, 208, .75); }
+.peers li.rd .st { background: var(--kelp); color: var(--ink); }
+.btn.primary.is-ready { background: var(--kelp); box-shadow: 0 5px 0 #6f8f22, 0 14px 24px rgba(0, 0, 0, .35); }
+#lbNote { font-size: 14px; color: var(--cream); }
+.btn.calling { box-shadow: inset 0 0 0 2px var(--kelp); }
+.btn.calling .dot { background: var(--kelp); }
+#lbNote.go { color: var(--kelp); }
+#count.wait { text-shadow: 0 2px 0 rgba(3, 19, 29, .85), 0 0 18px rgba(3, 19, 29, .7); }
+#count.wait span { font-size: clamp(20px, 6vw, 30px); letter-spacing: .04em; animation: none; color: var(--cream); }
 .invite { display: flex; gap: 8px; }
 .invite .field { text-transform: none; font: 800 13px/1 var(--font-ui); letter-spacing: 0; height: 46px; }
 .invite .btn { flex: none; min-height: 46px; font-size: 14px; }
@@ -361,9 +369,10 @@ a.chip { color: var(--cream); text-decoration: none; }
   <div class="sheet"><div class="card">
     <h2><span id="lbTitle"></span><small id="lbSub"></small></h2>
     <ul class="peers" id="lbPeers"></ul>
+    <p class="hint" id="lbAway" hidden></p>
     <div class="invite"><input class="field" id="lbLink" data-invite-link readonly><button class="btn ghost" type="button" id="bLbCopy" data-invite-copy></button></div>
     <p class="hint" id="lbNote"></p>
-    <div class="row"><button class="btn primary" id="bLiveGo" type="button"></button><button class="btn ghost" id="bLiveBack" type="button"></button></div>
+    <div class="row"><button class="btn primary" id="bLiveGo" type="button"></button><button class="btn ghost" id="bLiveForce" type="button" hidden></button><button class="btn ghost" id="bLiveBack" type="button"></button></div>
   </div></div>
 </section>
 
@@ -391,7 +400,7 @@ a.chip { color: var(--cream); text-decoration: none; }
 <script src="../three.min.js"></script>
 <script>window.FISK_GAME="s"</script>
 <script src="../peerjs.min.js"></script>
-<script src="../net.js"></script>
+<script src="../net.js?v=c5f126d2"></script>
 <script>
 ( function () {
 
@@ -5486,7 +5495,7 @@ const V = (() => {
     backdrop.material.uniforms.uCamW.value.copy(camera.matrixWorld); backdrop.material.uniforms.uCamP.value.copy(camera.position);
     const tv = Math.tan(camera.fov * Math.PI / 360); backdrop.material.uniforms.uTan.value.set(tv * camera.aspect, tv);
     snow.material.uniforms.uC.value.copy(camera.position).addScaledVector(camera.getWorldDirection(v3), 18);
-    renderer.render(scene, camera);
+    if (!window.__fbNoDraw) renderer.render(scene, camera);          // tests can skip the drawing itself
     // slow machine? step the resolution down once or twice
     frames++; if (frames > 120 && real > 0.034) { lagT += real; if (lagT > 2.5 && slow < 2) { slow++; lagT = 0; resize(); } } else if (real < 0.02) lagT = Math.max(0, lagT - real * 0.5);
   }
@@ -5504,27 +5513,35 @@ const V = (() => {
 // Inside Claude there is no open room, so none of this switches on there.
 const Net = (() => {
   const room = hasDOM ? window.FiskNet || null : null;
-  const N = { on: !!room, role: null, people: [], lobby: false, lastSnap: 0, seqB: 0, seqT: 0, lastIn: 0, lastOut: 0, evq: [], inputs: new Map(), ids: [] };
+  const N = { on: !!room, role: null, people: [], lobby: false, ready: false, lastSnap: 0, seqB: 0, seqT: 0, seqI: 0, lastIn: 0, lastOut: 0, evq: [], inputs: new Map(), out: new Set(), wait: null, sid: 0, autoAt: 0, snapQ: 0, outQ: 0, lastOk: 0, stats: { snaps: 0, late: 0, bytes: 0, gap: 0 } };
   const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
   const clean = n => String(n == null ? '' : n).replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 12);
   const mode = () => App.state === 'play' ? 'p' : N.lobby ? 'l' : App.state === 'results' ? 'r' : 'm';
-  function say() { if (!room) return; room.presence({ v: 1, n: clean($('#inName').value || store.get('name', '')), c: UI.S.ch, m: mode(), h: room.isHost ? 1 : 0, live: N.role ? 1 : 0 }); }
+  function say() { if (!room) return; room.presence({ v: 3, n: clean($('#inName').value || store.get('name', '')), c: UI.S.ch, m: mode(), rd: N.lobby && N.ready ? 1 : 0, h: room.isHost ? 1 : 0, live: N.role ? 1 : 0, hd: document.hidden ? 1 : 0 }); }
   function onPeers(ch) {
-    N.people = ch.peers.map(p => { const s = p.presence || {}; return { id: p.peer, me: p.isMe, name: clean(s.n), ch: clamp(+s.c | 0, 0, CH.length - 1), mode: typeof s.m === 'string' ? s.m[0] : 'm', host: s.h === 1, live: s.live === 1 }; });
+    N.people = ch.peers.map(p => { const s = p.presence || {}; const m = typeof s.m === 'string' ? s.m[0] : 'm'; const old = !p.isMe && (s.v | 0) < 3;          // a page opened before the ready button existed: it has to be reloaded
+      return { id: p.peer, me: p.isMe, old, name: clean(s.n), ch: clamp(+s.c | 0, 0, CH.length - 1), mode: old ? 'm' : m, ready: !old && m === 'l' && s.rd === 1 && s.hd !== 1, host: s.h === 1, live: s.live === 1, hid: s.hd === 1 }; });
     N.people.sort((a, b) => (b.host - a.host) || (a.id < b.id ? -1 : 1));
     UI.liveChanged();
   }
   // ---------------------------------------------------------- the browser that runs the sea
+  /** who is where: in the lobby, ready, and who holds the room */
+  function lobbyState() {
+    const inL = N.people.filter(p => p.mode === 'l' && !p.live), rdy = inL.filter(p => p.ready), host = N.people.find(p => p.host) || null;
+    return { inL, rdy, host, away: N.people.filter(p => !p.me && p.mode !== 'l' && !p.live), busy: N.people.some(p => p.live && !p.me),
+      hostIn: !!host && host.mode === 'l', all: inL.length >= 2 && rdy.length === inL.length, some: rdy.length >= 2 && rdy.some(p => p.host) && rdy.length < inL.length };
+  }
   function start() {
-    if (!room || !room.isHost || App.busy) return;
-    const humans = N.people.filter(p => p.me || p.mode === 'l').slice(0, 4);
-    humans.sort((a, b) => (b.me - a.me) || (a.id < b.id ? -1 : 1));
+    if (!room || !room.isHost || N.role || N.wait || !N.lobby || !N.ready) return;
+    const L = lobbyState(); if (L.busy || L.rdy.length < 2) return;
+    const humans = L.rdy.slice().sort((a, b) => (b.me - a.me) || (a.id < b.id ? -1 : 1)).slice(0, 4);
     const taken = humans.map(h => h.ch), spare = [0, 1, 2, 3, 4, 5, 6, 7].filter(c => !taken.includes(c)).sort(() => Math.random() - 0.5);
     const players = humans.map((h, i) => ({ ch: h.ch, kind: 'human', slot: i, name: h.name, net: h.id }));
     while (players.length < 4) players.push({ ch: spare[players.length], kind: 'bot', slot: players.length, name: '', skill: 1 });
-    const cfg = { seed: (Math.random() * 1e9) | 0, players };
-    room.toAll({ k: 'start', cfg });
-    Main.startLive(cfg, 'host');
+    const cfg = { seed: (Math.random() * 1e9) | 0, players }, sid = 1 + ((Math.random() * 1e9) | 0);
+    N.out.clear(); N.wait = { sid, ids: new Set(players.filter(p => p.net && p.net !== room.id).map(p => p.net)), t0: performance.now() };
+    room.toAll({ k: 'start', cfg, sid });
+    Main.startLive(cfg, 'host', sid);
   }
   function collect(ev, G) {          // called before the page uses up the events of a step
     for (const e of ev) {
@@ -5540,19 +5557,32 @@ const Net = (() => {
     }
     if (N.evq.length > 60) N.evq.splice(0, N.evq.length - 60);
   }
-  function hostTick(G, now) {
+  function hostTick(G, now, last) {
+    // everyone's sea is built? then the countdown starts on every screen together
+    if (N.wait) {
+      for (const id of [...N.wait.ids]) if (!N.people.some(p => p.id === id)) N.wait.ids.delete(id);
+      if (!N.wait.ids.size || now - N.wait.t0 > 20000) { for (const id of N.wait.ids) N.out.add(id); room.toAll({ k: 'go', sid: N.wait.sid }); N.wait = null; Main.go(); }
+    }
     // the others' sticks
+    const played = WORLD.ROUND - G.time;
     for (const f of G.fish) {
-      const id = f.pl.net; if (!id || id === room.id || f.ai) continue;
-      const m = N.inputs.get(id);
-      if (!m || now - m.at > 4000) { if (G.t > 5) { f.ai = newBrain(1, G.rng); UI.feed(t('left', { a: UI.nameOf(f) })); } continue; }
+      const id = f.pl.net; if (!id || id === room.id) continue;
+      const m = N.inputs.get(id), here = N.people.some(p => p.id === id);
+      if (!here) { if (!f.goneAt) f.goneAt = now; } else f.goneAt = 0;
+      if (m && N.out.has(id) && now - m.at < 1000) N.out.delete(id);          // they made it after all
+      // gone from the room for 3 s, or not a word from their sticks for 4 s (a closed lid, a hidden tab, a dead phone)
+      const lost = N.out.has(id) || (f.goneAt && now - f.goneAt > 3000) || ((!m || now - m.at > 4000) && played > 5);
+      if (lost && !G.freeze) { if (!f.auto) { f.auto = true; f.ai = newBrain(1, G.rng); UI.feed(t('left', { a: UI.nameOf(f) })); } continue; }
+      if (f.auto) { if (m && now - m.at < 1000) { f.auto = false; f.ai = null; UI.feed(t('back_in', { a: UI.nameOf(f) })); } else continue; }
+      if (!m) continue;
+      if (now - m.at > 1200) { f.inp.sx = 0; f.inp.sy = 0; f.inp.thr = 0; continue; }          // silence: let go of the stick rather than swim on blind
       f.inp.sx = m.x; f.inp.sy = m.y; f.inp.thr = m.h; f.inp.grab = m.g === 1;
       if (m.b !== f.nb) { if (f.nb != null) f.inp.bash = true; f.nb = m.b; }
       if (m.p !== f.np) { if (f.np != null) f.inp.tap = true; f.np = m.p; }
     }
-    if (now - N.lastOut < 50) return;
+    if (!last && now - N.lastOut < 50) return;          // the very last picture of a round always goes out
     N.lastOut = now;
-    const s = { k: 's', t: r2(G.t), tm: r1(G.time), ph: G.phase === 'play' ? (G.freeze ? 0 : 1) : G.phase === 'over' ? 2 : 3, b: r1(G.reef.bank.snapT), ev: N.evq };
+    const s = { k: 's', q: ++N.outQ, t: r2(G.t), tm: r1(G.time), ph: G.phase === 'play' ? (G.freeze ? 0 : 1) : G.phase === 'over' ? 2 : 3, b: r1(G.reef.bank.snapT), ev: N.evq };
     s.f = G.fish.map(f => {
       const p = f.body.position, q = f.body.quaternion, v = f.body.velocity;
       const fl = (f.atkT > 0 ? 1 : 0) | (f.thrownT > 0 ? 2 : 0) | (f.hurtT > 0 ? 4 : 0) | (f.eatT > 0 ? 8 : 0) | (f.inp.grab ? 16 : 0);
@@ -5562,6 +5592,11 @@ const Net = (() => {
     s.p = G.props.map(p => { const b = p.body, q = b.quaternion; return p.live ? [r2(b.position.x), r2(b.position.y), r2(b.position.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r1(b.velocity.x), r1(b.velocity.y), r1(b.velocity.z), p.heldBy ? p.heldBy.id : -1, p.fuse > 0 ? 1 : 0] : 0; });
     s.g = []; for (const g of G.pearls) if (g.life > 0 && s.g.length < 180) s.g.push(r1(g.x), r1(g.y), r1(g.z));
     s.e = []; G.prey.forEach((q, i) => { if (!q.live) s.e.push(i); });
+    // one message has to stay well under the channel's size limit: gems go first, then the oldest events
+    let size = JSON.stringify(s).length;
+    if (size > 13000) { s.g = []; size = JSON.stringify(s).length; }
+    if (size > 13000) { s.ev = s.ev.slice(-8); size = JSON.stringify(s).length; }
+    N.stats.bytes = Math.max(N.stats.bytes, size);
     room.toAll(s);
     N.evq = [];
   }
@@ -5574,7 +5609,10 @@ const Net = (() => {
   }
   function onSnap(s) {
     const G = App.G; if (N.role !== 'guest' || !G || !Array.isArray(s.f)) return;
-    const now = performance.now(); N.lastSnap = now; N.ht = s.t; N.hAt = now;
+    const now = performance.now();
+    if (s.q <= N.snapQ) { N.stats.late++; if (s.ev && s.ev.length) for (const e of s.ev) if (e && typeof e.k === 'string') G.ev.push(unpack(G, e)); return; }      // an older picture that arrived late: only its events count
+    N.stats.snaps++; N.stats.gap = Math.max(N.stats.gap, now - N.lastSnap); N.snapQ = s.q; N.lastSnap = now; N.ht = s.t; N.hAt = now;
+    if (App.waiting && s.ph !== 0) Main.go(true);            // the go signal went missing: the round is on
     G.time = s.tm; G.freeze = s.ph === 0;
     if (s.ph === 2 && G.phase === 'play') G.phase = 'over'; else if (s.ph === 3) G.phase = 'done';
     G.reef.bank.snapT = s.b || 0;
@@ -5601,7 +5639,8 @@ const Net = (() => {
   function guestTick(G, dt, inp, now) {
     // send the sticks
     if (inp.bash) N.seqB++; if (inp.tap) N.seqT++;
-    if (now - N.lastIn > 33) { N.lastIn = now; room.toHost({ k: 'i', x: r2(inp.sx), y: r2(inp.sy), h: inp.thr, g: inp.grab ? 1 : 0, b: N.seqB, p: N.seqT }); }
+    if (now - N.lastIn > 33) { N.lastIn = now; room.toHost({ k: 'i', q: ++N.seqI, x: r2(inp.sx), y: r2(inp.sy), h: inp.thr, g: inp.grab ? 1 : 0, b: N.seqB, p: N.seqT }); }
+    if (App.waiting && now - N.lastOk > 1000) { N.lastOk = now; room.toHost({ k: 'ok', sid: N.sid }); }      // keep saying "my sea is built" until the host says go
     // glide everything toward where the host says it is, a touch ahead along its speed
     const k = 1 - Math.exp(-dt * 22);
     const glide = ent => {
@@ -5625,8 +5664,19 @@ const Net = (() => {
   }
   function onMessage(from, d) {
     if (!d || typeof d !== 'object') return;
-    if (d.k === 'i') { if (N.role === 'host') N.inputs.set(from, { x: clamp(+d.x || 0, -1, 1), y: clamp(+d.y || 0, -1, 1), h: clamp(d.h == null ? 1 : +d.h, 0, 1), g: d.g === 1 ? 1 : 0, b: d.b | 0, p: d.p | 0, at: performance.now() }); }
-    else if (d.k === 'start') { if (!room.isHost && N.lobby && d.cfg && Array.isArray(d.cfg.players) && d.cfg.players.some(p => p.net === room.id)) Main.startLive(d.cfg, 'guest'); }
+    if (d.k === 'i') {
+      if (N.role !== 'host') return;
+      const old = N.inputs.get(from); if (old && (d.q | 0) <= old.q) return;          // arrived out of order
+      N.inputs.set(from, { q: d.q | 0, x: clamp(+d.x || 0, -1, 1), y: clamp(+d.y || 0, -1, 1), h: clamp(d.h == null ? 1 : +d.h, 0, 1), g: d.g === 1 ? 1 : 0, b: d.b | 0, p: d.p | 0, at: performance.now() });
+    }
+    else if (d.k === 'start') {
+      if (room.isHost || !d.cfg || !Array.isArray(d.cfg.players) || !d.cfg.players.some(p => p.net === room.id)) return;
+      if (!N.role && N.lobby) Main.startLive(d.cfg, 'guest', d.sid | 0); else if (N.sid !== (d.sid | 0)) room.toHost({ k: 'no', sid: d.sid | 0 });      // not in the lobby any more: do not keep them waiting
+    }
+    else if (d.k === 'ok') { if (N.wait && (d.sid | 0) === N.wait.sid) N.wait.ids.delete(from); }
+    else if (d.k === 'no') { if (N.wait && (d.sid | 0) === N.wait.sid) { N.wait.ids.delete(from); N.out.add(from); } }
+    else if (d.k === 'go') { if (N.role === 'guest' && (d.sid | 0) === N.sid) Main.go(); }
+    else if (d.k === 'stop') { if (N.role === 'guest' && (d.sid | 0) === N.sid) Main.liveLost(); }
     else if (d.k === 's') onSnap(d);
   }
   function init() {
@@ -5634,20 +5684,32 @@ const Net = (() => {
     room.onPeers(onPeers, () => { N.on = false; UI.liveChanged(); });
     room.onMessage(onMessage);
     room.onStatus(() => { say(); UI.liveChanged(); });
+    // a tab nobody is looking at cannot play: it stops being ready, and says so
+    document.addEventListener('visibilitychange', () => { if (document.hidden && N.lobby && N.ready) { N.ready = false; N.autoAt = 0; UI.liveChanged(); } say(); });
     setInterval(() => {
-      if (N.sig !== mode() + UI.S.ch + ($('#inName').value || '') + room.isHost) { N.sig = mode() + UI.S.ch + ($('#inName').value || '') + room.isHost; say(); }
-      // a guest whose host went quiet has lost the round
-      if (N.role === 'guest' && App.state === 'play' && performance.now() - N.lastSnap > 5000) Main.liveLost();
+      const sig = mode() + UI.S.ch + ($('#inName').value || '') + room.isHost + N.ready; if (N.sig !== sig) { N.sig = sig; say(); }
+      // everyone in the lobby is ready: whoever holds the room starts the round after a short beat
+      const L = lobbyState(), nowT = performance.now();
+      if (room.isHost && N.lobby && N.ready && !N.role && !N.wait && !L.busy && L.all) { if (!N.autoAt) N.autoAt = nowT + 2400; else if (nowT >= N.autoAt) { N.autoAt = 0; start(); } } else N.autoAt = 0;
+      // a guest whose host went quiet has lost the round (while the seas are still being built, quiet is normal)
+      if (N.role === 'guest' && App.state === 'play' && (!room.connected() || nowT - N.lastSnap > (App.waiting ? 30000 : 6000))) {
+        // lost after the final whistle: the scores are in, show them; lost mid-round: back to the menu
+        if (App.G && App.G.phase !== 'play' && !App.waiting) App.G.phase = 'done'; else Main.liveLost();
+      }
     }, 400);
     say();
   }
   return {
-    N, init, start, collect, hostTick, guestTick, say,
+    N, init, start, collect, hostTick, guestTick, say, lobbyState,
     get on() { return N.on && !!room && room.status !== 'off'; }, get connected() { return !!room && room.status === 'on'; }, get isHost() { return !!room && room.isHost; },
-    get others() { return N.people.filter(p => !p.me).length; }, get id() { return room ? room.id : ''; }, get link() { return room ? room.link() : ''; }, get code() { return room ? room.code : ''; },
-    enter() { N.lobby = true; say(); }, leave() { N.lobby = false; N.role = null; say(); },
-    begin(role) { N.role = role; N.lobby = false; N.evq = []; N.inputs.clear(); N.lastSnap = performance.now(); N.ht = 0; N.hAt = performance.now(); say(); },
-    end() { N.role = null; say(); },
+    get others() { return N.people.filter(p => !p.me).length; }, get waiting() { return N.people.filter(p => !p.me && p.mode === 'l' && !p.live); }, get id() { return room ? room.id : ''; }, get link() { return room ? room.link() : ''; }, get code() { return room ? room.code : ''; },
+    enter() { N.lobby = true; N.ready = false; N.autoAt = 0; say(); }, leave() { N.lobby = false; N.ready = false; N.role = null; N.wait = null; say(); },
+    setReady(v) { if (!N.lobby) return; N.ready = !!v; N.autoAt = 0; say(); UI.liveChanged(); },
+    begin(role, sid) { N.role = role; N.sid = sid | 0; N.lobby = false; N.ready = false; N.evq = []; N.inputs.clear(); if (role !== 'host') N.out.clear(); N.snapQ = 0; N.outQ = 0; N.seqI = 0; N.lastOk = 0; N.lastSnap = performance.now(); N.ht = 0; N.hAt = performance.now(); N.stats = { snaps: 0, late: 0, bytes: 0, gap: 0 }; say(); },
+    loaded() { if (room && N.role === 'guest') { N.lastOk = performance.now(); room.toHost({ k: 'ok', sid: N.sid }); } },
+    end() { N.role = null; N.wait = null; say(); },
+    /** this screen could not get the round going: tell the others instead of leaving them waiting */
+    abort(role, sid) { if (!room) return; if (role === 'host') { room.toAll({ k: 'stop', sid }); N.wait = null; } else room.toHost({ k: 'no', sid }); },
   };
 })();
 // ============================================================ words
@@ -5679,8 +5741,9 @@ const STR = {
     load: 'Hämtar fiskarna…', load_fail: 'Det gick inte att ladda spelet. Ladda om sidan och försök igen.', no_gl: 'Din webbläsare kan inte visa 3D här (WebGL saknas).',
     share_text: 'Jag fick {n} poäng som {c} i Fiskarnas Planet: Skattbråket. Slå det!', copied: 'Kopierat. Klistra in till en kompis.', copy_fail: 'Markera texten och kopiera.',
     live: 'Live', live_n: 'Live · {n} här', live_hint: 'Spela mot kompisar: skicka länken, så dyker de upp under Live.', invite: 'Kopiera länk till kompis', hub: '← Alla spel',
-    lb_title: 'Live-runda', lb_sub: 'Alla som har länken öppen syns här. Upp till fyra spelar; tomma platser fylls med datorfiskar.', lb_go: 'Starta för alla', lb_wait: 'Väntar på att {a} startar', lb_conn: 'Kopplar upp…',
-    lb_busy: 'En runda pågår. Du är med i nästa.', lb_tip: 'Den som startar håller i rundan: ha fliken öppen och synlig tills den är slut.', st_l: 'redo', st_m: 'i menyn', st_p: 'spelar', st_r: 'läser resultat', copy: 'Kopiera länk', back: 'Tillbaka',
+    lb_title: 'Live-runda', lb_sub: 'Tryck Redo när du vill köra. Rundan startar när alla i lobbyn är redo. Upp till fyra spelar; tomma platser fylls med datorfiskar.', lb_ready: 'Jag är redo', lb_unready: 'Redo ✓ (ångra)', lb_force: 'Starta ändå', lb_conn: 'Kopplar upp…',
+    lb_busy: 'En runda pågår. Du är med i nästa.', lb_alone: 'Du är ensam i lobbyn. Skicka länken till en kompis.', lb_away: 'Har sidan öppen men är inte i lobbyn: {a}. De måste trycka på Live.', lb_holder: '{a} håller i rummet och måste också gå in i lobbyn.', lb_old: '{a} har en äldre version av sidan öppen och behöver ladda om den.',
+    lb_all: 'Alla är redo. Startar…', lb_count: '{r} av {n} är redo.', lb_tip: '★ håller i rundan: den fliken ska vara öppen och synlig tills rundan är slut.', st_rd: 'Redo', st_no: 'Inte redo', st_hid: 'Fliken är dold', live_wait: 'Live · {a} väntar', wait_players: 'Väntar på de andra…', back_in: '{a} är tillbaka.', copy: 'Kopiera länk', back: 'Tillbaka',
     live_lost: 'Tappade kontakten med rundan', left: '{a} lämnade. En datorfisk tar över.', to_lobby: 'Till lobbyn',
     grab: 'Bit', drop: 'Släpp', bash: 'Ramma', thrw: 'Kasta',
   },
@@ -5711,8 +5774,9 @@ const STR = {
     load: 'Fetching the fish…', load_fail: 'The game could not be loaded. Reload the page and try again.', no_gl: 'Your browser cannot show 3D here (no WebGL).',
     share_text: 'I scored {n} points as {c} in Fiskarnas Planet: Treasure Brawl. Beat that!', copied: 'Copied. Paste it to a friend.', copy_fail: 'Select the text and copy it.',
     live: 'Live', live_n: 'Live · {n} here', live_hint: 'Play against friends: send them the link and they show up under Live.', invite: 'Copy link for a friend', hub: '← All games',
-    lb_title: 'Live round', lb_sub: 'Everyone who has the link open shows up here. Up to four play; empty seats are filled with computer fish.', lb_go: 'Start for everyone', lb_wait: 'Waiting for {a} to start', lb_conn: 'Connecting…',
-    lb_busy: 'A round is on. You are in the next one.', lb_tip: 'Whoever starts holds the round: keep the tab open and visible until it ends.', st_l: 'ready', st_m: 'in the menu', st_p: 'playing', st_r: 'reading results', copy: 'Copy link', back: 'Back',
+    lb_title: 'Live round', lb_sub: 'Press Ready when you want to go. The round starts when everyone in the lobby is ready. Up to four play; empty seats are filled with computer fish.', lb_ready: 'I am ready', lb_unready: 'Ready ✓ (undo)', lb_force: 'Start anyway', lb_conn: 'Connecting…',
+    lb_busy: 'A round is on. You are in the next one.', lb_alone: 'You are alone in the lobby. Send the link to a friend.', lb_away: 'Has the page open but is not in the lobby: {a}. They need to press Live.', lb_holder: '{a} holds the room and has to come into the lobby too.', lb_old: '{a} has an older version of the page open and needs to reload it.',
+    lb_all: 'Everyone is ready. Starting…', lb_count: '{r} of {n} are ready.', lb_tip: '★ holds the round: that tab has to stay open and visible until the round ends.', st_rd: 'Ready', st_no: 'Not ready', st_hid: 'Tab hidden', live_wait: 'Live · {a} is waiting', wait_players: 'Waiting for the others…', back_in: '{a} is back.', copy: 'Copy link', back: 'Back',
     live_lost: 'Lost touch with the round', left: '{a} left. A computer fish takes over.', to_lobby: 'To the lobby',
     grab: 'Bite', drop: 'Drop', bash: 'Ram', thrw: 'Throw',
   },
@@ -5907,19 +5971,22 @@ const UI = (() => {
     const on = Net.on, n = Net.others;
     $('#bLive').hidden = !on; $('#bInvite').hidden = !on; $('#liveHint').hidden = !on; $('#aHub').hidden = !on;
     if (!on) return;
-    $('#tLive').textContent = n ? t('live_n', { n: n + 1 }) : t('live'); $('#liveHint').textContent = t('live_hint'); $('#aHub').href = '../?rum=' + Net.code;
-    const ul = $('#lbPeers'); ul.textContent = '';
-    let host = null;
-    for (const p of Net.N.people) {
-      if (p.host) host = p;
-      const li = el('li', p.me ? 'me' : ''), im = el('img'); im.src = S.ports[p.ch] || ''; im.alt = '';
-      li.appendChild(im); li.appendChild(el('span', 'nm', (p.name || t('c' + p.ch)) + (p.host ? ' ★' : ''))); li.appendChild(el('span', 'st', p.me ? t('you') : t('st_' + (p.live ? 'p' : p.mode))));
+    const wt = Net.waiting; $('#tLive').textContent = wt.length ? t('live_wait', { a: wt[0].name || t('c' + wt[0].ch) }) : n ? t('live_n', { n: n + 1 }) : t('live'); $('#bLive').classList.toggle('calling', wt.length > 0); $('#liveHint').textContent = t('live_hint'); $('#aHub').href = '../?rum=' + Net.code;
+    // the lobby: only the people who are actually in it, each with a ready mark
+    const L = Net.lobbyState(), ul = $('#lbPeers'), nm = p => (p.name || t('c' + p.ch));
+    ul.textContent = '';
+    for (const p of L.inL) {
+      const li = el('li', (p.me ? 'me ' : '') + (p.ready ? 'rd' : '')), im = el('img'); im.src = S.ports[p.ch] || ''; im.alt = '';
+      li.appendChild(im); li.appendChild(el('span', 'nm', nm(p) + (p.host ? ' ★' : '') + (p.me ? ' · ' + t('you') : ''))); li.appendChild(el('span', 'st', t(p.hid ? 'st_hid' : p.ready ? 'st_rd' : 'st_no')));
       ul.appendChild(li);
     }
-    const go = $('#bLiveGo'), busy = Net.N.people.some(p => p.live && !p.me);
-    go.disabled = !Net.isHost || !Net.connected || busy;
-    go.textContent = !Net.connected ? t('lb_conn') : Net.isHost ? t('lb_go') : t('lb_wait', { a: host ? host.name || t('c' + host.ch) : '…' });
-    $('#lbNote').textContent = busy ? t('lb_busy') : t('lb_tip');
+    const aw = L.away.filter(p => !p.old), olds = L.away.filter(p => p.old), awTxt = [aw.length ? t('lb_away', { a: aw.map(nm).join(', ') }) : '', olds.length ? t('lb_old', { a: olds.map(nm).join(', ') }) : ''].filter(Boolean).join(' ');
+    const away = $('#lbAway'); away.hidden = !awTxt; away.textContent = awTxt;
+    const go = $('#bLiveGo'), me = Net.N.ready, note = $('#lbNote');
+    go.disabled = !Net.connected || L.busy; go.textContent = !Net.connected ? t('lb_conn') : t(me ? 'lb_unready' : 'lb_ready'); go.classList.toggle('is-ready', me);
+    const force = $('#bLiveForce'); force.hidden = !(Net.isHost && me && L.some && !L.busy); force.textContent = t('lb_force');
+    const msg = L.busy ? t('lb_busy') : L.inL.length < 2 ? t('lb_alone') : !L.hostIn && L.host ? t('lb_holder', { a: nm(L.host) }) : L.all ? t('lb_all') : t('lb_count', { r: L.rdy.length, n: L.inL.length }) + ' ' + t('lb_tip');
+    note.textContent = msg; note.classList.toggle('go', L.all && !L.busy);
   }
   function keys() {
     const k = Input.last === 'pad' && Input.padOn ? 'keys_pad' : Input.last === 'touch' ? 'keys_touch' : 'keys_kb';
@@ -6037,7 +6104,7 @@ const UI = (() => {
   }
   function banner(text, cls) { const b = $('#banner'); while (b.children.length > 1) b.firstChild.remove(); const d = el('div', cls || '', text); b.appendChild(d); setTimeout(() => d.remove(), 2700); }
   function feed(text) { const f = $('#hFeed'); while (f.children.length > 3) f.firstChild.remove(); const s = el('span', '', text); f.appendChild(s); setTimeout(() => s.remove(), 4600); }
-  function count(n) { const c = $('#count'); if (n == null) { c.hidden = true; return; } c.hidden = false; c.className = n === 0 ? 'go' : ''; c.innerHTML = ''; c.appendChild(el('span', '', n === 0 ? t('go') : String(n))); }
+  function count(n) { const c = $('#count'); if (n == null) { c.hidden = true; return; } c.hidden = false; c.className = n === 'wait' ? 'wait' : n === 0 ? 'go' : ''; c.innerHTML = ''; c.appendChild(el('span', '', n === 'wait' ? t('wait_players') : n === 0 ? t('go') : String(n))); }
   function flash() { const f = $('#flash'); f.style.opacity = 0.85; setTimeout(() => { f.style.opacity = 0; }, 140); }
   // ---------------------------------------------------------- after the round
   function results(G, me, info) {
@@ -6103,7 +6170,7 @@ const UI = (() => {
   return { S, applyLang, buildChars, pick, hudStart, hud, floater, banner, feed, count, flash, results, credits, nav, bind, show, keys, challenge, nameOf, liveChanged };
 })();
 // ============================================================ the loop: menu sea, a round, results
-const App = { state: 'load', live: null, G: null, me: null, acc: 0, last: 0, slowT: 0, paused: false, introT: 0, lastCount: 9, eatN: 0, eatT: 0, warned: false, busy: false, tGrab: 0 };
+const App = { state: 'load', live: null, waiting: false, G: null, me: null, acc: 0, last: 0, slowT: 0, paused: false, introT: 0, lastCount: 9, eatN: 0, eatT: 0, warned: false, busy: false, tGrab: 0 };
 const Main = {
   async attract() {
     const chs = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).slice(0, 4);
@@ -6127,27 +6194,39 @@ const Main = {
     UI.hudStart(G, App.me); App.busy = false;
   },
   /** a live round: the same sea on every screen, built from the same seed and cast */
-  async startLive(cfg, role) {
-    if (App.busy) return; App.busy = true;
-    sfx.init(); sfx.go();
+  async startLive(cfg, role, sid) {
+    // the menu sea may be mid-rebuild: wait for it rather than miss the round
+    for (let i = 0; App.busy && i < 300; i++) await new Promise(r => setTimeout(r, 50));
+    if (App.busy || App.state === 'play') { Net.abort(role, sid); return; } App.busy = true;
+    sfx.init(); sfx.ui();
     const G = newGame({ seed: cfg.seed, players: cfg.players.map(p => ({ ch: p.ch, kind: p.kind, slot: p.slot, name: p.name, skill: p.skill, net: p.net })) });
     G.freeze = true;
-    await V.buildWorld(G);
+    try { await V.buildWorld(G); } catch (e) { console.error(e); App.busy = false; Net.abort(role, sid); return; }
     const idx = Math.max(0, cfg.players.findIndex(p => p.net === Net.id));
-    App.G = G; App.me = G.fish[idx]; V.cam.who = idx; V.cam.snap = true; App.live = role; Net.begin(role);
-    App.state = 'play'; App.paused = false; App.introT = 3.3; App.lastCount = 9; App.eatN = 0; App.warned = false; App.acc = 0; Input.touch.grab = false;
+    if (window.__fbSlow) await new Promise(r => setTimeout(r, window.__fbSlow));      // tests: a slow device
+    App.G = G; App.me = G.fish[idx]; V.cam.who = idx; V.cam.snap = true; App.live = role;
+    if (window.__fbAuto && role === 'host') App.me.ai = newBrain(1, G.rng);          // tests: let a bot brain steer the player
+    // nobody counts down until every screen has the sea built: the host says go
+    App.state = 'play'; Net.begin(role, sid); App.paused = false; App.waiting = true; App.introT = 0; App.lastCount = 9; App.eatN = 0; App.warned = false; App.acc = 0; Input.touch.grab = false;
     $('#menu').hidden = true; $('#lobby').hidden = true; $('#results').hidden = true; $('#hud').hidden = false; $('#pause').hidden = true; $('#bPause').hidden = true;
-    UI.hudStart(G, App.me); App.busy = false;
+    UI.hudStart(G, App.me); UI.count('wait'); App.busy = false;
+    if (role === 'guest') Net.loaded();
+  },
+  /** every screen is ready: count down together (or, if the signal was missed, just get going) */
+  go(skip) {
+    if (!App.waiting || App.state !== 'play') return;
+    App.waiting = false; App.lastCount = 9; App.introT = skip ? 0 : 3.3;
+    if (skip) { UI.count(null); if (App.live !== 'guest' && App.G) App.G.freeze = false; } else sfx.go();
   },
   toLobby() {
     if (!Net.on) return Main.toMenu();
     sfx.init(); sfx.ui();
     $('#hud').hidden = true; UI.count(null); $('#floats').textContent = '';
-    App.state = 'lobby'; App.live = null; V.cam.who = -1; Net.enter(); UI.show('lobby'); UI.liveChanged();
+    App.state = 'lobby'; App.live = null; App.waiting = false; V.cam.who = -1; Net.enter(); UI.show('lobby'); UI.liveChanged();
   },
   liveLost() {
     if (App.state !== 'play' || !App.live) return;
-    UI.banner(t('live_lost'), 'bad'); App.live = null; Net.end(); Main.toMenu();
+    UI.banner(t('live_lost'), 'bad'); App.live = null; App.waiting = false; Net.end(); Main.toMenu();
   },
   pause(on) {
     if (App.state !== 'play' || App.introT > 0 || App.live) return;
@@ -6156,7 +6235,7 @@ const Main = {
   async toMenu() {
     if (App.busy) return; App.busy = true;
     $('#pause').hidden = true; $('#hud').hidden = true; UI.count(null); $('#floats').textContent = '';
-    App.state = 'menu'; App.paused = false; App.live = null; Net.leave();
+    App.state = 'menu'; App.paused = false; App.live = null; App.waiting = false; Net.leave();
     await Main.attract();
     UI.show('menu'); UI.buildChars(); App.busy = false;
   },
@@ -6234,7 +6313,7 @@ const Main = {
     let dt = real;
     if (App.state === 'play' && G) {
       if (Input.nav.start) Main.pause(!App.paused);
-      if (App.introT > 0) {
+      if (!App.waiting && App.introT > 0) {
         App.introT -= real;
         const c = Math.ceil(App.introT / 0.8) - 1;      // 3, 2, 1, then go
         if (c !== App.lastCount && c >= 0) { App.lastCount = c; UI.count(c); if (c > 0) sfx.count(); else { sfx.go(); if (App.live !== 'guest') G.freeze = false; const n = store.get('seen', 0); if (n < 3) { store.set('seen', n + 1); setTimeout(() => { if (App.state === 'play') UI.banner(t('h2t'), 'gold'); }, 900); } } }
@@ -6255,7 +6334,7 @@ const Main = {
           App.acc += dt + (window.__fbWarp || 0) * DT; let n = 0; const cap = 4 + (window.__fbWarp || 0);
           while (App.acc >= DT && n++ < cap) { gameStep(G); if (App.live === 'host') Net.collect(G.ev, G); Main.events(G); App.acc -= DT; }
           if (n >= cap) App.acc = 0;
-          if (App.live === 'host') Net.hostTick(G, now);
+          if (App.live === 'host') Net.hostTick(G, now, G.phase === 'done');
         }
         UI.hud(G, me, real);
         if (G.phase === 'done') Main.finish();
@@ -6281,7 +6360,7 @@ const Main = {
     return o;
   },
   async boot() {
-    window.__fb = { V, App, Main, UI, Input, CH, get G() { return App.G; } };
+    window.__fb = { V, App, Main, UI, Input, CH, Net, get G() { return App.G; } };
     UI.applyLang();
     const fail = k => { $('#loadMsg').textContent = t(k); $('#loadBar').parentNode.hidden = true; };
     $('#loadMsg').textContent = t('load');
@@ -6298,7 +6377,8 @@ const Main = {
     $('#bPlay').addEventListener('click', () => Main.start());
     $('#bAgain').addEventListener('click', () => (App.wasLive && Net.on ? Main.toLobby() : Main.start()));
     $('#bLive').addEventListener('click', () => Main.toLobby());
-    $('#bLiveGo').addEventListener('click', () => Net.start());
+    $('#bLiveGo').addEventListener('click', () => { sfx.init(); sfx.ui(); Net.setReady(!Net.N.ready); });
+    $('#bLiveForce').addEventListener('click', () => Net.start());
     $('#bLiveBack').addEventListener('click', () => Main.toMenu());
     $('#bMenu').addEventListener('click', () => Main.toMenu());
     $('#bPause').addEventListener('click', () => Main.pause(true));
