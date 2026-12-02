@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Havana Lashes</title>
 <meta name="description" content="Havana Lashes – fransstudio. Åtta fransstilar, nytt set och påfyllning. Se stilar och priser.">
-<meta name="theme-color" content="#f3e6df">
+<meta name="theme-color" content="#efe7d8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap">
@@ -13,11 +13,11 @@
 <style>
 /* Layout: blush editorial hero carried by one animated lash line; dark "atelier" price configurator; blush proof + practicalities. */
 :root{
-  --ink:#170f13; --ink-2:#21161b; --ink-3:#2d1f25;
-  --blush:#f3e6df; --blush-2:#ead7ce; --paper:#faf4f0;
-  --rose:#c4917c; --rose-hi:#eccdbf; --rose-deep:#8a5644;
-  --on-dark:#f1e3dc; --mute-dark:#b7a29b; --mute-light:#6f5b55;
-  --line-dark:rgba(236,205,191,.2); --line-light:rgba(23,15,19,.14);
+  --ink:#0b0908; --ink-2:#14100c; --ink-3:#1d1711;
+  --blush:#efe7d8; --blush-2:#e6dcc9; --paper:#f4eee3;
+  --rose:#d9b27c; --rose-hi:#f3dcb4; --rose-deep:#7d5a2c;
+  --on-dark:#efe7da; --mute-dark:#a89d8c; --mute-light:#6a5f50;
+  --line-dark:rgba(217,178,124,.22); --line-light:rgba(20,16,12,.14);
   --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
   --sans:"Jost","Avenir Next","Century Gothic",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.7,.1,1); --ease-io:cubic-bezier(.77,0,.18,1);
@@ -89,7 +89,7 @@ em{font-style:italic}
 
 /* ── Nav ── */
 .nav{position:sticky;top:0;z-index:50;transition:background .5s,border-color .5s;border-bottom:1px solid transparent}
-.nav.stuck{background:rgba(243,230,223,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line-light)}
+.nav.stuck{background:rgba(239,231,216,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line-light)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:84px;transition:height .5s var(--ease)}
 .nav.stuck .wrap{height:66px}
 .brand{display:flex;flex-direction:column;line-height:1}
@@ -122,7 +122,7 @@ em{font-style:italic}
 @keyframes fadeUp{to{opacity:1;transform:none}}
 .hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;margin-top:36px}
 .art{position:relative;color:var(--ink);padding:6% 0 0}
-.art::before{content:"";position:absolute;left:8%;right:-6%;top:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(196,145,124,.38),rgba(196,145,124,0) 72%);animation:breathe 9s ease-in-out infinite}
+.art::before{content:"";position:absolute;left:8%;right:-6%;top:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(217,178,124,.42),rgba(217,178,124,0) 72%);animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.1);opacity:.7}}
 .art .lashes{position:relative;--delay:calc(var(--intro) - .3s)}
 .art .seal{position:absolute;right:4%;bottom:-34%;width:124px;height:124px;border-radius:50%;background:var(--ink);color:var(--rose-hi);display:grid;place-items:center;transition:transform .6s var(--ease)}
@@ -167,7 +167,7 @@ section{position:relative}
 .style:hover{color:var(--on-dark)}
 .style[aria-selected=true]{color:var(--rose-hi);padding-left:18px}
 .style[aria-selected=true]::before{transform:scaleX(1)}
-.card{position:relative;border:1px solid var(--line-dark);border-radius:28px;padding:clamp(26px,4vw,52px);background:linear-gradient(155deg,rgba(236,205,191,.09),rgba(236,205,191,0) 55%);overflow:hidden}
+.card{position:relative;border:1px solid var(--line-dark);border-radius:28px;padding:clamp(26px,4vw,52px);background:linear-gradient(155deg,rgba(217,178,124,.09),rgba(217,178,124,0) 55%);overflow:hidden}
 .card .orn{position:absolute;right:-30px;top:-8px;width:260px;color:var(--rose);opacity:.3;pointer-events:none}
 .card .k{font-size:.66rem;letter-spacing:.34em;text-transform:uppercase;color:var(--rose)}
 .card h3{font-size:clamp(2.2rem,5vw,4rem);margin:10px 0 0;font-style:italic}
@@ -176,12 +176,12 @@ section{position:relative}
 .new .price small{font-size:.34em;margin-left:.2em}
 .new p{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mute-dark)}
 .new p b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;letter-spacing:0;text-transform:none;color:var(--on-dark);margin-bottom:2px}
-.rows{list-style:none}
+.rows{list-style:none;margin-top:28px;border-top:1px solid var(--line-dark)}
 .rows li{display:grid;grid-template-columns:1fr auto auto;gap:8px 22px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line-dark)}
 .rows li.sep{margin-top:14px}
 .rows span{font-size:1rem}
 .rows time{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute-dark);white-space:nowrap}
-.rows b{font-family:var(--display);font-weight:400;font-size:1.4rem;min-width:4.6em;text-align:right;white-space:nowrap}
+.rows b{color:var(--rose-hi);font-family:var(--display);font-weight:400;font-size:1.4rem;min-width:4.6em;text-align:right;white-space:nowrap}
 .card .btn{margin-top:32px}
 .extra{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
 .extra div{border:1px solid var(--line-dark);border-radius:20px;padding:22px 24px}
@@ -256,7 +256,7 @@ tr.sel td{color:var(--rose-hi)}
 .box p{font-size:.92rem;color:var(--mute-light)}
 
 footer.site{background:var(--ink);color:var(--on-dark);padding:64px 0 30px;text-align:center;overflow:hidden}
-footer.site .word{font-family:var(--display);font-size:clamp(4rem,19vw,16rem);line-height:.86;letter-spacing:.06em;margin-right:-.06em;background:linear-gradient(180deg,rgba(236,205,191,.7),rgba(236,205,191,.04) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
+footer.site .word{font-family:var(--display);font-size:clamp(4rem,19vw,16rem);line-height:.86;letter-spacing:.06em;margin-right:-.06em;background:linear-gradient(180deg,rgba(217,178,124,.6),rgba(217,178,124,.04) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none}
 footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--line-dark);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute-dark)}
 
 /* ── Responsive ── */
@@ -376,10 +376,6 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
           <svg class="lashes orn" data-n="26" data-seed="11" viewBox="0 0 640 300" aria-hidden="true"></svg>
           <p class="k">Vald stil</p>
           <h3 id="cName">–</h3>
-          <div class="new">
-            <p><b>Nytt set</b><span id="cNewMin">120 min</span></p>
-            <div class="price num"><span id="cNew">0</span><small>kr</small></div>
-          </div>
           <ul class="rows" id="cRows"></ul>
           <a class="btn" href="#boka" data-magnet>Boka <span id="cBook">stil</span> <i></i></a>
         </div>
@@ -461,7 +457,7 @@ const STYLES = [
   ['Wispy Lash',     880, 440, 553, 657, 770, 834, 105],
   ['Winnie',        1012, 503, 572, 689, 955, 977, 105],
 ];
-const ROWS = s => [['Påfyllning vecka 2', 90, s[3]], ['Påfyllning vecka 3', 90, s[4]], ['Påfyllning vecka 4–5', 90, s[5]], ['Mini påfyllning', 30, s[2], 1], ['Stor påfyllning', s[7], s[6]]];
+const ROWS = s => [['Nytt set', 120, s[1]], ['Påfyllning vecka 2', 90, s[3]], ['Påfyllning vecka 3', 90, s[4]], ['Påfyllning vecka 4–5', 90, s[5]], ['Mini påfyllning', 30, s[2], 1], ['Stor påfyllning', s[7], s[6]]];
 
 $('#marq').innerHTML = (h => h + h)(STYLES.map(s => `<span>${s[0]}</span><u></u>`).join(''));
 
@@ -488,7 +484,6 @@ function pick(i) {
   if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: list.children[i].offsetLeft - list.offsetLeft - 20, behavior: reduce ? 'auto' : 'smooth' });
   $$('#table tbody tr').forEach((r, k) => r.classList.toggle('sel', k === i));
   $('#cName').textContent = s[0]; $('#cBook').textContent = s[0]; $('#card').setAttribute('aria-labelledby', 'st' + i);
-  tween($('#cNew'), s[1]);
   ROWS(s).forEach((r, k) => { $('#rm' + k).textContent = r[1] + ' min'; tween($('#rp' + k), r[2]); });
   const orn = $('.card .orn'); orn.classList.remove('on'); void orn.getBoundingClientRect(); orn.classList.add('on');
 }
