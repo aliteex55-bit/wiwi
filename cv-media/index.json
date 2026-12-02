@@ -1,0 +1,99 @@
+{
+  "about": "Media for the CV page, served over GitHub Pages from this repo. Collected 2 December 2026 from the owner's own PC, Google Drive and Spotify artist pages. Paths are relative to /wiwi/cv-media/ on https://aliteex55-bit.github.io.",
+  "base_url": "https://aliteex55-bit.github.io/wiwi/cv-media/",
+  "image_rules": "Longest side at most 1600 px, JPG, under 400 KB each. Covers are 640x640, the largest Spotify's web player serves.",
+  "certainty": "Each entry's `certain` field lists what is verified. `guessed` lists what was inferred from context and is not stated anywhere. Nothing here is invented.",
+  "full_record": "aliteex55-bit/cv-material (private) holds MANIFEST.md with the long form, plus one file left out of this public folder.",
+  "left_out": [
+    {
+      "file": "artwork/loversdale/loversdale-map-poster-01.jpg",
+      "reason": "Carries the text 'nxtgn Vice City - LOVERSDALE'. Vice City is a Rockstar Games trademark. The image is the owner's own generated artwork, but the name is not his, so it is kept in the private repo rather than served publicly. Crop the title margin and it is usable."
+    }
+  ],
+  "groups": {
+    "covers": {
+      "dir": "artwork/covers",
+      "what": "Release covers for the owner's own Spotify releases, three artist accounts.",
+      "caution": "All ten come from Spotify's image server, not from the owner's own files. BELLA and PA TY are credited 'VINI R, ARDIAN'; on a collaboration the cover is often the other party's. Who designed the artwork is not stated anywhere.",
+      "files": [
+        { "file": "iaad-aura.jpg", "title": "Aura", "artist": "Iaad", "year": null, "certain": ["title", "artist"], "guessed": ["year", "designer"] },
+        { "file": "iaad-sa-behaglig.jpg", "title": "Så behaglig", "artist": "Iaad", "year": null, "certain": ["title", "artist"], "guessed": ["year", "designer"] },
+        { "file": "iaad-ride-or-die.jpg", "title": "Ride or die", "artist": "Iaad", "year": 2025, "certain": ["title", "artist", "year"], "guessed": ["designer"] },
+        { "file": "iaad-fanga-mig.jpg", "title": "Fånga mig", "artist": "Iaad", "year": 2024, "certain": ["title", "artist", "year"], "guessed": ["designer"] },
+        { "file": "iaad-terapi.jpg", "title": "Terapi", "artist": "Iaad", "year": 2024, "certain": ["title", "artist", "year"], "guessed": ["designer"] },
+        { "file": "nxtgn-for-sent.jpg", "title": "För sent", "artist": "nXtGn", "year": null, "certain": ["title", "artist"], "guessed": ["year", "designer"] },
+        { "file": "nxtgn-karleken-ar-brand.jpg", "title": "Kärleken är bränd", "artist": "nXtGn", "year": null, "certain": ["title", "artist"], "guessed": ["year", "designer"] },
+        { "file": "nxtgn-vill-inte-se-ditt-namn.jpg", "title": "Vill inte se ditt namn", "artist": "nXtGn", "year": null, "certain": ["title", "artist"], "guessed": ["year", "designer"] },
+        { "file": "ardian-bella.jpg", "title": "BELLA", "artist": "VINI R, ARDIAN", "year": null, "certain": ["title", "credited artists"], "guessed": ["year", "designer", "whether this cover is the owner's"] },
+        { "file": "ardian-pa-ty.jpg", "title": "PA TY", "artist": "VINI R, ARDIAN", "year": null, "certain": ["title", "credited artists"], "guessed": ["year", "designer", "whether this cover is the owner's"] }
+      ]
+    },
+    "vision": {
+      "dir": "screens/vision",
+      "what": "Vision / Jarvis: a local Electron desktop with a 3D workspace, InstantHMR motion capture and a voice assistant.",
+      "caution": "The three interface screenshots are dated 20 October 2026 and show that version. The two concept files are AI-generated mockups, not screenshots - do not present them as working software.",
+      "files": [
+        { "file": "vision-context-globe.jpg", "title": "Context Globe", "kind": "screenshot", "what": "Vision's start view: the golden context globe, side navigation and the Ask Vision field.", "project": "Vision / Jarvis", "year": 2026, "certain": ["title", "kind", "project"], "guessed": [] },
+        { "file": "vision-3d-workspace.jpg", "title": "3D Workspace", "kind": "screenshot", "what": "The 3D workspace with primitive tools, transform gizmo and scene panel.", "project": "Vision / Jarvis", "year": 2026, "certain": ["title", "kind", "project"], "guessed": [] },
+        { "file": "vision-camera-workspace.jpg", "title": "Camera Workspace", "kind": "screenshot", "what": "The camera view with the camera switched off.", "project": "Vision / Jarvis", "year": 2026, "certain": ["title", "kind", "project"], "guessed": [] },
+        { "file": "vision-concept-01-context-globe.jpg", "title": "Concept 01 - Context Globe", "kind": "concept", "what": "AI-generated interface mockup made to the owner's own prompts.", "project": "Vision / Jarvis", "year": 2026, "certain": ["title", "kind", "project"], "guessed": [] },
+        { "file": "vision-concept-02-camera-workspace.jpg", "title": "Concept 02 - Camera Workspace", "kind": "concept", "what": "Same series.", "project": "Vision / Jarvis", "year": 2026, "certain": ["title", "kind", "project"], "guessed": [] },
+        { "file": "vision-mocap-stage-eye.jpg", "title": "Mocap stage, eye level", "kind": "render", "what": "Blender render of the red curtain room Vision's motion capture area loads as its backdrop.", "project": "Vision / Jarvis", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "vision-mocap-stage-overview.jpg", "title": "Mocap stage, overview", "kind": "render", "what": "Same room, overview angle.", "project": "Vision / Jarvis", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] }
+      ]
+    },
+    "loversdale_screens": {
+      "dir": "screens/loversdale",
+      "what": "Loversdale: the owner's own 3D map tool, and the Unreal Engine blockouts built from it.",
+      "caution": "Files 1-5 are from the owner's own tool - its HUD is visible in the frame and the filenames are its own export names. The Unreal shots show his own whitebox geometry; captures containing third-party character models were left out.",
+      "files": [
+        { "file": "loversdale-studio-world-overview.jpg", "title": "Loversdale Studio - whole world", "kind": "screenshot", "what": "The full city from above with the tool's own HUD: camera position, tilt, FOV, compass.", "project": "Loversdale", "year": 2026, "certain": ["kind", "project", "that it is the owner's own tool"], "guessed": ["title"] },
+        { "file": "loversdale-studio-view-oct04.jpg", "title": "Loversdale Studio - view", "kind": "screenshot", "what": "Same tool, different view.", "project": "Loversdale", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-studio-50-sections.jpg", "title": "50 sections", "kind": "screenshot", "what": "The tool's section breakdown of the map.", "project": "Loversdale", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-studio-grid-final.jpg", "title": "Grid, final concept", "kind": "screenshot", "what": "The tool's grid view over the final concept.", "project": "Loversdale", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-studio-3d-view.jpg", "title": "3D view", "kind": "screenshot", "what": "An early 3D view from the tool.", "project": "Loversdale", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-unreal-whitebox-aerial.jpg", "title": "Whitebox, aerial", "kind": "screenshot", "what": "Unreal Engine: own blockout of the resort area from above.", "project": "Loversdale (Vision-Unreal-Lab)", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-unreal-whitebox-plan.jpg", "title": "Whitebox, plan", "kind": "screenshot", "what": "Same blockout straight down.", "project": "Loversdale (Vision-Unreal-Lab)", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-unreal-whitebox-close.jpg", "title": "Whitebox, close", "kind": "screenshot", "what": "Closer angle on the same blockout.", "project": "Loversdale (Vision-Unreal-Lab)", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-unreal-coast-aerial.jpg", "title": "Coast plan, aerial", "kind": "screenshot", "what": "Blockout of the coastal section.", "project": "Loversdale (Vision-Unreal-Lab)", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] },
+        { "file": "loversdale-unreal-villa-preview.jpg", "title": "Villa in Unreal", "kind": "screenshot", "what": "Render from Unreal after the villa geometry was imported.", "project": "Loversdale (VillaBuild)", "year": 2026, "certain": ["kind", "project"], "guessed": ["title"] }
+      ]
+    },
+    "loversdale_artwork": {
+      "dir": "artwork/loversdale",
+      "what": "Loversdale concept art, AI-generated to the owner's own prompts.",
+      "caution": "Checked: none of these five carries any text. The sixth poster in the series was left out, see left_out.",
+      "files": [
+        { "file": "loversdale-map-poster-02.jpg", "title": "The map from above", "what": "The whole island straight down, no text in the image.", "project": "Loversdale", "year": 2026, "certain": ["project", "that it carries no text"], "guessed": ["title"] },
+        { "file": "loversdale-map-poster-03.jpg", "title": "The map at an angle", "what": "The same city from an aerial angle, no text in the image.", "project": "Loversdale", "year": 2026, "certain": ["project", "that it carries no text"], "guessed": ["title"] },
+        { "file": "loversdale-city-concept-01.jpg", "title": "City concept", "what": "AI-generated city view.", "project": "Loversdale", "year": 2026, "certain": ["project"], "guessed": ["title"] },
+        { "file": "loversdale-sections-concept.jpg", "title": "Sections concept", "what": "AI-generated section overview of the v1 map.", "project": "Loversdale", "year": 2026, "certain": ["project"], "guessed": ["title"] },
+        { "file": "loversdale-reference-comparison.jpg", "title": "Reference comparison", "what": "Own comparison between reference and the built 3D view.", "project": "Loversdale", "year": 2026, "certain": ["project"], "guessed": ["title"] }
+      ]
+    },
+    "vehicle": {
+      "dir": "artwork/vehicle",
+      "what": "AI-generated technical drawings: body-in-white, structural members, mounting points and opening components, with a material legend and dimensions.",
+      "caution": "Which vehicle project these belong to is a guess, from the folder they sat in. The drawing itself shows a generic coupe with a 3.0 V6, not a Mercedes W220. The numbering in the filenames is collection order, not the sheets' own numbers - sheet-1 is marked 'SHEET 2 OF 6' inside the image. Only sheet-1 was reviewed in detail.",
+      "files": [
+        { "file": "coupe-blueprint-sheet-1.jpg", "title": "Body-in-white, sheet 2 of 6", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["project", "sheet order"] },
+        { "file": "coupe-blueprint-sheet-2.jpg", "title": "Technical drawing", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["title", "project", "sheet order"] },
+        { "file": "coupe-blueprint-sheet-3.jpg", "title": "Technical drawing", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["title", "project", "sheet order"] },
+        { "file": "coupe-blueprint-sheet-4.jpg", "title": "Technical drawing", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["title", "project", "sheet order"] },
+        { "file": "coupe-blueprint-sheet-5.jpg", "title": "Technical drawing", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["title", "project", "sheet order"] },
+        { "file": "coupe-blueprint-sheet-6.jpg", "title": "Technical drawing", "project": null, "year": 2026, "certain": ["that it is a generated technical drawing"], "guessed": ["title", "project", "sheet order"] }
+      ]
+    },
+    "music": {
+      "dir": "music",
+      "what": "Four of the owner's own tracks, MP3 192 kbps, converted from copies. Playable straight from these URLs with an <audio> element.",
+      "caution": "moonlit-courtyard and between-the-glass-and-stars were composed by the owner's own Python scripts but played with a sample set named D50-Instrument, probably sampled Roland D-50 sounds; where those samples come from is unknown, so the rights to the sound source are unclear. That please-hold is SillyBrainZ is inferred from neighbouring files, not stated.",
+      "files": [
+        { "file": "the-farm-called-c-sharp.mp3", "title": "The Farm Called C-Sharp", "seconds": 292, "project": "written for the school assignment Kunskapskontroll 2", "year": 2026, "certain": ["that it belongs to KK2", "duration"], "guessed": ["artist name"] },
+        { "file": "please-hold.mp3", "title": "Please Hold", "seconds": 195, "project": "SillyBrainZ", "year": 2026, "certain": ["duration"], "guessed": ["that the artist is SillyBrainZ"] },
+        { "file": "moonlit-courtyard.mp3", "title": "Moonlit Courtyard", "seconds": 105, "project": "game project in Codex/2026-10-29", "year": 2026, "certain": ["that the owner's own script produced it", "duration"], "guessed": ["title as a track title", "project name", "sample rights"] },
+        { "file": "between-the-glass-and-stars.mp3", "title": "Between the Glass and Stars", "seconds": 74, "project": "same game project", "year": 2026, "certain": ["origin", "duration"], "guessed": ["title", "project", "sample rights"] }
+      ]
+    }
+  }
+}
