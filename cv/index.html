@@ -128,6 +128,29 @@ details li b { color: var(--fg); font-weight: 600; }
 .meter .row.after .bar i { background: var(--accent); }
 .meter .row.after { color: var(--fg); }
 
+/* ---- bildremsor, omslag och spår ---- */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr)); gap: 8px; }
+.shots a { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--line-soft); background: var(--bg); transition: border-color .18s; }
+.shots a:hover { border-color: #434854; }
+.shots img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.shots figcaption { display: none; }
+
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(45%, 124px), 1fr)); gap: 14px; }
+.covers figure { margin: 0; display: grid; gap: 7px; }
+.covers img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-soft); }
+.covers figcaption { font-size: 13px; line-height: 1.35; }
+.covers figcaption b { display: block; font-weight: 600; color: var(--fg); }
+.covers figcaption span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.tracks { display: grid; gap: 16px; }
+.tracks .t b { font-weight: 600; font-size: 15px; }
+.tracks .t em { display: block; font-style: normal; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.tracks audio { width: 100%; height: 36px; margin-top: 9px; }
+
+.toplist { display: grid; gap: 5px; counter-reset: t; }
+.toplist li { display: flex; gap: 10px; font-size: 14.5px; color: var(--muted); }
+.toplist li::before { counter-increment: t; content: counter(t); font-family: var(--mono); font-size: 12px; color: #596072; min-width: 1.1em; }
+
 /* ---- arbete och utbildning ---- */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 44px; }
 .cols h2 { margin-bottom: 20px; }
@@ -200,6 +223,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
         <span><b>8</b> webbprojekt</span>
         <span><b>17</b> repon på GitHub</span>
         <span><b>67</b> godkända tester i mocap-verktyget</span>
+        <span><b>10</b> släpp på Spotify</span>
         <span><b>10 år</b> musikproduktion</span>
       </div>
     </div>
@@ -336,6 +360,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
             <div class="headline"><h4>Vision / Jarvis</h4><span class="status">Pågår</span></div>
             <p>Personlig röststyrd AI-assistent och kreativ arbetsyta där flera AI-modeller, verktyg och agenter samarbetar. Målet är att den ska kunna köras lokalt och offline.</p>
             <ul class="tags"><li>C#</li><li>MCP</li><li>Unreal Engine</li><li>Handspårning</li><li>Röst</li></ul>
+            <div class="shots">
+              <a href="../cv-media/screens/vision/vision-context-globe.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/vision/vision-context-globe.jpg" alt="Context Globe: 3D-nätverket i Visions gränssnitt" loading="lazy"></a>
+              <a href="../cv-media/screens/vision/vision-3d-workspace.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/vision/vision-3d-workspace.jpg" alt="3D-arbetsytan i Vision" loading="lazy"></a>
+              <a href="../cv-media/screens/vision/vision-camera-workspace.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/vision/vision-camera-workspace.jpg" alt="Kameraarbetsytan i Vision" loading="lazy"></a>
+            </div>
             <details>
               <summary>Vad som fungerar och vad som är planerat</summary>
               <ul>
@@ -361,6 +390,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
             <div class="headline"><h4>Motion capture för Blender</h4><span class="status">Byggt, delvis verifierat</span></div>
             <p>Dra en video eller ett foto till ett skript och få en BVH-fil per person för Blender, plus JSON och CSV. Bygger på den öppna modellen InstantHMR.</p>
             <ul class="tags"><li>Python</li><li>BVH</li><li>Blender</li><li>67 tester</li></ul>
+            <div class="shots">
+              <a href="../cv-media/screens/vision/vision-mocap-stage-eye.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/vision/vision-mocap-stage-eye.jpg" alt="Mocap-scenen i Blender, sedd i ögonhöjd" loading="lazy"></a>
+              <a href="../cv-media/screens/vision/vision-mocap-stage-overview.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/vision/vision-mocap-stage-overview.jpg" alt="Mocap-scenen i Blender, översikt" loading="lazy"></a>
+            </div>
             <details>
               <summary>Mer om bygget</summary>
               <ul>
@@ -401,6 +434,16 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
             <div class="headline"><h4>Loversdale</h4><span class="status">Pågår</span></div>
             <p>Började som en fiktiv stad på musikomslag. Stadsbilderna blev 3D-modeller, och jag byggde ett eget grafiskt verktyg för att flytta och sammanfoga dem. Nu bygger jag en öppen spelvärld i Unreal Engine. Spelet är inte färdigt.</p>
             <ul class="tags"><li>Unreal Engine</li><li>Blender</li><li>Tripo AI</li><li>Eget Windows-verktyg</li></ul>
+            <div class="shots">
+              <a href="../cv-media/screens/loversdale/loversdale-studio-world-overview.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-studio-world-overview.jpg" alt="Hela världen i det egna Loversdale-verktyget" loading="lazy"></a>
+              <a href="../cv-media/screens/loversdale/loversdale-studio-50-sections.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-studio-50-sections.jpg" alt="Kartan uppdelad i femtio sektioner" loading="lazy"></a>
+              <a href="../cv-media/screens/loversdale/loversdale-studio-3d-view.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-studio-3d-view.jpg" alt="3D-vy i verktyget" loading="lazy"></a>
+              <a href="../cv-media/screens/loversdale/loversdale-unreal-whitebox-aerial.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-unreal-whitebox-aerial.jpg" alt="Whitebox av resorten i Unreal Engine, uppifrån" loading="lazy"></a>
+              <a href="../cv-media/screens/loversdale/loversdale-unreal-coast-aerial.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-unreal-coast-aerial.jpg" alt="Kustpartiet i Unreal Engine" loading="lazy"></a>
+              <a href="../cv-media/screens/loversdale/loversdale-unreal-villa-preview.jpg" target="_blank" rel="noopener"><img src="../cv-media/screens/loversdale/loversdale-unreal-villa-preview.jpg" alt="Villan byggd i Blender och importerad till Unreal" loading="lazy"></a>
+              <a href="../cv-media/artwork/loversdale/loversdale-map-poster-02.jpg" target="_blank" rel="noopener"><img src="../cv-media/artwork/loversdale/loversdale-map-poster-02.jpg" alt="Stadskartan sedd uppifrån, konceptbild" loading="lazy"></a>
+              <a href="../cv-media/artwork/loversdale/loversdale-city-concept-01.jpg" target="_blank" rel="noopener"><img src="../cv-media/artwork/loversdale/loversdale-city-concept-01.jpg" alt="Konceptbild av staden" loading="lazy"></a>
+            </div>
             <div class="links"><span class="none">Inte publicerat</span></div>
           </article>
 
@@ -471,7 +514,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
   <div class="wrap">
     <div class="sec-head fade">
       <h2>Musik och artwork</h2>
-      <p>Cirka tio år som producent och låtskrivare, i Logic Pro och numera även med Suno.</p>
+      <p>Cirka tio år som producent och låtskrivare, i Logic Pro och numera även med Suno. Tre artistprofiler på Spotify, tio släpp och fyra egna spår som går att lyssna på direkt här.</p>
     </div>
     <div class="cards">
 
@@ -493,13 +536,76 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: s
       </article>
 
       <article class="card fade">
-        <div class="meta"><span class="kind">Lyssna</span><time>cirka tio år</time></div>
-        <div class="headline"><h4>Artistprofiler</h4></div>
-        <p>Låtskrivning, inspelning, arrangemang, mixning och mastering för egna och andras projekt. Artistprojekt under NextGen/nXtGn och I-A-A-D, samarbeten med Vini och Ardian.</p>
-        <div class="links">
-          <a class="btn" href="https://open.spotify.com/artist/7ENIUhBBhbkVofhtezBokU" target="_blank" rel="noopener">Spotify-profil 1 <span class="arr">↗</span></a>
-          <a class="btn" href="https://open.spotify.com/artist/4GaKybvhw9eQ8hT3Lm0W1y" target="_blank" rel="noopener">Spotify-profil 2 <span class="arr">↗</span></a>
-          <a class="btn" href="https://open.spotify.com/artist/1IvxAi1r3QVlMOBLMS5S6p" target="_blank" rel="noopener">Spotify-profil 3 <span class="arr">↗</span></a>
+        <div class="meta"><span class="kind">Artist · Spotify</span><time>album och singlar</time></div>
+        <div class="headline"><h4>nXtGn</h4></div>
+        <p>Mest spelade på artistsidan:</p>
+        <ol class="toplist">
+          <li>Det var dig</li><li>Petit o perfekt</li><li>Förlåt</li><li>Jag som blunda</li><li>Vill inte se ditt namn</li>
+        </ol>
+        <div class="links"><a class="btn" href="https://open.spotify.com/artist/4GaKybvhw9eQ8hT3Lm0W1y" target="_blank" rel="noopener">Öppna på Spotify <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card fade">
+        <div class="meta"><span class="kind">Artist · Spotify</span><time>singlar</time></div>
+        <div class="headline"><h4>Iaad</h4></div>
+        <p>Mest spelade på artistsidan:</p>
+        <ol class="toplist">
+          <li>Aura</li><li>Så behaglig</li><li>Ride or die</li><li>Fånga mig</li><li>Terapi</li>
+        </ol>
+        <div class="links"><a class="btn" href="https://open.spotify.com/artist/7ENIUhBBhbkVofhtezBokU" target="_blank" rel="noopener">Öppna på Spotify <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card fade">
+        <div class="meta"><span class="kind">Artist · Spotify</span><time>samarbete</time></div>
+        <div class="headline"><h4>ARDIAN</h4></div>
+        <p>Två släpp, båda tillsammans med VINI R:</p>
+        <ol class="toplist">
+          <li>BELLA</li><li>PA TY</li>
+        </ol>
+        <div class="links"><a class="btn" href="https://open.spotify.com/artist/1IvxAi1r3QVlMOBLMS5S6p" target="_blank" rel="noopener">Öppna på Spotify <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card wide fade">
+        <div class="meta"><span class="kind">Omslag</span><time>tio släpp</time></div>
+        <div class="headline"><h4>Skivomslag</h4></div>
+        <div class="covers">
+          <figure><img src="../cv-media/artwork/covers/nxtgn-for-sent.jpg" alt="Omslag till För sent: en figur med hörlurar som ser ut över en stad i solnedgång" loading="lazy" width="640" height="640"><figcaption><b>För sent</b><span>nXtGn</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/nxtgn-karleken-ar-brand.jpg" alt="Omslag till Kärleken är bränd" loading="lazy" width="640" height="640"><figcaption><b>Kärleken är bränd</b><span>nXtGn</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/nxtgn-vill-inte-se-ditt-namn.jpg" alt="Omslag till Vill inte se ditt namn" loading="lazy" width="640" height="640"><figcaption><b>Vill inte se ditt namn</b><span>nXtGn</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/iaad-aura.jpg" alt="Omslag till Aura: en figur i en ring av eld mot svart bakgrund" loading="lazy" width="640" height="640"><figcaption><b>Aura</b><span>Iaad</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/iaad-sa-behaglig.jpg" alt="Omslag till Så behaglig" loading="lazy" width="640" height="640"><figcaption><b>Så behaglig</b><span>Iaad</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/iaad-ride-or-die.jpg" alt="Omslag till Ride or die" loading="lazy" width="640" height="640"><figcaption><b>Ride or die</b><span>Iaad · 2025</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/iaad-fanga-mig.jpg" alt="Omslag till Fånga mig" loading="lazy" width="640" height="640"><figcaption><b>Fånga mig</b><span>Iaad · 2024</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/iaad-terapi.jpg" alt="Omslag till Terapi" loading="lazy" width="640" height="640"><figcaption><b>Terapi</b><span>Iaad · 2024</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/ardian-bella.jpg" alt="Omslag till BELLA" loading="lazy" width="640" height="640"><figcaption><b>BELLA</b><span>VINI R, ARDIAN</span></figcaption></figure>
+          <figure><img src="../cv-media/artwork/covers/ardian-pa-ty.jpg" alt="Omslag till PA TY" loading="lazy" width="640" height="640"><figcaption><b>PA TY</b><span>VINI R, ARDIAN</span></figcaption></figure>
+        </div>
+      </article>
+
+      <article class="card wide fade">
+        <div class="meta"><span class="kind">Lyssna</span><time>fyra spår</time></div>
+        <div class="headline"><h4>Spela upp</h4></div>
+        <div class="tracks">
+          <div class="t">
+            <b>The Farm Called C-Sharp</b>
+            <em>Skriven till skoluppgiften Kunskapskontroll 2, och använd i kodvisualiseringen. 4:52.</em>
+            <audio controls preload="metadata" src="../cv-media/music/the-farm-called-c-sharp.mp3"></audio>
+          </div>
+          <div class="t">
+            <b>Please Hold</b>
+            <em>Egen låt, mixad och mastrad i Logic Pro. 3:15.</em>
+            <audio controls preload="metadata" src="../cv-media/music/please-hold.mp3"></audio>
+          </div>
+          <div class="t">
+            <b>Moonlit Courtyard</b>
+            <em>Instrumental, komponerad av ett eget Python-skript till ett spelprojekt. 1:45.</em>
+            <audio controls preload="metadata" src="../cv-media/music/moonlit-courtyard.mp3"></audio>
+          </div>
+          <div class="t">
+            <b>Between the Glass and Stars</b>
+            <em>Instrumental ur samma skriptserie. 1:14.</em>
+            <audio controls preload="metadata" src="../cv-media/music/between-the-glass-and-stars.mp3"></audio>
+          </div>
         </div>
       </article>
 
