@@ -237,10 +237,25 @@ def main():
         clip = work / f"{sc['id']}.mp4"
         print(f"  {sc['id']}: narration {d:6.2f}s  clip {length:6.2f}s  starts {t:7.2f}s", flush=True)
         render_scene_clip(sc["image"], clip, length, sc["motion"])
-        chunks = split_narration(sc["narration"])
+        cue_file = sc["audio"].with_name(sc["id"] + ".cues.json")
+        if cue_file.exists():      # exact sentence timings written by the voice generator
+            chunks, cues = [], []
+            for c in json.loads(cue_file.read_text()):
+                sub = split_narration(c["text"])
+                edges, acc = [c["start"]], 0
+                for part in sub:
+                    acc += len(part)
+                    edges.append(c["start"] + (c["end"] - c["start"]) * acc / sum(map(len, sub)))
+                chunks += sub
+                cues += list(zip(edges[:-1], edges[1:]))
+            # hold each line through the pause that follows it
+            cues = [(a, min(b + 0.5, nxt[0] if nxt else d))
+                    for (a, b), nxt in zip(cues, cues[1:] + [None])]
+        else:
+            chunks = split_narration(sc["narration"])
+            cues = cue_times(chunks, sc["audio"], d)
         timeline.append({"id": sc["id"], "audio": sc["audio"], "voice_at": t + XFADE,
-                         "duration": d, "chunks": chunks,
-                         "cues": cue_times(chunks, sc["audio"], d)})
+                         "duration": d, "chunks": chunks, "cues": cues})
         clips.append((clip, length, t))
         t += length - XFADE
     end = work / "end.mp4"

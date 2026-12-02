@@ -10,15 +10,18 @@ The voice is slowed and pitched down slightly with ffmpeg for a graver read.
 """
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 
+import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = Path(__file__).resolve().parent
 VOICE = "bm_george"    # British, older male
-SPEED = 0.82           # Kokoro speaking rate (1.0 = normal)
+SPEED = 0.70           # Kokoro speaking rate (1.0 = normal)
+PAUSE = 1.0            # seconds of silence between sentences
 PITCH = 0.94           # <1 lowers the voice; tempo is compensated so pace is unchanged
 
 
@@ -28,6 +31,7 @@ def main():
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--voice", default=VOICE)
     ap.add_argument("--speed", type=float, default=SPEED)
+    ap.add_argument("--pause", type=float, default=PAUSE)
     ap.add_argument("--pitch", type=float, default=PITCH)
     ap.add_argument("--out", type=Path, default=ROOT / "audio")
     args = ap.parse_args()
@@ -37,14 +41,27 @@ def main():
     for sc in cfg["scenes"]:
         if args.only and sc["id"] not in args.only:
             continue
-        samples, sr = kokoro.create(sc["narration"], voice=args.voice, speed=args.speed,
-                                    lang="en-gb")
+        # One sentence at a time, so the pauses between them can be long and
+        # deliberate and the subtitle timing is exact.
+        parts, cues, t, sr = [], [], 0.0, 24000
+        sentences = [x.strip() for x in re.findall(r"[^.!?]+[.!?]+", sc["narration"])]
+        for i, sentence in enumerate(sentences):
+            samples, sr = kokoro.create(sentence, voice=args.voice, speed=args.speed,
+                                        lang="en-gb")
+            loud = np.flatnonzero(np.abs(samples) > 0.004)
+            samples = samples[max(loud[0] - 400, 0):loud[-1] + 2400]
+            cues.append({"start": round(t, 3), "end": round(t + len(samples) / sr, 3),
+                         "text": sentence})
+            parts.append(samples)
+            t += len(samples) / sr
+            if i < len(sentences) - 1:
+                parts.append(np.zeros(int(args.pause * sr), dtype=samples.dtype))
+                t += args.pause
+        (args.out / f"{sc['id']}.cues.json").write_text(json.dumps(cues, indent=1))
         raw = args.out / f"{sc['id']}.raw.wav"
-        sf.write(raw, samples, sr)
+        sf.write(raw, np.concatenate(parts), sr)
         out = args.out / f"{sc['id']}.mp3"
         af = (f"asetrate={sr}*{args.pitch},aresample=48000,atempo={1 / args.pitch:.5f},"
-              "silenceremove=start_periods=1:start_threshold=-50dB,"
-              "areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
               "highpass=f=60,equalizer=f=140:t=q:w=1:g=3,"
               "aecho=0.8:0.5:60|110:0.10|0.06")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", af,
