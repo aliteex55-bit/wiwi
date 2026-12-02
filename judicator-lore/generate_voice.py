@@ -19,10 +19,10 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = Path(__file__).resolve().parent
-VOICE = "bm_george"    # British, older male
+VOICE = "bm_lewis"     # British male, the deepest British voice in the model (~98 Hz)
 SPEED = 0.70           # Kokoro speaking rate (1.0 = normal)
 PAUSE = 1.0            # seconds of silence between sentences
-PITCH = 0.94           # <1 lowers the voice; tempo is compensated so pace is unchanged
+PITCH = 0.89           # <1 lowers the voice; tempo is compensated so pace is unchanged
 
 
 def main():
@@ -62,8 +62,13 @@ def main():
         sf.write(raw, np.concatenate(parts), sr)
         out = args.out / f"{sc['id']}.mp3"
         af = (f"asetrate={sr}*{args.pitch},aresample=48000,atempo={1 / args.pitch:.5f},"
-              "highpass=f=60,equalizer=f=140:t=q:w=1:g=3,"
-              "aecho=0.8:0.5:60|110:0.10|0.06")
+              # weight in the chest, bite in the consonants, then heavy compression
+              # and a touch of drive so quiet words hit as hard as loud ones
+              "highpass=f=45,bass=g=5:f=110:w=0.7,equalizer=f=320:t=q:w=1.2:g=-2,"
+              "equalizer=f=3200:t=q:w=1:g=3,"
+              "acompressor=threshold=-24dB:ratio=5:attack=6:release=180:makeup=5,"
+              "asoftclip=type=tanh:threshold=0.85,"
+              "aecho=0.8:0.6:70|130|210:0.16|0.10|0.06,alimiter=limit=0.9")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", af,
                         "-c:a", "libmp3lame", "-b:a", "192k", str(out)], check=True)
         raw.unlink()
