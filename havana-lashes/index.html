@@ -182,6 +182,7 @@ section{position:relative}
 .rows span{font-size:1rem}
 .rows time{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute-dark);white-space:nowrap}
 .rows b{color:var(--rose-hi);font-family:var(--display);font-weight:400;font-size:1.4rem;min-width:4.6em;text-align:right;white-space:nowrap}
+.rows b small{font-family:var(--sans);font-size:.6rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;margin-left:7px;color:var(--mute-dark)}
 .card .btn{margin-top:32px}
 .extra{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
 .extra div{border:1px solid var(--line-dark);border-radius:20px;padding:22px 24px}
@@ -475,7 +476,7 @@ STYLES.forEach((s, i) => {
   b.onclick = () => pick(i);
   list.append(b);
 });
-$('#cRows').innerHTML = ROWS(STYLES[0]).map((r, k) => `<li class="${r[3] ? 'sep' : ''}"><span>${r[0]}</span><time id="rm${k}"></time><b class="num"><span id="rp${k}">0</span> kr</b></li>`).join('');
+$('#cRows').innerHTML = ROWS(STYLES[0]).map((r, k) => `<li class="${r[3] ? 'sep' : ''}"><span>${r[0]}</span><time id="rm${k}"></time><b class="num"><span id="rp${k}">0</span><small>kr</small></b></li>`).join('');
 $('#table').innerHTML = '<thead><tr><th>Stil</th><th>Nytt set<small>120 min</small></th><th>Vecka 2<small>90 min</small></th><th>Vecka 3<small>90 min</small></th><th>Vecka 4–5<small>90 min</small></th><th>Mini<small>30 min</small></th><th>Stor<small>90–105 min</small></th></tr></thead><tbody>' +
   STYLES.map((s, i) => `<tr id="tr${i}"><td>${s[0]}</td>${[s[1], s[3], s[4], s[5], s[2], s[6]].map(p => `<td>${kr(p)} kr</td>`).join('')}</tr>`).join('') + '</tbody>';
 function pick(i) {
