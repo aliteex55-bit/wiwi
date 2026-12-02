@@ -1,0 +1,655 @@
+<title>Ali Taleb CV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky section nav, a hero that reads like a release sleeve (name + sunset disc),
+   then a filterable project wall as the main body; ordinary jobs stay a compact list near the end. */
+:root {
+  --bg: #17121f; --surface: #211a2c; --raise: #2a2136; --line: #3b3049;
+  --fg: #f2eae5; --muted: #ab9fb6;
+  --accent: #ff7a59; --accent-2: #5ed3c3; --on-accent: #1d0f12;
+  --sun-1: #ffb347; --sun-2: #ff5e7e; --sun-3: #8a4fff;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+.wrap { max-width: 1080px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: rgba(23,18,31,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.nav .mark { font-family: var(--display); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.nav ul { display: flex; gap: 4px; overflow-x: auto; min-width: 0; margin-left: auto; scrollbar-width: none; }
+.nav ul a { display: block; padding: 6px 10px; border-radius: 999px; font-size: 14px; text-decoration: none; color: var(--muted); white-space: nowrap; }
+.nav ul a:hover { color: var(--fg); background: var(--raise); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 0%, rgba(23,18,31,.86) 34%, rgba(23,18,31,0) 72%), linear-gradient(0deg, var(--bg) 0%, rgba(23,18,31,0) 26%); }
+.hero .wrap { position: relative; padding-block: 84px 64px; }
+.hero .copy { max-width: 640px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-2); }
+.hero h1 { font-size: clamp(2.5rem, 9vw, 5.25rem); font-weight: 700; letter-spacing: -.02em; margin-block: 12px 20px; }
+.hero h1 em { color: var(--accent); font-style: normal; }
+.hero h1 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
+.hero h1 .ln > span { display: inline-block; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+.hero h1 .ln + .ln > span { animation-delay: .12s; }
+@keyframes rise { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes fadeup { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.hero .eyebrow, .hero .lead, .hero .cta, .hero .facts { animation: fadeup .8s .25s cubic-bezier(.2,.8,.2,1) both; }
+.hero .cta { animation-delay: .4s; } .hero .facts { animation-delay: .55s; }
+.lead { font-size: 1.15rem; max-width: 58ch; color: var(--fg); }
+.lead + .lead { margin-top: 12px; color: var(--muted); font-size: 1rem; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: 600 14px var(--body); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.btn.primary { box-shadow: 0 6px 24px -8px var(--accent); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px -8px var(--accent); }
+.btn .arr { font-family: var(--mono); }
+.sun { display: none; position: absolute; right: 8%; top: 50%; transform: translateY(-50%); z-index: -3; width: clamp(140px, 26vw, 300px); aspect-ratio: 1; max-width: 100%; border-radius: 50%;
+  background: linear-gradient(var(--sun-1), var(--sun-2) 55%, var(--sun-3));
+  -webkit-mask: repeating-linear-gradient(#000 0 9%, transparent 9% 12.5%); mask: repeating-linear-gradient(#000 0 9%, transparent 9% 12.5%); }
+.hero.no-gl .sun { display: block; }
+.band { border-block: 1px solid var(--line); overflow: hidden; padding-block: 14px; }
+.band .run { display: flex; gap: 40px; width: max-content; animation: slide 38s linear infinite; font-family: var(--display); font-weight: 500; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.band .run span:nth-child(3n+1) { color: var(--fg); }
+@keyframes slide { to { transform: translateX(-50%); } }
+.facts { animation: fadeup .8s .25s cubic-bezier(.2,.8,.2,1) both; }
+.hero .cta { animation-delay: .4s; } .hero .facts { animation-delay: .55s; }
+.lead { font-size: 1.15rem; max-width: 58ch; color: var(--fg); }
+.lead + .lead { margin-top: 12px; color: var(--muted); font-size: 1rem; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: 600 14px var(--body); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--fg); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.btn.primary { box-shadow: 0 6px 24px -8px var(--accent); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px -8px var(--accent); }
+.btn .arr { font-family: var(--mono); }
+.sun { width: clamp(140px, 22vw, 240px); aspect-ratio: 1; max-width: 100%; border-radius: 50%;
+  background: linear-gradient(var(--sun-1), var(--sun-2) 55%, var(--sun-3));
+  -webkit-mask: repeating-linear-gradient(#000 0 9%, transparent 9% 12.5%); mask: repeating-linear-gradient(#000 0 9%, transparent 9% 12.5%); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.facts b { color: var(--fg); font-weight: 500; }
+
+/* sections */
+section { padding-block: 48px; border-top: 1px solid var(--line); }
+.hero { border-top: 0; padding-block: 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; }
+.sec-head p { color: var(--muted); max-width: 60ch; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: 500 14px var(--body); cursor: pointer; }
+.chip:hover { color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.chip .n { font-family: var(--mono); font-size: 12px; opacity: .7; margin-left: 4px; }
+
+/* projects */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.card { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .35s; transform-style: preserve-3d; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.10), rgba(255,255,255,0) 60%); }
+.card.tilt { transition: border-color .25s, box-shadow .35s; border-color: #5a4a6e; box-shadow: 0 24px 60px -30px #000; }
+.card.tilt::after { opacity: 1; }
+.card.in { animation: fadeup .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.card.feature { grid-column: 1 / -1; border-color: transparent;
+  background: linear-gradient(var(--raise), var(--raise)) padding-box, conic-gradient(from var(--a), var(--sun-1), var(--sun-2), var(--sun-3), var(--accent-2), var(--sun-1)) border-box;
+  animation: spin 9s linear infinite; }
+.card.feature.tilt { border-color: transparent; }
+.card.feature.in { animation: spin 9s linear infinite, fadeup .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes spin { to { --a: 360deg; } }
+.sec-head.in, .jobs.in, .skills > div.in { animation: fadeup .7s cubic-bezier(.2,.8,.2,1) both; }
+.meter .bar i { transform-origin: left; }
+.card.in .meter .bar i { animation: grow 1.1s .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+.card .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kind { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; }
+.status.live { color: var(--accent-2); border-color: var(--accent-2); }
+.status.live::before { background: currentColor; animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent-2); } 100% { box-shadow: 0 0 0 7px rgba(94,211,195,0); } }
+.status.wip { color: var(--accent); border-color: var(--accent); }
+.card h3 { font-size: 1.1rem; font-weight: 500; }
+.card.feature h3 { font-size: clamp(1.3rem, 3.5vw, 1.75rem); font-weight: 700; }
+.card p { color: var(--muted); font-size: 15px; }
+.card.feature p { max-width: 70ch; font-size: 16px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags li { font-family: var(--mono); font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--bg); color: var(--muted); }
+.card.feature .tags li { background: var(--surface); }
+details { font-size: 14.5px; color: var(--muted); }
+summary { cursor: pointer; color: var(--fg); font-weight: 500; font-size: 14px; width: fit-content; }
+details ul { margin-top: 8px; display: grid; gap: 6px; }
+details li { padding-left: 14px; position: relative; }
+details li::before { content: ""; position: absolute; left: 0; top: .65em; width: 6px; height: 1.5px; background: var(--muted); }
+details li b { color: var(--fg); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.links .btn { padding: 7px 13px; font-size: 13.5px; }
+.links .none { font-family: var(--mono); font-size: 12px; color: var(--muted); align-self: center; }
+.empty { color: var(--muted); padding: 24px 0; }
+
+/* music */
+.music { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.meter { display: grid; gap: 8px; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.meter .row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 6.5em; align-items: center; gap: 10px; color: var(--muted); }
+.meter .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.meter .bar i { display: block; height: 100%; border-radius: 4px; background: var(--muted); }
+.meter .row.after .bar i { background: linear-gradient(90deg, var(--sun-3), var(--sun-2), var(--sun-1)); }
+.meter .row.after { color: var(--fg); }
+
+/* cv lists */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; }
+.cols h2 { margin-bottom: 20px; }
+.jobs { display: grid; gap: 14px; }
+.jobs li { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 4px 16px; }
+.jobs time { font-family: var(--mono); font-size: 13px; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.jobs b { font-weight: 600; }
+.jobs span { display: block; color: var(--muted); font-size: 14.5px; }
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px 32px; }
+.skills h3 { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 6px; }
+.skills p { color: var(--muted); font-size: 15px; }
+
+/* contact */
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.mail { font-family: var(--mono); font-size: clamp(.95rem, 3.6vw, 1.25rem); user-select: all; overflow-wrap: anywhere; min-width: 0; }
+footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+
+@media (max-width: 640px) {
+  .hero .wrap { padding-block: 150px 36px; }
+  .hero::after { background: linear-gradient(0deg, var(--bg) 0%, rgba(23,18,31,.9) 52%, rgba(23,18,31,0) 88%); }
+  .sun { right: 50%; top: 24px; transform: translateX(50%); width: 120px; }
+  .jobs li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .card { transform: none; } }
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#top">ALI TALEB</a>
+    <ul>
+      <li><a href="#projekt">Projekt</a></li>
+      <li><a href="#musik">Musik</a></li>
+      <li><a href="#erfarenhet">Erfarenhet</a></li>
+      <li><a href="#kompetens">Kompetens</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">AI-utveckling · Webb · Spel · Musik</p>
+      <h1><span class="ln"><span>Ali</span></span><span class="ln"><span>Taleb<em>.</em></span></span></h1>
+      <p class="lead">Jag bygger spel, webbplatser och AI-verktyg, och har producerat musik i tio år. Studerar AI-utveckling och programmering i Malmö sedan augusti 2026.</p>
+      <p class="lead">Här kan du öppna och testa det jag har byggt. Jag ritar helheten som flödesschema, bygger en fungerande prototyp, delar upp den i moduler och testar på riktiga enheter. AI skriver mycket av koden utifrån mina specifikationer.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://aliteex55-bit.github.io/wiwi/docs/" target="_blank" rel="noopener">Spela Fiskarnas Planet <span class="arr">↗</span></a>
+        <a class="btn" href="#projekt">Se alla projekt</a>
+        <a class="btn" href="https://github.com/aliteex55-bit" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+      </div>
+      <div class="facts">
+        <span><b data-n="2">2</b> spelbara 3D-spel</span>
+        <span><b data-n="8">8</b> webbprojekt</span>
+        <span><b data-n="14">14</b> repon på GitHub</span>
+        <span><b data-n="67">67</b> godkända tester i mocap-verktyget</span>
+        <span><b>10 år</b> musikproduktion</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="run"><span>Three.js</span><span>C#</span><span>Python</span><span>Unreal Engine</span><span>Blender</span><span>MCP</span><span>JavaScript</span><span>MySQL</span><span>Logic Pro</span><span>Motion capture</span><span>Claude Code</span><span>Web Audio</span><span>Suno</span><span>Canvas</span><span>Three.js</span><span>C#</span><span>Python</span><span>Unreal Engine</span><span>Blender</span><span>MCP</span><span>JavaScript</span><span>MySQL</span><span>Logic Pro</span><span>Motion capture</span><span>Claude Code</span><span>Web Audio</span><span>Suno</span><span>Canvas</span></div></div>
+
+<section id="projekt">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Projekt</h2>
+      <p>Varje kort säger vad som är klart och vad som inte är det. Knapparna öppnar det riktiga projektet.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filtrera projekt">
+      <button class="chip" type="button" id="f-alla" data-f="alla" aria-pressed="true">Alla</button>
+      <button class="chip" type="button" id="f-spel" data-f="spel" aria-pressed="false">Spel</button>
+      <button class="chip" type="button" id="f-webb" data-f="webb" aria-pressed="false">Webb</button>
+      <button class="chip" type="button" id="f-ai" data-f="ai" aria-pressed="false">AI och system</button>
+      <button class="chip" type="button" id="f-3d" data-f="3d" aria-pressed="false">3D och rörelse</button>
+      <button class="chip" type="button" id="f-verktyg" data-f="verktyg" aria-pressed="false">Verktyg</button>
+      <button class="chip" type="button" id="f-skola" data-f="skola" aria-pressed="false">Skola</button>
+    </div>
+
+    <div class="grid" id="grid">
+
+      <article class="card feature" data-cat="spel">
+        <div class="top"><span class="kind">Spel · Three.js</span><span class="status live">Spelbar</span></div>
+        <h3>Fiskarnas Planet</h3>
+        <p>Två webbläsarspel i 3D i samma värld. I det första äter du mindre fiskar och flyr större under 90 sekunder. I Skattbråket slåss åtta karaktärer om en skatt i matcher på två minuter. Båda har live-multiplayer med lobby och redo-knapp.</p>
+        <ul class="tags"><li>Three.js</li><li>Web Audio</li><li>Live-multiplayer</li><li>Handkontroll och pekskärm</li><li>Svenska och engelska</li></ul>
+        <details>
+          <summary>Mer om bygget</summary>
+          <ul>
+            <li><b>Fiskarnas Planet:</b> fyra spelbara fiskar med var sin specialrörelse, utmaningskoder och topplista.</li>
+            <li><b>Skattbråket:</b> upplåsningar, datorstyrda motståndare och tre svårighetsgrader.</li>
+            <li><b>Live-spel:</b> gemensam nedräkning och väntan på långsamma enheter. Poängen blev identiska på alla skärmar i testerna, även med 250 ms simulerad fördröjning.</li>
+            <li><b>Inte testat än:</b> två riktiga enheter på olika nät.</li>
+          </ul>
+        </details>
+        <div class="links">
+          <a class="btn primary" href="https://aliteex55-bit.github.io/wiwi/docs/" target="_blank" rel="noopener">Spela båda spelen <span class="arr">↗</span></a>
+          <a class="btn" href="https://claude.ai/artifact/5k5KQSw1Beqf2ujxpu8BMb" target="_blank" rel="noopener">Fiskarnas Planet som artifact <span class="arr">↗</span></a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · Frisörsalong</span><span class="status">Designförslag</span></div>
+        <h3>Havana Salon</h3>
+        <p>Ensidig webbplats för en frisörsalong i Helsingborg, med prislista i flikar, galleri, bröllopsstyling och kontakt. Mörk och guldfärgad stil.</p>
+        <ul class="tags"><li>Sax-animerad laddning</li><li>Canvas</li><li>Dragbart galleri</li></ul>
+        <div class="links"><a class="btn" href="https://claude.ai/artifact/4VMKbyP7VGmBob8yq9VpEq" target="_blank" rel="noopener">Öppna sidan <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · Fransstudio</span><span class="status">Designförslag</span></div>
+        <h3>Havana Lashes</h3>
+        <p>Systersida med åtta fransstilar, priskonfigurator för nytt set och påfyllning per vecka, och jämförelsetabell. Ombyggd i flera varv efter kundens feedback.</p>
+        <ul class="tags"><li>Animerad SVG</li><li>Priskonfigurator</li><li>Kundfeedback</li></ul>
+        <div class="links"><a class="btn" href="https://claude.ai/artifact/GmZen6V9piBGTBnABTdGCB" target="_blank" rel="noopener">Öppna sidan <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · Bilverkstad</span><span class="status">Designförslag</span></div>
+        <h3>Redline Garage Påarp</h3>
+        <p>Webbplats för en planerad verkstad tillsammans med samarbetspartner. Varvräknaren i sidhuvudet följer fingret på mobilen. Kontaktuppgifterna är platshållare tills verkstaden öppnar.</p>
+        <ul class="tags"><li>Interaktiv varvräknare</li><li>Canvas</li><li>Svenska och engelska</li></ul>
+        <div class="links"><a class="btn" href="https://claude.ai/artifact/Rtm2qaELS48WNjc5mGP2Rt" target="_blank" rel="noopener">Öppna sidan <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · E-handel</span><span class="status">Prototyp</span></div>
+        <h3>Kvällskorgen</h3>
+        <p>Prototyp för planerad kvälls- och nattleverans av godis och snacks i Bjuv.</p>
+        <ul class="tags"><li>Företagsidé</li><li>Prototyp</li></ul>
+        <div class="links"><a class="btn" href="https://kvallskorgen-utkast-20261029.aliteex55.chatgpt.site" target="_blank" rel="noopener">Öppna prototypen <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · E-handel</span><span class="status">Demo</span></div>
+        <h3>Nattöppet</h3>
+        <p>Demobutik som visar svenska och europeiska e-handelsregler i praktiken: allergenmärkning, jämförpris, 18-årsgräns, cookie-samtycke och korrekt formulerad köpknapp. Alla uppgifter är påhittade exempel.</p>
+        <ul class="tags"><li>Varukorg</li><li>Allergenfilter</li><li>Regelefterlevnad</li></ul>
+        <div class="links"><span class="none">Länk läggs till när sidan är delad</span></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · Koncept och pitch</span><span class="status">Koncept</span></div>
+        <h3>Butikskatalog online</h3>
+        <p>Koncept för en kioskbutik: bläddra online, köp i butik. Kategorifilter, produktkort och reservation i butik, plus en säljpresentation på svenska.</p>
+        <ul class="tags"><li>Designkoncept</li><li>Säljpresentation</li></ul>
+        <div class="links"><a class="btn" href="https://github.com/aliteex55-bit/wiwi" target="_blank" rel="noopener">Kod och pitch <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb">
+        <div class="top"><span class="kind">Webb · Rekrytering</span><span class="status live">Live</span></div>
+        <h3>Centum Rekrytering</h3>
+        <p>Ny webbplats för rekryteringsföretaget Centum i Helsingborg, i två versioner att jämföra. Filmade bakgrunder i sidhuvudet och budskapet sju dagar till kvalificerade kandidater.</p>
+        <ul class="tags"><li>Två versioner</li><li>Video</li><li>GitHub Pages</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/babatarek/" target="_blank" rel="noopener">Öppna sidan <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/babatarek" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="webb verktyg">
+        <div class="top"><span class="kind">Webb · Drift</span><span class="status">Plan</span></div>
+        <h3>Egen webbhosting</h3>
+        <p>Plan för att gå från delat webbhotell till egen drift, med hosting åt kunder och kostnader i fyra faser.</p>
+        <ul class="tags"><li>Cloudflare</li><li>Linux</li><li>Nginx</li><li>Docker</li><li>ASP.NET Core</li><li>MySQL</li></ul>
+        <div class="links"><span class="none">Internt dokument</span></div>
+      </article>
+
+      <article class="card" data-cat="ai">
+        <div class="top"><span class="kind">AI · Modulärt system</span><span class="status wip">Pågår</span></div>
+        <h3>Vision / Jarvis</h3>
+        <p>Personlig röststyrd AI-assistent och kreativ arbetsyta där flera AI-modeller, verktyg och agenter samarbetar. Målet är att den ska kunna köras lokalt och offline.</p>
+        <ul class="tags"><li>C#</li><li>MCP</li><li>Unreal Engine</li><li>Handspårning</li><li>Röst</li></ul>
+        <details>
+          <summary>Vad som fungerar och vad som är planerat</summary>
+          <ul>
+            <li><b>Fungerar:</b> röstloop, gränssnitt med 3D-nätverk och live-dataflöde, geststyrning med handspårning, mobilkamera kopplad till datorn.</li>
+            <li><b>Fungerar:</b> prototypkärna i C# med 36 godkända kontroller, 14 verktyg exponerade via MCP och en verifierad live-koppling till Unreal Engine.</li>
+            <li><b>Planerat:</b> en router som först söker bland tidigare lösningar och sedan väljer modell efter svårighet, från lokal modell till stor modell eller kodagent.</li>
+            <li><b>Planerat:</b> minne i ett Obsidian-valv, lokal tal-till-text och text-till-tal.</li>
+          </ul>
+        </details>
+        <div class="links"><span class="none">Körs lokalt på egen dator</span></div>
+      </article>
+
+      <article class="card" data-cat="3d verktyg">
+        <div class="top"><span class="kind">3D · Verktyg för Windows</span><span class="status">Byggt, delvis verifierat</span></div>
+        <h3>Motion capture för Blender</h3>
+        <p>Dra en video eller ett foto till ett skript och få en BVH-fil per person för Blender, plus JSON och CSV. Bygger på den öppna modellen InstantHMR.</p>
+        <ul class="tags"><li>Python</li><li>BVH</li><li>Blender</li><li>67 tester</li></ul>
+        <details>
+          <summary>Mer om bygget</summary>
+          <ul>
+            <li>Håller isär personer mellan bildrutor, fyller korta luckor och håller benlängder konstanta.</li>
+            <li>Rätar upp lutad kamera, lägger golvet på höjd 0 och låser fötter som står still.</li>
+            <li><b>Verifierat:</b> i Blender 5.2.3 hamnar varje led inom 0,00012 cm från mätdatan, med 118 sammanhängande ben.</li>
+            <li><b>Inte verifierat:</b> körning med de riktiga modellvikterna och på Windows med GPU.</li>
+          </ul>
+        </details>
+        <div class="links"><a class="btn" href="https://github.com/aliteex55-bit/wiwi" target="_blank" rel="noopener">Kod på GitHub <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="3d spel">
+        <div class="top"><span class="kind">3D · Spelvärld</span><span class="status wip">Pågår</span></div>
+        <h3>Loversdale</h3>
+        <p>Började som en fiktiv stad på musikomslag. Stadsbilderna blev 3D-modeller, och jag byggde ett eget grafiskt verktyg för att flytta och sammanfoga dem. Nu bygger jag en öppen spelvärld i Unreal Engine. Spelet är inte färdigt.</p>
+        <ul class="tags"><li>Unreal Engine</li><li>Blender</li><li>Tripo AI</li><li>Eget Windows-verktyg</li></ul>
+        <div class="links"><span class="none">Inte publicerat</span></div>
+      </article>
+
+      <article class="card" data-cat="skola verktyg webb">
+        <div class="top"><span class="kind">Verktyg · Utbildning</span><span class="status live">Live</span></div>
+        <h3>Interaktiv kodvisualisering</h3>
+        <p>En skoluppgift i C# om en inköpslista som jag byggde ut till en webbapp med flödesscheman, klassdiagram, kodvy, körbar JavaScript-variant, musik och synkroniserade animationer.</p>
+        <ul class="tags"><li>C#</li><li>JavaScript</li><li>Flödesscheman</li></ul>
+        <div class="links">
+          <a class="btn" href="https://aliteex55-bit.github.io/Del1-2brooor/flodesschema.html" target="_blank" rel="noopener">Öppna demon <span class="arr">↗</span></a>
+          <a class="btn" href="https://github.com/aliteex55-bit/Del1-2brooor" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a>
+        </div>
+      </article>
+
+      <article class="card" data-cat="verktyg ai">
+        <div class="top"><span class="kind">Verktyg · Musik</span><span class="status">Byggt</span></div>
+        <h3>Song Builder</h3>
+        <p>Låtskrivarverktyg med genre, tempo, tonart och stiltaggar, kort per låtdel, stavelseräkning mot ett mål och AI-genererade textutkast. Allt slås ihop till ett block för Suno.</p>
+        <ul class="tags"><li>AI-textutkast</li><li>Suno</li><li>Stavelseräkning</li></ul>
+        <div class="links"><span class="none">Länk läggs till när verktyget är delat</span></div>
+      </article>
+
+      <article class="card" data-cat="3d ai">
+        <div class="top"><span class="kind">Rörelse · Kamera</span><span class="status">Experiment</span></div>
+        <h3>Rörelsespårning och kamerainteraktion</h3>
+        <p>Helkropps- och handspårning med iPhone som kamera, inspelning och återanvändning av rörelser, och ett blackjackspel som ska styras med handen.</p>
+        <ul class="tags"><li>Python</li><li>MediaPipe</li><li>C#</li></ul>
+        <div class="links"><span class="none">Körs lokalt</span></div>
+      </article>
+
+      <article class="card" data-cat="verktyg">
+        <div class="top"><span class="kind">Elektronik · Mercedes W220</span><span class="status">Koncept</span></div>
+        <h3>Fordonselektronik</h3>
+        <p>Nätverkskarta över bilens originalelektronik med omkring 30 styrenheter, och ett kopplingsschema för ett eget tilläggssystem som bara lyssnar på bilens bussar.</p>
+        <ul class="tags"><li>CAN-buss</li><li>Raspberry Pi 5</li><li>ESP32</li><li>OBD</li></ul>
+        <div class="links"><span class="none">Länk läggs till när sidorna är delade</span></div>
+      </article>
+
+      <article class="card" data-cat="skola verktyg">
+        <div class="top"><span class="kind">Skola · Databas</span><span class="status live">Live</span></div>
+        <h3>Holiday Maker</h3>
+        <p>Relationsdatabas i MySQL och konsolapp i C# för en resebyrå som bokar semesterboenden över telefon: registrera kund, sök lediga rum, boka, ändra och avboka. Till den hör tre interaktiva sidor som visar hur programmet, flödet och databasen fungerar.</p>
+        <ul class="tags"><li>C#</li><li>MySQL</li><li>E/R-diagram</li><li>SQL-konsol</li><li>Testprotokoll</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/test/" target="_blank" rel="noopener">Se hur programmet fungerar <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/hej/flodesschema.html" target="_blank" rel="noopener">Flöde och kod <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/hej/databasschema.html" target="_blank" rel="noopener">Databas och SQL <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/hej" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola spel">
+        <div class="top"><span class="kind">Skola · C#-spel</span><span class="status live">Live</span></div>
+        <h3>Tjugoett</h3>
+        <p>Konsolspel i C# för en till fem spelare mot en givare. Korten ritas som grafik i konsolen och vinster, förluster och lika sparas per spelare. Ett klickbart flödesschema visar varje steg i koden.</p>
+        <ul class="tags"><li>C#</li><li>.NET 10</li><li>Klassdiagram</li><li>JSON-lagring</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/Blackjackordentligtbabay/flodesschema.html" target="_blank" rel="noopener">Flöde och kod <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/Blackjackordentligtbabay" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola">
+        <div class="top"><span class="kind">Skola · C#</span><span class="status live">Live</span></div>
+        <h3>Kunskapskontroll 1</h3>
+        <p>Två konsolprogram i C#: en inköpslista och ett system för kurser och studerande där en kurs har flera studerande och tvärtom. Båda har ett klickbart flödesschema bredvid koden.</p>
+        <ul class="tags"><li>C#</li><li>Klasser och listor</li><li>Flödesscheman</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/mai26-kunskapskontroll-1-del-a/flodesschema.html" target="_blank" rel="noopener">Inköpslistan <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/mai26-kunskapskontroll-1-del-a/del-b/flodesschema.html" target="_blank" rel="noopener">Kurser och studerande <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/mai26-kunskapskontroll-1-del-a" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola">
+        <div class="top"><span class="kind">Skola · Verktyg</span><span class="status">Inlämnat</span></div>
+        <h3>Terminal, Git och GitHub</h3>
+        <p>De första kursuppgifterna: skapa och hitta filer med Bash, versionshantera med Git, dokumentera i Markdown och beskriva hur ett team delar ett repo.</p>
+        <ul class="tags"><li>Bash</li><li>Git</li><li>Markdown</li></ul>
+        <div class="links"><a class="btn" href="https://github.com/aliteex55-bit/mai26ma-praktisk-verktygsuppgift" target="_blank" rel="noopener">Verktygsuppgiften <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/uppgift2" target="_blank" rel="noopener">Filsystem och terminal <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="ai verktyg">
+        <div class="top"><span class="kind">AI · Musik</span><span class="status">Byggt</span></div>
+        <h3>Music Release Engine</h3>
+        <p>System som går igenom en katalog av AI-genererade låtar, grupperar klipp till färdiga verk, poängsätter vilka som är redo att släppas, föreslår releasestrategi, skriver kampanjer för flera plattformar och paketerar filerna för distributören Amuse.</p>
+        <ul class="tags"><li>Python</li><li>SQLite</li><li>Klustring</li><li>Amuse</li><li>Tester</li></ul>
+        <details><summary>Mer om bygget</summary><ul><li>Byggt på Pythons standardbibliotek, utan externa beroenden vid körning.</li><li>Eget webbgränssnitt i studiostil och granskningssteg där en människa godkänner innan något paketeras.</li></ul></details>
+        <div class="links"><span class="none">Privat repo</span></div>
+      </article>
+
+    </div>
+    <p class="empty" id="empty" hidden>Inga projekt i den kategorin.</p>
+  </div>
+</section>
+
+<section id="musik">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Musik och artwork</h2>
+      <p>Cirka tio år som producent och låtskrivare, i Logic Pro och numera även med Suno.</p>
+    </div>
+    <div class="music">
+      <article class="card">
+        <div class="top"><span class="kind">Lyssna</span></div>
+        <h3>Artistprofiler</h3>
+        <p>Låtskrivning, inspelning, arrangemang, mixning och mastering för egna och andras projekt. Artistprojekt under NextGen/nXtGn och I-A-A-D, samarbeten med Vini och Ardian.</p>
+        <div class="links">
+          <a class="btn" href="https://open.spotify.com/artist/7ENIUhBBhbkVofhtezBokU" target="_blank" rel="noopener">Spotify-profil 1 <span class="arr">↗</span></a>
+          <a class="btn" href="https://open.spotify.com/artist/4GaKybvhw9eQ8hT3Lm0W1y" target="_blank" rel="noopener">Spotify-profil 2 <span class="arr">↗</span></a>
+          <a class="btn" href="https://open.spotify.com/artist/1IvxAi1r3QVlMOBLMS5S6p" target="_blank" rel="noopener">Spotify-profil 3 <span class="arr">↗</span></a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="top"><span class="kind">Release · 2026</span><span class="status">Klar för distribution</span></div>
+        <h3>Passion</h3>
+        <p>Från spår till uppladdningsklart material för distributören Amuse: mastering, export i 16 bitar och 44,1 kHz, och eget omslag i 3000×3000 pixlar.</p>
+        <div class="meter" aria-label="Ljudstyrka före och efter mastering">
+          <div class="row"><span>Original</span><span class="bar"><i style="width:35%"></i></span><span>-15,2 LUFS</span></div>
+          <div class="row after"><span>Master</span><span class="bar"><i style="width:62%"></i></span><span>-11,1 LUFS</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="top"><span class="kind">Video · AI-bild</span></div>
+        <h3>SillyBrainZ</h3>
+        <p>Videoredigering i CapCut och musikrelaterade koncept. Här utvecklade jag en egen flerskiktad promptmetod för bild- och konceptgenerering, som senare blev grunden för hur jag bygger modulära system.</p>
+        <div class="links"><a class="btn" href="https://youtube.com/@sillybrainz.no1" target="_blank" rel="noopener">YouTube <span class="arr">↗</span></a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="erfarenhet">
+  <div class="wrap cols">
+    <div>
+      <h2>Arbete</h2>
+      <ul class="jobs">
+        <li><time>2023–2025</time><div><b>Centum AB</b><span>Administrativ assistent och rekryteringsstöd. Kundkontakt, mötesbokning, intervjuer.</span></div></li>
+        <li><time>2018–2022</time><div><b>O:Jeling AB</b><span>Ekonomiassistent vid behov. Leverantörsfakturor i Visma Administration 500.</span></div></li>
+        <li><time>2018–2019</time><div><b>Dreamwork AB / Kloosterboer</b><span>Lagerarbetare och truckförare på automatiserat fryslager i Bjuv.</span></div></li>
+        <li><time>2017–2018</time><div><b>Arena Personal / Frode Laursen</b><span>Lagerarbete, packning och varuhantering.</span></div></li>
+        <li><time>2017–2018</time><div><b>Eneborgs Livs</b><span>Drev egen livsmedelsbutik i cirka sex månader.</span></div></li>
+        <li><time>2015–2017</time><div><b>Tidningsbärarna</b><span>Tidningsdistributör på deltid, eget distrikt.</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Utbildning</h2>
+      <ul class="jobs">
+        <li><time>2026–nu</time><div><b>AI-utveckling och programmering, Malmö</b><span>Heltid. C#, Python, SQL, MySQL, GitHub, programstruktur och AI-assisterad utveckling.</span></div></li>
+        <li><time>2017–2018</time><div><b>Kompletterande studier</b><span>Samhälle och e-handel, parallellt med arbete.</span></div></li>
+        <li><time>2014–2017</time><div><b>IT-Gymnasiet</b><span>Musik och Media.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="kompetens">
+  <div class="wrap">
+    <div class="sec-head"><h2>Kompetens</h2></div>
+    <div class="skills">
+      <div><h3>Programmering och data</h3><p>C#, Python, JavaScript, HTML och CSS, SQL, MySQL, DataGrip, GitHub och GitHub Pages, VS Code, terminal.</p></div>
+      <div><h3>Webb och spel</h3><p>Three.js, canvas- och SVG-animation, Web Audio, responsiv design för mobil, tvåspråkiga sidor, realtidssynk för flerspelarläge.</p></div>
+      <div><h3>AI och system</h3><p>Claude och Claude Code, ChatGPT och Codex, Gemini, Grok, DeepSeek, Google Antigravity, MCP, API-integration, promptdesign, AI-orkestrering.</p></div>
+      <div><h3>3D och rörelse</h3><p>Unreal Engine, Blender, Tripo AI, BVH och motion capture, kamerabaserad rörelsespårning.</p></div>
+      <div><h3>Musik och bild</h3><p>Logic Pro, mixning, mastering, Suno, CapCut, omslagsdesign, AI-genererat visuellt material.</p></div>
+      <div><h3>Praktiskt</h3><p>Fordonsmekanik och OBD-diagnostik på egna fordon, elscheman, truckkort A1–A4 och B1–B4, lagerlogistik, Visma Administration 500.</p></div>
+      <div><h3>Språk</h3><p>Svenska, engelska och arabiska flytande. Spanska grundläggande.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt">
+  <div class="wrap">
+    <div class="sec-head"><h2>Kontakt</h2><p>Referenser lämnas på begäran.</p></div>
+    <div class="contact">
+      <span class="mail" id="mail">alitofficial@hotmail.com</span>
+      <button class="btn" type="button" id="copy">Kopiera adressen</button>
+      <a class="btn" href="https://github.com/aliteex55-bit" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+      <a class="btn" href="https://youtube.com/@sillybrainz.no1" target="_blank" rel="noopener">YouTube <span class="arr">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Ali Taleb · Uppdaterad december 2026</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* scroll reveal: elements are visible by default, the animation plays as they enter */
+  if (!calm && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e, i) { if (e.isIntersecting) { e.target.style.setProperty('--d', (i % 3) * 0.08 + 's'); e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.card, .sec-head, .jobs, .skills > div').forEach(function (el) {
+      if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
+    });
+  }
+
+  /* count-up */
+  if (!calm) document.querySelectorAll('[data-n]').forEach(function (b) {
+    var to = +b.dataset.n, t0 = performance.now() + 700;
+    (function tick(t) { var k = Math.min(1, Math.max(0, (t - t0) / 1100)); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(performance.now());
+  });
+
+  /* 3D tilt with glare on cards */
+  if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.card').forEach(function (c) {
+      var max = c.classList.contains('feature') ? 2.5 : 6;
+      c.addEventListener('pointermove', function (e) {
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.classList.add('tilt');
+        c.style.setProperty('--ry', ((x - .5) * 2 * max).toFixed(2) + 'deg');
+        c.style.setProperty('--rx', ((.5 - y) * 2 * max).toFixed(2) + 'deg');
+        c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      c.addEventListener('pointerleave', function () { c.classList.remove('tilt'); c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+  /* hero: night drive through a wireframe city toward a striped sun */
+  var hero = document.querySelector('.hero'), cv = document.getElementById('scene');
+  try {
+    if (!window.THREE) throw 0;
+    var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    var S = new THREE.Scene(); S.fog = new THREE.Fog(0x17121f, 40, 170);
+    var cam = new THREE.PerspectiveCamera(58, 1, 0.1, 600); cam.position.set(0, 5, 30);
+
+    var tc = document.createElement('canvas'); tc.width = tc.height = 512; var g = tc.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#ffb347'); gr.addColorStop(.55, '#ff5e7e'); gr.addColorStop(1, '#8a4fff');
+    g.fillStyle = gr; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    for (var i = 0; i < 7; i++) { var y = 280 + i * 34; g.fillRect(0, y, 512, 5 + i * 3.2); }
+    var sun = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tc), transparent: true, fog: false, depthWrite: false }));
+    sun.position.set(0, 26, -260); S.add(sun);
+
+    var CELL = 8, grid = new THREE.GridHelper(640, 80, 0xff5e7e, 0x6b3fd0);
+    grid.material.transparent = true; grid.material.opacity = .55; S.add(grid);
+
+    var fill = new THREE.MeshBasicMaterial({ color: 0x120d19 });
+    var edges = [new THREE.LineBasicMaterial({ color: 0x5ed3c3 }), new THREE.LineBasicMaterial({ color: 0xff7a59 }), new THREE.LineBasicMaterial({ color: 0x8a4fff })];
+    var box = new THREE.BoxGeometry(1, 1, 1), eg = new THREE.EdgesGeometry(box), B = [], DEPTH = 320;
+    for (i = 0; i < 90; i++) {
+      var w = 4 + Math.random() * 7, h = 6 + Math.random() * Math.random() * 46, d = 4 + Math.random() * 7;
+      var m = new THREE.Mesh(box, fill); m.add(new THREE.LineSegments(eg, edges[i % 3]));
+      m.scale.set(w, h, d);
+      var side = i % 2 ? 1 : -1;
+      m.position.set(side * (14 + Math.random() * 70), h / 2, -Math.random() * DEPTH + 8);
+      S.add(m); B.push(m);
+    }
+
+    var px = 0, py = 0, tx = 0, ty = 0, on = true, last = 0;
+    addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+    function size() { var w = hero.clientWidth, h = hero.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < 640 ? 74 : 58; cam.updateProjectionMatrix(); sun.position.x = w < 640 ? 0 : 105; sun.position.y = w < 640 ? 44 : 26; }
+    function frame(t) {
+      var dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+      var v = 9 * dt;
+      grid.position.z = (grid.position.z + v) % CELL;
+      for (var k = 0; k < B.length; k++) { var b = B[k]; b.position.z += v; if (b.position.z > 8) b.position.z -= DEPTH; }
+      px += (tx - px) * .04; py += (ty - py) * .04;
+      cam.position.x = px * 7; cam.position.y = 5 - py * 2 + Math.min(scrollY, 600) * .012;
+      cam.lookAt(sun.position.x * .12 + px * 3, 9, -120);
+      R.render(S, cam);
+      if (on && !calm) requestAnimationFrame(frame);
+    }
+    size(); addEventListener('resize', function () { size(); if (calm) frame(0); });
+    new IntersectionObserver(function (es) { var was = on; on = es[0].isIntersecting && !document.hidden; if (on && !was && !calm) requestAnimationFrame(frame); }).observe(hero);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !calm) { on = true; last = 0; requestAnimationFrame(frame); } else on = false; });
+    requestAnimationFrame(frame);
+  } catch (e) { hero.classList.add('no-gl'); cv.hidden = true; }
+})();
+</script>
+<script>
+(function () {
+  var chips = document.querySelectorAll('.chip');
+  var cards = document.querySelectorAll('#grid .card');
+  var empty = document.getElementById('empty');
+  chips.forEach(function (c) {
+    var f = c.dataset.f, n = 0;
+    cards.forEach(function (k) { if (f === 'alla' || k.dataset.cat.split(' ').indexOf(f) > -1) n++; });
+    var s = document.createElement('span'); s.className = 'n'; s.textContent = n; c.appendChild(s);
+    c.addEventListener('click', function () {
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      var shown = 0;
+      cards.forEach(function (k) {
+        var on = f === 'alla' || k.dataset.cat.split(' ').indexOf(f) > -1;
+        k.hidden = !on; if (on) shown++;
+      });
+      empty.hidden = shown > 0;
+    });
+  });
+  var btn = document.getElementById('copy'), mail = document.getElementById('mail');
+  btn.addEventListener('click', function () {
+    function pick() { var r = document.createRange(); r.selectNodeContents(mail); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Markerad, kopiera själv'; }
+    try { navigator.clipboard.writeText(mail.textContent).then(function () { btn.textContent = 'Kopierad'; }, pick); } catch (e) { pick(); }
+  });
+})();
+</script>
