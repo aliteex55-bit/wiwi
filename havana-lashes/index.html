@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Winner Lashes</title>
-<meta name="description" content="Winner – fransstudio. Åtta fransstilar, nytt set och påfyllning. Se priser och boka tid via Bokadirekt.">
+<title>Havana Lashes</title>
+<meta name="description" content="Havana Lashes – fransstudio. Åtta fransstilar, nytt set och påfyllning. Se stilar och priser.">
 <meta name="theme-color" content="#f3e6df">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +131,7 @@ em{font-style:italic}
 .art .seal text{font-family:var(--sans);font-size:9.4px;letter-spacing:.32em;fill:var(--rose);text-transform:uppercase}
 .art .seal span{font-family:var(--display);font-style:italic;font-size:1.7rem}
 @keyframes spin{to{transform:rotate(360deg)}}
-.facts{margin-top:clamp(48px,7vw,88px);border-top:1px solid var(--line-light);display:grid;grid-template-columns:repeat(4,1fr)}
+.facts{margin-top:clamp(48px,7vw,88px);border-top:1px solid var(--line-light);display:grid;grid-template-columns:repeat(3,1fr)}
 .facts div{padding:26px 20px 30px 0;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute-light)}
 .facts div+div{padding-left:24px;border-left:1px solid var(--line-light)}
 .facts b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.15;margin-bottom:4px}
@@ -243,6 +243,7 @@ tr.sel td{color:var(--rose-hi)}
 .acc details[open] ul,.acc details[open] ol{animation:fadeUp .6s var(--ease) both}
 
 /* ── Visit ── */
+#boka{overflow:hidden}
 .visit{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,96px);align-items:center}
 .visit h2{font-size:clamp(2.8rem,7vw,6rem);margin:20px 0 26px}
 .visit h2 em{color:var(--rose-deep)}
@@ -301,29 +302,25 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
 <!-- ═════ Intro ═════ -->
 <div class="intro" aria-hidden="true">
   <div class="lidp dn"></div><div class="lidp up"></div>
-  <div class="mark"><svg class="lashes on" data-n="30" data-seed="7" viewBox="0 0 640 300"></svg><b>WINNER</b><small>Lash Studio</small></div>
+  <div class="mark"><svg class="lashes on" data-n="30" data-seed="7" viewBox="0 0 640 300"></svg><b>HAVANA</b><small>Lashes</small></div>
 </div>
 
 <!-- ═════ Nav ═════ -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Winner, till toppen"><b>WINNER</b><small>Lash Studio</small></a>
+    <a class="brand" href="#top" aria-label="Havana Lashes, till toppen"><b>HAVANA</b><small>Lashes</small></a>
     <ul>
       <li><a href="#stilar">Stilar &amp; priser</a></li>
-      <li><a href="#omdomen">Omdömen</a></li>
-      <li><a href="#bra-att-veta">Bra att veta</a></li>
-      <li><a href="#besok">Hitta hit</a></li>
+      <li><a href="#boka">Boka</a></li>
     </ul>
-    <a class="btn" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" data-magnet>Boka tid <i></i></a>
+    <a class="btn" href="#boka" data-magnet>Boka tid <i></i></a>
     <button class="burger" id="burger" aria-label="Meny" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
 <nav class="sheet" id="sheet" aria-label="Mobilmeny">
   <a class="big" href="#stilar">Stilar <em>&amp; priser</em></a>
-  <a class="big" href="#omdomen">Omdömen</a>
-  <a class="big" href="#bra-att-veta">Bra att veta</a>
-  <a class="big" href="#besok">Hitta hit</a>
-  <a class="btn" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener">Boka tid <i></i></a>
+  <a class="big" href="#boka">Boka</a>
+  <a class="btn" href="#boka">Boka tid <i></i></a>
 </nav>
 
 <main id="top">
@@ -336,26 +333,25 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
         <span class="line"><span>Fransar</span></span>
         <span class="line" style="--n:1"><span>med <em>precision</em></span></span>
       </h1>
-      <p class="lead fade" style="--d:.2s">Winner är en fransstudio på Blåsbackegatan. Åtta stilar, från singelfransar till Winnie, och påfyllning som följer hur länge sedan du var här.</p>
+      <p class="lead fade" style="--d:.2s">Havana Lashes är en fransstudio med åtta stilar, från singelfransar till Winnie, och påfyllning som följer hur länge sedan du var här.</p>
       <div class="cta fade" style="--d:.35s">
-        <a class="btn" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" data-magnet>Boka tid <i></i></a>
+        <a class="btn" href="#boka" data-magnet>Boka tid <i></i></a>
         <a class="link" href="#stilar">Se stilar &amp; priser</a>
       </div>
     </div>
     <div class="art">
       <svg class="lashes on live" id="heroLash" data-n="54" data-seed="3" viewBox="0 0 640 300" role="img" aria-label="Animerad franslinje"></svg>
-      <a class="seal" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" aria-label="Boka tid på Bokadirekt">
-        <svg viewBox="0 0 124 124"><defs><path id="circ" d="M62 62m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text><textPath href="#circ">Boka tid · Winner Lashes ·</textPath></text></svg>
-        <span>W</span>
+      <a class="seal" href="#boka" aria-label="Boka tid">
+        <svg viewBox="0 0 124 124"><defs><path id="circ" d="M62 62m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text><textPath href="#circ">Boka tid · Havana Lashes ·</textPath></text></svg>
+        <span>H</span>
       </a>
     </div>
   </div>
   <div class="wrap">
     <div class="facts fade" style="--d:.5s">
-      <div><b class="num">4,9 <span style="font-size:.5em">av 5</span></b>902 betyg på Bokadirekt</div>
       <div><b class="num">8</b>fransstilar</div>
-      <div><b class="num">120 min</b>för ett nytt set</div>
-      <div><b>10–18</b><span class="status" id="status">Öppet alla dagar</span></div>
+      <div><b class="num">120 min</b>tar ett nytt set</div>
+      <div><b class="num">från 660 kr</b>för ett nytt set</div>
     </div>
   </div>
 </section>
@@ -385,11 +381,11 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
             <div class="price num"><span id="cNew">0</span><small>kr</small></div>
           </div>
           <ul class="rows" id="cRows"></ul>
-          <a class="btn" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" data-magnet>Boka <span id="cBook">stil</span> <i></i></a>
+          <a class="btn" href="#boka" data-magnet>Boka <span id="cBook">stil</span> <i></i></a>
         </div>
         <div class="extra">
           <div><h4>Borttagning</h4><p>30 min · <b class="num">220 kr</b></p></div>
-          <div><h4>Återbesök</h4><p>30 min · <b>bokas via Bokadirekt</b></p></div>
+          <div><h4>Återbesök</h4><p>30 min</p></div>
         </div>
       </div>
     </div>
@@ -398,143 +394,29 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
       <summary>Jämför alla stilar <span class="plus"></span></summary>
       <div class="scroll"><table id="table"></table></div>
     </details>
-    <p class="fine">Priser och tider är hämtade från Winners sida på Bokadirekt, där aktuellt pris alltid visas vid bokning. Påfyllning görs endast för befintliga kunder.</p>
   </div>
 </section>
 
-<!-- ═════ Omdömen ═════ -->
-<section class="pad" id="omdomen">
-  <div class="wrap">
-    <div class="head">
-      <div data-r>
-        <p class="eyebrow">Omdömen</p>
-        <h2>Vad kunderna <em>säger</em></h2>
-      </div>
-    </div>
-    <div class="proof">
-      <div class="score" data-r>
-        <div class="big num"><span data-count="4.9">4,9</span><small>av 5</small></div>
-        <p>902 betyg på Bokadirekt</p>
-        <div class="bar" style="--w:95.8;--k:0"><span>5</span><i></i><span>864</span></div>
-        <div class="bar" style="--w:2.9;--k:1"><span>4</span><i></i><span>26</span></div>
-        <div class="bar" style="--w:.6;--k:2"><span>3</span><i></i><span>5</span></div>
-        <div class="bar" style="--w:.1;--k:3"><span>2</span><i></i><span>1</span></div>
-        <div class="bar" style="--w:.7;--k:4"><span>1</span><i></i><span>6</span></div>
-        <div class="staff">
-          <div><b>Bem</b>4,9 · 542 betyg</div>
-          <div><b>Emma</b>4,9 · 360 betyg</div>
-        </div>
-      </div>
-      <div>
-        <div class="quotes">
-          <blockquote class="quote" data-r><p>Bem gör alltid så fina fransar!</p><footer><span>A.L.</span><b>till Bem</b><span>30 nov 2026</span></footer></blockquote>
-          <blockquote class="quote" data-r><p>Blir alltid lika nöjd! Bem är helt fantastisk!</p><footer><span>H.A.</span><b>till Bem</b><span>24 nov 2026</span></footer></blockquote>
-          <blockquote class="quote" data-r><p>Lika nöjd som alltid. Toppklass!</p><footer><span>F.C.</span><b>till Bem</b><span>19 nov 2026</span></footer></blockquote>
-          <blockquote class="quote" data-r><p>Fantastisk och alltid lika nöjd!</p><footer><span>C.N.</span><span>30 okt 2026</span></footer></blockquote>
-        </div>
-        <p class="src">Omdömena är verifierade av Bokadirekt. <a class="link" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" style="margin-left:10px">Läs alla</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ Bra att veta ═════ -->
-<section class="dark pad" id="bra-att-veta">
-  <div class="wrap know">
-    <div data-r>
-      <p class="eyebrow">Bra att veta</p>
-      <h2>Inför ditt <em>besök</em></h2>
-      <p class="lead">Läs gärna igenom riktlinjerna innan du bokar. De gäller alla kunder, både nya och återkommande.</p>
-    </div>
-    <div class="acc" data-r style="--d:.1s">
-      <details open>
-        <summary>Inför besöket <span class="plus"></span></summary>
-        <ul>
-          <li>Kom ensam till ditt bokade besök, utan sällskap.</li>
-          <li>Kom utan smink, krämer eller oljor på ansiktet. De kan påverka behandlingens resultat.</li>
-          <li>Har du kvar gamla fransar när du bokar ett nytt set behöver du boka extra tid för borttagning.</li>
-          <li>Kontrollera att namn och telefonnummer är rätt när du bokar.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Avbokning och sen ankomst <span class="plus"></span></summary>
-        <ul>
-          <li>Avboka senast 24 timmar före din tid. Vid senare avbokning debiteras hela beloppet.</li>
-          <li>Vid uteblivet besök debiteras hela beloppet.</li>
-          <li>Är du mer än 15 minuter sen kan hela beloppet debiteras.</li>
-          <li>Du avbokar eller ombokar själv via Bokadirekt. Koden finns i bekräftelsemejlet, eller under "Mina bokningar". Avbokning via sms eller sociala medier godtas inte.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Påfyllning <span class="plus"></span></summary>
-        <ul>
-          <li>Påfyllning görs bara för befintliga kunder. Fransar som satts på en annan salong fylls inte på.</li>
-          <li>Är du gravid eller ammar kan fransarna lossna snabbare. Då rekommenderas påfyllning varannan vecka.</li>
-          <li>Har du gjort en lash lift och fransarna fortfarande är böjda eller lockiga går det inte att fylla på. Hör av dig om du är osäker.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Bokning och akuttid <span class="plus"></span></summary>
-        <ul>
-          <li>Bokningar tas bara emot via Bokadirekt.</li>
-          <li>Boka alltid med din egen identitet. Bokningar med felaktig identitet avbokas.</li>
-          <li>Akuttid, det vill säga en tid samma vecka trots fullbokat, eller en tid utanför ordinarie tider, kostar 500 kr extra.</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Allergi <span class="plus"></span></summary>
-        <ul>
-          <li>För att minska risken för allergi kan du boka ett pricktest. Konsultationen är kostnadsfri.</li>
-          <li>Vid allergisk reaktion, eller om du är missnöjd, tas fransarna bort utan kostnad. Behandlingen återbetalas inte.</li>
-        </ul>
-        <ol>
-          <li>Berätta för oss att du fått en reaktion.</li>
-          <li>Visa säkerhetsbladet du fått, med information om ämnet.</li>
-          <li>Besök en läkare för recept på behandling.</li>
-          <li>Efter 3–5 dagar kan du boka tid för borttagning.</li>
-        </ol>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ Besök ═════ -->
-<section class="pad" id="besok">
+<!-- ═════ Boka ═════ -->
+<section class="pad" id="boka">
   <div class="wrap visit">
     <div>
       <p class="eyebrow" data-r>Boka tid</p>
-      <h2 data-r style="--d:.08s">Välkommen till <em>Winner</em></h2>
-      <p class="lead" data-r style="--d:.16s">Alla tider bokas via Bokadirekt. Vi tar inte emot samtal, bara sms, och svarar under våra öppettider.</p>
+      <h2 data-r style="--d:.08s">Bokningen öppnar <em>snart</em></h2>
+      <p class="lead" data-r style="--d:.16s">Onlinebokning och sociala medier för Havana Lashes är på väg. Under tiden hittar du alla stilar och priser här.</p>
       <div class="cta" data-r style="--d:.24s">
-        <a class="btn" href="https://www.bokadirekt.se/places/winner-35464" target="_blank" rel="noopener" data-magnet>Boka på Bokadirekt <i></i></a>
-        <a class="btn line" href="https://www.instagram.com/winner_236541963" target="_blank" rel="noopener" data-magnet>Instagram</a>
+        <a class="btn" href="#stilar" data-magnet>Se stilar &amp; priser <i></i></a>
       </div>
     </div>
-    <div class="box" data-r style="--d:.12s">
-      <div class="blk">
-        <h3>Adress</h3>
-        <address>Blåsbackegatan 5<br>302 47</address>
-        <p style="margin-top:12px"><a class="link" href="https://www.google.com/maps/search/?api=1&query=Bl%C3%A5sbackegatan+5%2C+302+47+Halmstad" target="_blank" rel="noopener">Hitta hit</a></p>
-      </div>
-      <div class="blk">
-        <h3>Öppettider</h3>
-        <div class="big">Alla dagar 10:00 – 18:00</div>
-        <p id="status2">Måndag till söndag</p>
-      </div>
-      <div class="blk">
-        <h3>Kontakt</h3>
-        <div class="big num">072-326 89 87</div>
-        <p>Endast sms</p>
-      </div>
-    </div>
+    <div class="art" data-r style="--d:.12s"><svg class="lashes on" data-n="40" data-seed="19" viewBox="0 0 640 300" aria-hidden="true"></svg></div>
   </div>
 </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <div class="word" aria-hidden="true">WINNER</div>
-    <div class="legal"><span>© <span id="yr">2026</span> Winner</span><span>Blåsbackegatan 5</span></div>
+    <div class="word" aria-hidden="true">HAVANA</div>
+    <div class="legal"><span>© <span id="yr">2026</span> Havana Lashes</span><span>Lashes</span></div>
   </div>
 </footer>
 
@@ -544,7 +426,6 @@ footer.site .legal{display:flex;justify-content:space-between;gap:14px;flex-wrap
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const BOOK = 'https://www.bokadirekt.se/places/winner-35464';
 const kr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /* ── Lash generator: an upper lid arc with tapered lashes that fan out toward the outer corner ── */
@@ -569,7 +450,7 @@ function lashes(svg) {
 }
 $$('svg.lashes').forEach(lashes);
 
-/* ── Price data: Winner's own list on Bokadirekt (new set · mini · week 2 · week 3 · week 4–5 · large refill, large-refill minutes) ── */
+/* ── Price data (new set · mini · week 2 · week 3 · week 4–5 · large refill, large-refill minutes) ── */
 const STYLES = [
   ['Singelfransar',  660, 349, 451, 549, 568, 622,  90],
   ['Classic Wispy',  770, 392, 550, 572, 623, 689,  90],
@@ -655,14 +536,6 @@ burger.onclick = () => setMenu(!document.body.classList.contains('menu-open'));
 $$('#sheet a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
 
-/* ── Open now (Stockholm time, every day 10–18) ── */
-try {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  const m = +p.hour % 24 * 60 + +p.minute, open = m >= 600 && m < 1080;
-  const txt = open ? 'Öppet nu · stänger 18:00' : m < 600 ? 'Öppnar idag 10:00' : 'Stängt · öppnar 10:00';
-  const s = $('#status'); s.textContent = txt; s.classList.toggle('open', open);
-  $('#status2').textContent = 'Måndag till söndag · ' + txt.toLowerCase();
-} catch (e) {}
 $('#yr').textContent = new Date().getFullYear();
 })();
 </script>
