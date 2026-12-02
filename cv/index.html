@@ -212,6 +212,7 @@ footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-
       <div class="facts">
         <span><b data-n="2">2</b> spelbara 3D-spel</span>
         <span><b data-n="8">8</b> webbprojekt</span>
+        <span><b data-n="14">14</b> repon på GitHub</span>
         <span><b data-n="67">67</b> godkända tester i mocap-verktyget</span>
         <span><b>10 år</b> musikproduktion</span>
       </div>
@@ -234,6 +235,7 @@ footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-
       <button class="chip" type="button" id="f-ai" data-f="ai" aria-pressed="false">AI och system</button>
       <button class="chip" type="button" id="f-3d" data-f="3d" aria-pressed="false">3D och rörelse</button>
       <button class="chip" type="button" id="f-verktyg" data-f="verktyg" aria-pressed="false">Verktyg</button>
+      <button class="chip" type="button" id="f-skola" data-f="skola" aria-pressed="false">Skola</button>
     </div>
 
     <div class="grid" id="grid">
@@ -307,10 +309,11 @@ footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-
       </article>
 
       <article class="card" data-cat="webb">
-        <div class="top"><span class="kind">Webb · Företag</span><span class="status wip">Pågår</span></div>
-        <h3>Sentum</h3>
-        <p>Vidareutveckling av en befintlig företagswebbplats.</p>
-        <div class="links"><span class="none">Inte publicerad</span></div>
+        <div class="top"><span class="kind">Webb · Rekrytering</span><span class="status live">Live</span></div>
+        <h3>Centum Rekrytering</h3>
+        <p>Ny webbplats för rekryteringsföretaget Centum i Helsingborg, i två versioner att jämföra. Filmade bakgrunder i sidhuvudet och budskapet sju dagar till kvalificerade kandidater.</p>
+        <ul class="tags"><li>Två versioner</li><li>Video</li><li>GitHub Pages</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/babatarek/" target="_blank" rel="noopener">Öppna sidan <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/babatarek" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
       </article>
 
       <article class="card" data-cat="webb verktyg">
@@ -363,7 +366,7 @@ footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-
         <div class="links"><span class="none">Inte publicerat</span></div>
       </article>
 
-      <article class="card" data-cat="verktyg webb">
+      <article class="card" data-cat="skola verktyg webb">
         <div class="top"><span class="kind">Verktyg · Utbildning</span><span class="status live">Live</span></div>
         <h3>Interaktiv kodvisualisering</h3>
         <p>En skoluppgift i C# om en inköpslista som jag byggde ut till en webbapp med flödesscheman, klassdiagram, kodvy, körbar JavaScript-variant, musik och synkroniserade animationer.</p>
@@ -398,12 +401,45 @@ footer { padding-block: 28px 40px; color: var(--muted); font-size: 13px; border-
         <div class="links"><span class="none">Länk läggs till när sidorna är delade</span></div>
       </article>
 
-      <article class="card" data-cat="verktyg">
-        <div class="top"><span class="kind">Skola · Databas</span><span class="status">Inlämnad uppgift</span></div>
+      <article class="card" data-cat="skola verktyg">
+        <div class="top"><span class="kind">Skola · Databas</span><span class="status live">Live</span></div>
         <h3>Holiday Maker</h3>
-        <p>Relationsdatabas i MySQL med fyra tabeller och en konsolapp i C# för en resebyrå som bokar semesterboenden, med sökning på lediga datum.</p>
-        <ul class="tags"><li>C#</li><li>MySQL</li><li>E/R-diagram</li></ul>
-        <div class="links"><span class="none">Skoluppgift, november 2026</span></div>
+        <p>Relationsdatabas i MySQL och konsolapp i C# för en resebyrå som bokar semesterboenden över telefon: registrera kund, sök lediga rum, boka, ändra och avboka. Till den hör tre interaktiva sidor som visar hur programmet, flödet och databasen fungerar.</p>
+        <ul class="tags"><li>C#</li><li>MySQL</li><li>E/R-diagram</li><li>SQL-konsol</li><li>Testprotokoll</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/test/" target="_blank" rel="noopener">Se hur programmet fungerar <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/hej/flodesschema.html" target="_blank" rel="noopener">Flöde och kod <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/hej/databasschema.html" target="_blank" rel="noopener">Databas och SQL <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/hej" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola spel">
+        <div class="top"><span class="kind">Skola · C#-spel</span><span class="status live">Live</span></div>
+        <h3>Tjugoett</h3>
+        <p>Konsolspel i C# för en till fem spelare mot en givare. Korten ritas som grafik i konsolen och vinster, förluster och lika sparas per spelare. Ett klickbart flödesschema visar varje steg i koden.</p>
+        <ul class="tags"><li>C#</li><li>.NET 10</li><li>Klassdiagram</li><li>JSON-lagring</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/Blackjackordentligtbabay/flodesschema.html" target="_blank" rel="noopener">Flöde och kod <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/Blackjackordentligtbabay" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola">
+        <div class="top"><span class="kind">Skola · C#</span><span class="status live">Live</span></div>
+        <h3>Kunskapskontroll 1</h3>
+        <p>Två konsolprogram i C#: en inköpslista och ett system för kurser och studerande där en kurs har flera studerande och tvärtom. Båda har ett klickbart flödesschema bredvid koden.</p>
+        <ul class="tags"><li>C#</li><li>Klasser och listor</li><li>Flödesscheman</li></ul>
+        <div class="links"><a class="btn" href="https://aliteex55-bit.github.io/mai26-kunskapskontroll-1-del-a/flodesschema.html" target="_blank" rel="noopener">Inköpslistan <span class="arr">↗</span></a><a class="btn" href="https://aliteex55-bit.github.io/mai26-kunskapskontroll-1-del-a/del-b/flodesschema.html" target="_blank" rel="noopener">Kurser och studerande <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/mai26-kunskapskontroll-1-del-a" target="_blank" rel="noopener">Kod <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="skola">
+        <div class="top"><span class="kind">Skola · Verktyg</span><span class="status">Inlämnat</span></div>
+        <h3>Terminal, Git och GitHub</h3>
+        <p>De första kursuppgifterna: skapa och hitta filer med Bash, versionshantera med Git, dokumentera i Markdown och beskriva hur ett team delar ett repo.</p>
+        <ul class="tags"><li>Bash</li><li>Git</li><li>Markdown</li></ul>
+        <div class="links"><a class="btn" href="https://github.com/aliteex55-bit/mai26ma-praktisk-verktygsuppgift" target="_blank" rel="noopener">Verktygsuppgiften <span class="arr">↗</span></a><a class="btn" href="https://github.com/aliteex55-bit/uppgift2" target="_blank" rel="noopener">Filsystem och terminal <span class="arr">↗</span></a></div>
+      </article>
+
+      <article class="card" data-cat="ai verktyg">
+        <div class="top"><span class="kind">AI · Musik</span><span class="status">Byggt</span></div>
+        <h3>Music Release Engine</h3>
+        <p>System som går igenom en katalog av AI-genererade låtar, grupperar klipp till färdiga verk, poängsätter vilka som är redo att släppas, föreslår releasestrategi, skriver kampanjer för flera plattformar och paketerar filerna för distributören Amuse.</p>
+        <ul class="tags"><li>Python</li><li>SQLite</li><li>Klustring</li><li>Amuse</li><li>Tester</li></ul>
+        <details><summary>Mer om bygget</summary><ul><li>Byggt på Pythons standardbibliotek, utan externa beroenden vid körning.</li><li>Eget webbgränssnitt i studiostil och granskningssteg där en människa godkänner innan något paketeras.</li></ul></details>
+        <div class="links"><span class="none">Privat repo</span></div>
       </article>
 
     </div>
