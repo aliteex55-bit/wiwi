@@ -8,49 +8,81 @@
       "id": "scene01",
       "narration": "Before the first cities rose, the Architects had already watched one world die. They carried a single lesson to the next: every world, given time, makes something that can end it.",
       "image_prompt": "refugees in pale robes crossing a vast empty plain under a sky full of stars, a ruined world fading behind them.",
-      "motion": { "from": [1.00, 0.5, 0.5], "to": [1.12, 0.5, 0.6] }
+      "motion": {
+        "from": [1.0, 0.5, 0.6],
+        "to": [1.14, 0.52, 0.85]
+      },
+      "seed": 33
     },
     {
       "id": "scene02",
       "narration": "So they built a failsafe. They pulled the core from a dying star, hammered it into the shape of a man, and gave it the mind of the woman who dreamed it. She walked into the forge and did not walk out.",
       "image_prompt": "a colossal forge inside a mountain, a glowing star core on an anvil, one small robed woman walking toward it.",
-      "motion": { "from": [1.00, 0.5, 0.5], "to": [1.14, 0.5, 0.55] }
+      "motion": {
+        "from": [1.0, 0.5, 0.5],
+        "to": [1.14, 0.5, 0.6]
+      },
+      "seed": 55
     },
     {
       "id": "scene03",
       "narration": "They burned one law into his chest. Wake only when all else has failed. End the catastrophe, whatever it costs. Then return, and sleep. They called him the Judicator.",
       "image_prompt": "a towering knight of blackened star-metal, a single slit of light for a visor, a glowing golden core ringed with burned script.",
-      "motion": { "from": [1.12, 0.5, 1.0], "to": [1.12, 0.5, 0.0] }
+      "motion": {
+        "from": [1.14, 0.5, 1.0],
+        "to": [1.14, 0.5, 0.0]
+      },
+      "seed": 11
     },
     {
       "id": "scene04",
       "narration": "Three times he woke. When the sea burned. When the Hollow Plague silenced kingdoms. When the sky cracked open over the north. Each time he ended it alone, and each time it cost him.",
       "image_prompt": "a tiny knight walking the seabed toward a burning rift, a drowned city fading into the murk behind him.",
-      "motion": { "from": [1.10, 0.0, 0.5], "to": [1.10, 1.0, 0.5] }
+      "motion": {
+        "from": [1.0, 0.5, 0.5],
+        "to": [1.14, 0.55, 0.8]
+      },
+      "seed": 44
     },
     {
       "id": "scene05",
       "narration": "Nobody thanked him. He was gone before they could be sure what they had seen. In time, the world decided he was a story.",
       "image_prompt": "a mountain vault door sealed with seven circular seals, a small monastery on a ledge above the clouds.",
-      "motion": { "from": [1.14, 0.5, 0.5], "to": [1.00, 0.5, 0.5] }
+      "motion": {
+        "from": [1.14, 0.6, 0.8],
+        "to": [1.0, 0.5, 0.5]
+      },
+      "seed": 33
     },
     {
       "id": "scene06",
       "narration": "Now something is unmaking the world. Not burning it. Erasing it. Cities vanish overnight and no one mourns them, because no one remembers they were there.",
       "image_prompt": "a gothic city and stone bridge dissolving from left to right into blank bone-white emptiness, fragments drifting away. Accent colour ivory.",
-      "motion": { "from": [1.10, 0.0, 0.5], "to": [1.10, 1.0, 0.5] }
+      "motion": {
+        "from": [1.1, 0.0, 0.5],
+        "to": [1.1, 1.0, 0.5]
+      },
+      "seed": 11
     },
     {
       "id": "scene07",
       "narration": "The mountain splits. The seven seals break at once. He opens his eyes, and for the first time the voice of his makers does not answer. They have been erased with everything else.",
       "image_prompt": "a colossal mountain split in half by a golden crack, a tiny armoured figure walking out of its base.",
-      "motion": { "from": [1.00, 0.5, 0.5], "to": [1.14, 0.5, 0.9] }
+      "motion": {
+        "from": [1.0, 0.5, 0.5],
+        "to": [1.14, 0.6, 0.9]
+      },
+      "seed": 44
     },
     {
       "id": "scene08",
       "narration": "No orders. No makers. Only the law, and a world disappearing faster than he can walk. This is the largest catastrophe there has ever been. And this time, he must choose what he is allowed to sacrifice.",
       "image_prompt": "a tiny lone knight on a cliff edge in the lower left, cape torn, facing a colossal broken golden ring rising behind layers of fading mountains.",
-      "motion": { "from": [1.16, 0.1, 0.9], "to": [1.00, 0.5, 0.5] }
+      "motion": {
+        "from": [1.16, 0.5, 0.9],
+        "to": [1.0, 0.5, 0.5]
+      },
+      "seed": 11
     }
   ]
 }
