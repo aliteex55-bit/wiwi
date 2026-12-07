@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billackering Landskrona hemsida</title>
-<meta name="claude:search" content="Utkast till svensk hemsida för en billackering i Landskrona, Skåne. Besökaren skriver sitt registreringsnummer eller väljer biltyp (halvkombi, sedan, kombi, SUV, skåpbil) och färg, ser bilen ritad i en mörk studio och får exempelpriser för lackering. Sidan har också tjänster, arbetsgång, prisjämförelse mellan fem färger, öppettider och ett formulär för att skicka bild och boka tid. Car paint shop website draft with a car configurator, body shop landing page.">
+<meta name="claude:search" content="Utkast till svensk hemsida för en billackering i Landskrona, Skåne. Besökaren skriver sitt registreringsnummer eller väljer biltyp (halvkombi, sedan, kombi, SUV, skåpbil) och färg, ser bilen som en 3D-modell som går att snurra i en mörk studio och får exempelpriser för lackering. Sidan har också tjänster, arbetsgång, prisjämförelse mellan fem färger, öppettider och ett formulär för att skicka bild och boka tid. Car paint shop website draft with a car configurator, body shop landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -109,13 +109,47 @@ button { font-family: inherit; }
 .status.open { color: var(--studio-ink); }
 .status.open::before { background: var(--studio-accent); box-shadow: 0 0 0 4px rgba(69, 198, 137, 0.2); }
 
-.hero { display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr); gap: 16px 32px; align-items: center; padding-top: 28px; }
+.hero { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 16px 24px; align-items: center; padding-top: 28px; }
 .hero .place { color: var(--studio-accent); margin-bottom: 20px; }
 .hero .sub { color: var(--studio-muted); font-size: 1.08rem; max-width: 46ch; margin-top: 20px; }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .stage { position: relative; min-width: 0; }
 .stage::before { content: ""; position: absolute; inset: 4% 2% 16% 2%; background: radial-gradient(60% 62% at 50% 62%, rgba(150, 175, 215, 0.3), rgba(150, 175, 215, 0) 72%); pointer-events: none; }
 .stage svg { display: block; width: 100%; height: auto; position: relative; }
+.stage canvas { display: none; position: relative; width: 100%; aspect-ratio: 16 / 10; touch-action: pan-y; cursor: grab; outline-offset: -2px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, #000 78%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, #000 78%, transparent); mask-composite: intersect; }
+.stage canvas:active { cursor: grabbing; }
+.stage.is-3d canvas { display: block; }
+.stage.is-3d svg { display: none; }
+.stage.is-3d .stage-meta { margin-top: -18px; }
+.spin-hint { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--studio-muted); transition: opacity 0.6s; }
+.spin-hint::before { content: ""; width: 22px; height: 10px; border: 1px solid currentColor; border-radius: 50%; animation: hint 2.4s ease-in-out infinite; }
+.spin-hint.gone { opacity: 0; }
+@keyframes hint { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+
+/* Entrance: the promise rises in while the car turns toward the visitor */
+.hero > div:first-child > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero > div:first-child > :nth-child(2) { animation-delay: 0.08s; }
+.hero > div:first-child > :nth-child(3) { animation-delay: 0.16s; }
+.hero > div:first-child > :nth-child(4) { animation-delay: 0.24s; }
+.dock { animation: rise 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.quote { animation: rise 0.9s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Scroll: sections settle into place. Content stays readable before it moves. */
+.rv { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rv-on .rv:not(.in) { transform: translateY(28px); }
+.btn::after { content: "\2192"; font-family: var(--body); letter-spacing: 0; transition: transform 0.25s; }
+.btn:hover::after { transform: translateX(5px); }
+.plate-form .btn::after { content: none; }
+.top nav a { position: relative; }
+.top nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--studio-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.3s; }
+.top nav a:hover::after { transform: scaleX(1); }
+.rows article { transition: padding-left 0.3s, background-color 0.3s; }
+.rows article:hover { padding-left: 14px; background: var(--surface); }
+.steps li { transition: border-color 0.3s; }
+.steps li:hover { border-top-color: var(--accent); }
 .car-paint { fill: var(--car, #1b3a78); transition: fill 0.45s ease; }
 .car-in { animation: car-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes car-in { from { transform: translateX(46px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -148,8 +182,9 @@ button { font-family: inherit; }
 .bodies button[aria-pressed="true"] { color: var(--studio-ink); border-color: var(--studio-accent); background: rgba(69, 198, 137, 0.1); }
 .paints { display: flex; flex-wrap: wrap; gap: 10px 14px; }
 .paints button { cursor: pointer; background: transparent; border: 0; padding: 0; display: grid; gap: 6px; justify-items: center; color: var(--studio-muted); font: 500 0.78rem var(--body); }
-.paints button i { width: 36px; height: 36px; border-radius: 50%; display: block; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.18), inset 0 -8px 10px rgba(0, 0, 0, 0.35); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.2s; }
+.paints button i { width: 40px; height: 40px; border-radius: 50%; display: block; border: 0; background-image: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 30%), radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55) 100%); box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.8), inset 0 -3px 6px rgba(255, 255, 255, 0.12); transition: transform 0.25s, outline-color 0.2s; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.2s; }
 .paints button[aria-pressed="true"] { color: var(--studio-ink); }
+.paints button:hover i { transform: translateY(-3px); }
 .paints button[aria-pressed="true"] i { outline-color: var(--studio-accent); }
 .paint-type { font-size: 0.88rem; color: var(--studio-muted); }
 
@@ -273,8 +308,9 @@ textarea { min-height: 104px; resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .car-in { animation: none; }
-  .car-paint { transition: none; }
+  .car-in, .dock, .quote, .hero > div:first-child > *, .spin-hint::before { animation: none; }
+  .car-paint, .rv { transition: none; }
+  .rv-on .rv:not(.in) { transform: none; }
 }
 </style>
 </head>
@@ -312,10 +348,12 @@ textarea { min-height: 104px; resize: vertical; }
         </div>
       </div>
       <div class="stage" id="stage">
+        <canvas id="car-canvas" role="img" aria-label="Din bil i 3D i vald färg. Dra för att snurra."></canvas>
         <svg id="car-svg" viewBox="0 -8 1000 462" role="img" aria-label="Din bil i vald färg"></svg>
         <div class="stage-meta">
           <span class="plate-tag" id="plate-tag" hidden><span id="plate-text"></span></span>
           <span id="car-caption"></span>
+          <span class="spin-hint" id="spin-hint" hidden>Dra för att snurra</span>
         </div>
       </div>
     </div>
@@ -521,6 +559,7 @@ textarea { min-height: 104px; resize: vertical; }
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
   "use strict";
@@ -565,7 +604,7 @@ textarea { min-height: 104px; resize: vertical; }
   }
 
   var BODIES = [
-    { id: "halvkombi", name: "Halvkombi", fw: 262, rw: 752, R: 60, gap: 9, sill: 30, clad: 54, archW: 5,
+    { id: "halvkombi", name: "Halvkombi", W: 168, tumble: 0.72, roof: [456, 742], rearGlass: true, fw: 262, rw: 752, R: 60, gap: 9, sill: 30, clad: 54, archW: 5,
       up: [[118,36],[96,58,18],[97,120,24],[120,148,34],[226,170,110],[336,186,22],[456,268,56],[570,275,150],[742,262,60],[860,194,34],[902,164,14],[899,72,18],[884,40]],
       glass: [[360,190,5],[462,256,20],[570,262,120],[728,251,22],[800,199,8]],
       pillars: [[560,16],[716,14]],
@@ -573,7 +612,7 @@ textarea { min-height: 104px; resize: vertical; }
       handles: [[516,168],[664,171]], mirror: [362,201,17,9],
       hl: [[94,138],[186,151],[186,143],[100,116]], tl: [[905,170],[838,188],[838,180],[901,146]], sh: [[136,128],[344,166,80],[882,166]] },
 
-    { id: "sedan", name: "Sedan", fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
+    { id: "sedan", name: "Sedan", W: 172, tumble: 0.72, roof: [446, 690], rearGlass: true, fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
       up: [[80,36],[56,58,18],[57,122,24],[82,150,34],[200,172,130],[322,188,22],[446,266,56],[566,272,160],[690,260,70],[818,204,40],[926,200,26],[947,174,16],[943,72,18],[928,40]],
       glass: [[346,192,5],[452,254,20],[566,259,120],[676,250,26],[784,200,8]],
       pillars: [[550,16]],
@@ -581,7 +620,7 @@ textarea { min-height: 104px; resize: vertical; }
       handles: [[506,170],[660,173]], mirror: [348,203,17,9],
       hl: [[54,140],[150,153],[150,145],[60,118]], tl: [[950,174],[866,190],[866,182],[945,150]], sh: [[100,130],[330,168,80],[925,172]] },
 
-    { id: "kombi", name: "Kombi", fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
+    { id: "kombi", name: "Kombi", W: 172, tumble: 0.73, roof: [446, 856], rearGlass: true, fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
       up: [[80,36],[56,58,18],[57,122,24],[82,150,34],[200,172,130],[322,188,22],[446,266,56],[584,273,200],[856,260,48],[930,194,30],[947,166,14],[943,72,18],[928,40]],
       glass: [[346,192,5],[452,254,20],[584,260,160],[830,250,22],[888,200,8]],
       pillars: [[550,16],[720,15]],
@@ -589,7 +628,7 @@ textarea { min-height: 104px; resize: vertical; }
       handles: [[506,170],[668,173]], mirror: [348,203,17,9], rails: [474,840,276],
       hl: [[54,140],[150,153],[150,145],[60,118]], tl: [[950,170],[880,187],[880,179],[945,146]], sh: [[100,130],[330,168,80],[925,170]] },
 
-    { id: "suv", name: "SUV", fw: 234, rw: 748, R: 70, gap: 11, sill: 46, clad: 80, archW: 13,
+    { id: "suv", name: "SUV", W: 180, tumble: 0.76, roof: [440, 838], rearGlass: true, fw: 234, rw: 748, R: 70, gap: 11, sill: 46, clad: 80, archW: 13,
       up: [[88,54],[62,78,18],[62,170,26],[90,200,34],[208,216,130],[326,230,22],[440,307,52],[576,313,200],[838,302,44],[920,230,30],[943,198,14],[939,94,18],[922,58]],
       glass: [[350,234,5],[448,294,18],[576,300,160],[814,291,20],[880,243,8]],
       pillars: [[556,18],[720,18]],
@@ -597,7 +636,7 @@ textarea { min-height: 104px; resize: vertical; }
       handles: [[510,212],[668,215]], mirror: [352,246,18,10], rails: [470,824,317],
       hl: [[58,186],[150,198],[150,189],[64,160]], tl: [[947,202],[872,222],[872,213],[942,172]], sh: [[110,176],[338,210,80],[922,206]] },
 
-    { id: "skapbil", name: "Skåpbil", fw: 212, rw: 762, R: 64, gap: 10, sill: 40, clad: 66, archW: 6,
+    { id: "skapbil", name: "Skåpbil", W: 183, tumble: 0.93, roof: [292, 2000], rearGlass: false, fw: 212, rw: 762, R: 64, gap: 10, sill: 40, clad: 66, archW: 6,
       up: [[70,48],[42,72,18],[42,176,24],[66,204,26],[130,218,40],[186,232,18],[292,340,40],[520,352,300],[934,346,30],[959,306,18],[956,88,18],[942,52]],
       glass: [[216,240,5],[296,324,14],[410,328,8],[410,242,5]],
       pillars: [],
@@ -749,16 +788,31 @@ textarea { min-height: 104px; resize: vertical; }
   function fmtPlate(p) { return p.slice(0, 3) + " " + p.slice(3); }
 
   var state = { body: "kombi", colour: "morkbla", plate: "DEM001" };
-  var svg = $("car-svg"), stage = $("stage");
+  var svg = $("car-svg"), stage = $("stage"), studio = null, shown = [];
+  var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* Prices roll to their new value when the car or colour changes. */
+  function countTo(node, from, to) {
+    if (REDUCE || from === to || !window.requestAnimationFrame) { node.textContent = kr(to); return; }
+    var t0 = performance.now();
+    node.textContent = kr(from);
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 550), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = kr(Math.round((from + (to - from) * e) / 100) * 100);
+      if (k < 1 && node.isConnected) requestAnimationFrame(step);
+    })(t0);
+  }
 
   function renderCar() {
     var b = BODY_BY_ID[state.body];
     svg.innerHTML = carSvg(b);
     $("tip-car").innerHTML = miniSvg(b, true);
+    if (studio) studio.setBody(b);
   }
   function renderState() {
     var b = BODY_BY_ID[state.body], c = COLOUR_BY_ID[state.colour];
     stage.style.setProperty("--car", c.hex);
+    if (studio) studio.setColour(c);
     $("car-caption").textContent = b.name + " · " + c.name + ", " + c.type.toLowerCase();
     $("plate-tag").hidden = !state.plate;
     $("plate-text").textContent = state.plate ? fmtPlate(state.plate) : "";
@@ -768,10 +822,11 @@ textarea { min-height: 104px; resize: vertical; }
 
     $("quote-title").textContent = "Exempelpris · " + b.name + " i " + c.name.toLowerCase() + " " + c.type.toLowerCase();
     var grid = $("quote-grid"); grid.textContent = "";
-    JOBS.forEach(function (j) {
-      var d = el("div"), dd = el("dd");
-      dd.appendChild(el("small", "från")); dd.appendChild(document.createTextNode(kr(price(j, b, c))));
+    JOBS.forEach(function (j, k) {
+      var d = el("div"), dd = el("dd"), amount = el("span"), to = price(j, b, c);
+      dd.appendChild(el("small", "från")); dd.appendChild(amount);
       d.appendChild(el("dt", j.name)); d.appendChild(dd); grid.appendChild(d);
+      countTo(amount, shown[k] == null ? to : shown[k], to); shown[k] = to;
     });
 
     $("matrix-title").textContent = b.name;
@@ -793,6 +848,350 @@ textarea { min-height: 104px; resize: vertical; }
     chosen.appendChild(document.createTextNode((state.plate ? fmtPlate(state.plate) + " · " : "") + b.name + " · " + c.name.toLowerCase()));
   }
 
+  /* =====================================================================
+     3D studio (three.js). The body is lofted from the same side profile
+     as the drawing above: one cross-section per station along the car.
+     If WebGL or the library is missing, the SVG drawing stays instead.
+     ===================================================================== */
+  function initStudio3D() {
+    var T = window.THREE, canvas = $("car-canvas");
+    if (!T || !canvas) return null;
+    var renderer;
+    try { renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true }); } catch (e) { return null; }
+    if (!renderer || !renderer.getContext()) return null;
+
+    var S = 187, M = { PAINT: 0, DARK: 1, GLASS: 2, PILLAR: 3, HEAD: 4, TAIL: 5, BLACK: 6 };
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    var scene = new T.Scene();
+    var camera = new T.PerspectiveCamera(24, 1.6, 0.1, 80);
+
+    /* Studio lighting as an environment map: one overhead softbox and strip lights. */
+    (function () {
+      var e = new T.Scene(), g = new T.Group(); g.position.y = -1; e.add(g);
+      function panel(w, h, x, y, z, rx, ry, k, col) {
+        var m = new T.MeshBasicMaterial({ color: col || 0xffffff, side: T.DoubleSide }); m.color.multiplyScalar(k);
+        var p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.set(rx, ry, 0); g.add(p);
+      }
+      var room = new T.Mesh(new T.BoxGeometry(40, 20, 40), new T.MeshBasicMaterial({ color: 0x04060a, side: T.BackSide }));
+      room.position.y = 6; g.add(room);
+      panel(16, 5, 0, 8, 0, Math.PI / 2, 0, 7);
+      panel(22, 1.4, 0, 3.2, 12, 0, 0, 6, 0xdce8ff);
+      panel(22, 1.0, 0, 2.4, -12, 0, 0, 4, 0xdce8ff);
+      panel(1.6, 6, -13, 3.5, 0, 0, Math.PI / 2, 5);
+      panel(1.6, 6, 13, 3.5, 0, 0, Math.PI / 2, 5);
+      panel(40, 40, 0, 0, 0, Math.PI / 2, 0, 0.3, 0x7e8fae);
+      var pm = new T.PMREMGenerator(renderer);
+      scene.environment = pm.fromScene(e, 0.03).texture;
+      pm.dispose();
+    })();
+    var key = new T.DirectionalLight(0xffffff, 0.55); key.position.set(-3, 6, 5); scene.add(key);
+
+    var paint = new T.MeshPhysicalMaterial({ color: 0x1a3670, metalness: 0.5, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.0, side: T.DoubleSide });
+    var mats = [
+      paint,
+      new T.MeshStandardMaterial({ color: 0x08090b, metalness: 0, roughness: 0.6, envMapIntensity: 0.45, side: T.DoubleSide }),
+      new T.MeshStandardMaterial({ color: 0x030405, metalness: 0, roughness: 0.04, envMapIntensity: 1.3, side: T.DoubleSide }),
+      new T.MeshStandardMaterial({ color: 0x020203, metalness: 0, roughness: 0.2, envMapIntensity: 0.6, side: T.DoubleSide }),
+      new T.MeshBasicMaterial({ color: 0xf4f9ff, side: T.DoubleSide, toneMapped: false }),
+      new T.MeshBasicMaterial({ color: 0xf01820, side: T.DoubleSide, toneMapped: false }),
+      new T.MeshBasicMaterial({ color: 0x020304, side: T.DoubleSide, toneMapped: false })
+    ];
+    var tyreMat = new T.MeshStandardMaterial({ color: 0x060709, roughness: 0.85, metalness: 0, envMapIntensity: 0.35 });
+    var alloy = new T.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.22, metalness: 1, envMapIntensity: 1.2 });
+    var alloyDark = new T.MeshStandardMaterial({ color: 0x08090b, roughness: 0.6, metalness: 0.3, envMapIntensity: 0.4 });
+    var discMat = new T.MeshStandardMaterial({ color: 0x6d747d, roughness: 0.4, metalness: 0.9, envMapIntensity: 0.7 });
+    var caliperMat = new T.MeshStandardMaterial({ color: 0x1f9d62, roughness: 0.45, metalness: 0.2 });
+    var seamMat = new T.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.6 });
+
+    /* Sample an SVG path so the 3D body follows the 2D profile exactly. */
+    var NS = "http://www.w3.org/2000/svg", tsvg = document.createElementNS(NS, "svg"), tpath = document.createElementNS(NS, "path");
+    tsvg.setAttribute("width", "0"); tsvg.setAttribute("height", "0"); tsvg.setAttribute("aria-hidden", "true");
+    tsvg.style.position = "absolute"; tsvg.appendChild(tpath); document.body.appendChild(tsvg);
+    function sample(d, n) {
+      tpath.setAttribute("d", d);
+      var L = tpath.getTotalLength(), out = [];
+      for (var i = 0; i <= n; i++) { var p = tpath.getPointAtLength(L * i / n); out.push([p.x, G - p.y]); }
+      return out;
+    }
+    function smooth(a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function fillet(p0, p, p1, r, n) {
+      var l0 = Math.hypot(p0[0] - p[0], p0[1] - p[1]), l1 = Math.hypot(p1[0] - p[0], p1[1] - p[1]), out = [], k;
+      if (l0 < 1e-4 || l1 < 1e-4 || r < 1e-3) { for (k = 0; k <= n; k++) out.push([p[0], p[1]]); return out; }
+      var d0 = Math.min(r, l0 * 0.5), d1 = Math.min(r, l1 * 0.5);
+      var a = [p[0] + (p0[0] - p[0]) * d0 / l0, p[1] + (p0[1] - p[1]) * d0 / l0], b = [p[0] + (p1[0] - p[0]) * d1 / l1, p[1] + (p1[1] - p[1]) * d1 / l1];
+      for (k = 0; k <= n; k++) { var t = k / n, u = 1 - t; out.push([u * u * a[0] + 2 * t * u * p[0] + t * t * b[0], u * u * a[1] + 2 * t * u * p[1] + t * t * b[1]]); }
+      return out;
+    }
+
+    function buildCar(s) {
+      var group = new T.Group();
+      var prof = sample(openPath(s.up), 1400), xmin = Infinity, xmax = -Infinity;
+      prof.forEach(function (p) { if (p[0] < xmin) xmin = p[0]; if (p[0] > xmax) xmax = p[0]; });
+      var xc = (s.fw + s.rw) / 2, Ra = s.R + s.gap;
+      var gx0 = Infinity, gx1 = -Infinity, gh0 = 0, gh1 = 0;
+      s.glass.forEach(function (p) { if (p[0] < gx0) { gx0 = p[0]; gh0 = p[1]; } if (p[0] >= gx1) { gx1 = p[0]; gh1 = p[1]; } });
+      /* the belt line is the lowest glass point at each end */
+      s.glass.forEach(function (p) { if (Math.abs(p[0] - gx1) < 1 && p[1] < gh1) gh1 = p[1]; });
+
+      function cross(x) {
+        var top = -1e9, bot = 1e9, n = 0;
+        for (var i = 1; i < prof.length; i++) {
+          var a = prof[i - 1], b = prof[i];
+          if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) {
+            var h = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+            if (h > top) top = h; if (h < bot) bot = h; n++;
+          }
+        }
+        if (!n) return { top: s.sill + 1, bot: s.sill };
+        return { top: top, bot: top - bot > 3 ? bot : s.sill };
+      }
+      function widthAt(x) {
+        var uf = Math.max(0, Math.min(1, (x - xmin) / 160)), ur = Math.max(0, Math.min(1, (xmax - x) / 140));
+        return s.W * (1 - 0.3 * Math.pow(1 - uf, 2.3)) * (1 - 0.24 * Math.pow(1 - ur, 2.3));
+      }
+
+      var tags = null;
+      function sec(x) {
+        var c = cross(x), ht = c.top, hb = Math.min(c.bot, ht - 0.6), tall = ht - hb, W = widthAt(x);
+        var hbelt = gh0 + (gh1 - gh0) * (x - gx0) / (gx1 - gx0) - 3;
+        var hs = Math.min(ht - Math.min(6, tall * 0.2), hbelt);
+        if (hs < hb + tall * 0.55) hs = hb + tall * 0.55;
+        var g = (x > gx0 - 70) ? smooth(4, 46, ht - hbelt) : 0;
+        var ha = hb;
+        [s.fw, s.rw].forEach(function (wx) { var dx = x - wx; if (Math.abs(dx) < Ra) ha = Math.max(ha, s.R + Math.sqrt(Ra * Ra - dx * dx)); });
+        ha = Math.min(ha, hs - 27);
+        var Wi = Math.max(W - 62, W * 0.4);
+        var hE = Math.min(ha + Math.min(6, tall * 0.2), hs - Math.min(21, tall * 0.3));
+        var hc = Math.min(Math.max(s.clad, hE), hs - Math.min(20.5, tall * 0.28));
+        var hP1 = Math.max(hc + 0.4, hs - 40), dv = Math.min(40, tall * 0.4);
+        function bz(h) { var span = hs - hb; return span > 20 ? 5 * Math.sin(Math.PI * Math.max(0, Math.min(1, (h - hb) / span))) : 0; }
+        var r2 = lerp(34, 12, g);
+        var P1 = [W + bz(hP1), hP1], P2 = [W, hs];
+        var P3 = [lerp(W * 0.58, W - 14, g), lerp(hs + (ht - hs) * 0.6, hs + 2, g)];
+        var P4 = [lerp(W * 0.3, W * s.tumble, g), lerp(hs + (ht - hs) * 0.9, ht - 6, g)];
+        var P5 = [0, ht];
+        var sh = fillet([W + bz(hs - dv), hs - dv], P2, P3, r2, 4), co = fillet(P3, P4, P5, 26 * g, 4);
+        var pts = [], tg = [];
+        function P(z, h, t) { pts.push([Math.max(0, z), h]); tg.push(t); }
+        P(0, hb, "well"); P(Wi, hb, "x"); P(Wi, hb, "well"); P(Wi, ha, "x"); P(Wi, ha, "well"); P(W - 3, ha, "x"); P(W - 3 + bz(ha), ha, "dark");
+        P(W + bz(hE), hE, "dark"); P(W + bz(hc), hc, "x"); P(W + bz(hc), hc, "side");
+        var h1 = lerp(hc, hP1, 1 / 3), h2 = lerp(hc, hP1, 2 / 3);
+        P(W + bz(h1), h1, "side"); P(W + bz(h2), h2, "side");
+        P(P1[0], P1[1], "side");
+        for (var k = 0; k < 4; k++) P(sh[k][0], sh[k][1], k === 1 || k === 2 ? "hi" : "side");
+        P(sh[4][0], sh[4][1], "top");
+        P(P3[0], P3[1], "x"); P(P3[0], P3[1], "green");
+        P(co[0][0], co[0][1], "x");
+        for (k = 0; k < 4; k++) P(co[k][0], co[k][1], "corner");
+        P(co[4][0], co[4][1], "x"); P(co[4][0], co[4][1], "roof");
+        P(co[4][0] * 2 / 3, lerp(co[4][1], ht, 0.6), "roof"); P(co[4][0] / 3, lerp(co[4][1], ht, 0.9), "roof");
+        P(0, ht, "end");
+        tags = tg;
+        return { pts: pts, g: g, W: W, hE: hE, hs: hs, bz: bz };
+      }
+
+      /* Stations: dense at the ends and around the wheel arches. */
+      var xs = [], x;
+      function add(v) { if (v > xmin + 0.3 && v < xmax - 0.3) xs.push(v); }
+      for (x = xmin + 0.4; x < xmin + 46; x += 1.8) add(x);
+      for (x = xmax - 46; x < xmax - 0.3; x += 1.8) add(x);
+      for (x = xmin + 46; x < xmax - 46; x += 8) add(x);
+      [s.fw, s.rw].forEach(function (wx) {
+        add(wx - Ra - 0.06); add(wx + Ra + 0.06);
+        for (var v = wx - Ra + 0.06; v < wx + Ra; v += (Math.abs(v - wx) > Ra - 12 ? 0.9 : 3.2)) add(v);
+        add(wx + Ra - 0.06);
+      });
+      s.pillars.forEach(function (p) { add(p[0] - p[1] / 2); add(p[0] + p[1] / 2); });
+      [gx0, gx1, s.roof[0], s.roof[1], xmin + 16, xmin + 66, xmax - 8, xmax - 50].forEach(add);
+      xs.sort(function (a, b) { return a - b; });
+      xs = xs.filter(function (v, i) { return i === 0 || v - xs[i - 1] > 0.03; });
+
+      var secs = xs.map(sec), n = xs.length, K = secs[0].pts.length;
+      var pos = new Float32Array(n * K * 6), i, j;
+      for (i = 0; i < n; i++) for (j = 0; j < K; j++) {
+        var q = secs[i].pts[j], o = (i * K + j) * 3, o2 = (n * K + i * K + j) * 3;
+        pos[o] = (xs[i] - xc) / S; pos[o + 1] = q[1] / S; pos[o + 2] = q[0] / S;
+        pos[o2] = pos[o]; pos[o2 + 1] = pos[o + 1]; pos[o2 + 2] = -pos[o + 2];
+      }
+      function L(i, j) { return (j === 0 || j === K - 1) ? i * K + j : n * K + i * K + j; }
+      function matOf(tag, xm, gm) {
+        if (tag === "dark") return M.DARK;
+        if (tag === "well") return M.BLACK;
+        var cabin = gm > 0.5, k;
+        if (tag === "hi") { if (xm > xmin + 16 && xm < xmin + 66) return M.HEAD; if (xm < xmax - 8 && xm > xmax - 50) return M.TAIL; return M.PAINT; }
+        if (tag === "green") {
+          if (!cabin || xm < gx0 || xm > gx1) return M.PAINT;
+          for (k = 0; k < s.pillars.length; k++) if (Math.abs(xm - s.pillars[k][0]) < s.pillars[k][1] / 2) return M.PILLAR;
+          return M.GLASS;
+        }
+        if (tag === "roof") { if (!cabin) return M.PAINT; if (xm < s.roof[0]) return M.GLASS; if (s.rearGlass && xm > s.roof[1]) return M.GLASS; return M.PAINT; }
+        return M.PAINT;
+      }
+      var idx = [[], [], [], [], [], [], []];
+      for (i = 0; i < n - 1; i++) {
+        var xm = (xs[i] + xs[i + 1]) / 2, gm = (secs[i].g + secs[i + 1].g) / 2;
+        for (j = 0; j < K - 1; j++) {
+          if (tags[j] === "x") continue;
+          var m = idx[matOf(tags[j], xm, gm)];
+          var a = i * K + j, b = i * K + j + 1, c = (i + 1) * K + j + 1, d = (i + 1) * K + j;
+          m.push(a, b, c, a, c, d);
+          m.push(L(i, j), L(i + 1, j + 1), L(i, j + 1), L(i, j), L(i + 1, j), L(i + 1, j + 1));
+        }
+      }
+      var geo = new T.BufferGeometry(), all = [], start = 0;
+      geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+      idx.forEach(function (list, mi) { geo.addGroup(start, list.length, mi); start += list.length; all = all.concat(list); });
+      geo.setIndex(new T.BufferAttribute(new Uint32Array(all), 1));
+      geo.computeVertexNormals();
+      group.add(new T.Mesh(geo, mats));
+
+      /* Wheels */
+      var tw = 46, Rm = s.R / S;
+      var tyreProfile = [[0.6, -0.5], [0.9, -0.5], [0.985, -0.4], [1, -0.25], [1, 0.25], [0.985, 0.4], [0.9, 0.5], [0.6, 0.5]].map(function (p) { return new T.Vector2(p[0] * Rm, p[1] * tw / S); });
+      var tyreGeo = new T.LatheGeometry(tyreProfile, 44); tyreGeo.rotateX(Math.PI / 2);
+      var rr = Rm * 0.66, face = (tw / 2 - 4) / S;
+      var barrelGeo = new T.CylinderGeometry(rr, rr, tw * 0.8 / S, 40, 1, true); barrelGeo.rotateX(Math.PI / 2);
+      var backGeo = new T.CircleGeometry(rr, 40);
+      var lipGeo = new T.TorusGeometry(rr, 2.4 / S, 8, 56);
+      var spokeGeo = new T.BoxGeometry(rr * 0.92, Rm * 0.085, 4 / S); spokeGeo.translate(rr * 0.5, 0, 0);
+      var hubGeo = new T.CylinderGeometry(Rm * 0.15, Rm * 0.17, 7 / S, 24); hubGeo.rotateX(Math.PI / 2);
+      var discGeo = new T.CylinderGeometry(Rm * 0.46, Rm * 0.46, 3 / S, 36); discGeo.rotateX(Math.PI / 2);
+      var calGeo = new T.BoxGeometry(Rm * 0.2, Rm * 0.44, 9 / S);
+      function wheel(wx, side) {
+        var w = new T.Group();
+        w.add(new T.Mesh(tyreGeo, tyreMat));
+        w.add(new T.Mesh(barrelGeo, alloyDark));
+        var back = new T.Mesh(backGeo, alloyDark); back.position.z = face - 20 / S; w.add(back);
+        var disc = new T.Mesh(discGeo, discMat); disc.position.z = face - 13 / S; w.add(disc);
+        var cal = new T.Mesh(calGeo, caliperMat); cal.position.set(Rm * 0.36, Rm * 0.12, face - 10 / S); w.add(cal);
+        var lip = new T.Mesh(lipGeo, alloy); lip.position.z = face; w.add(lip);
+        for (var k = 0; k < 5; k++) for (var d = -1; d <= 1; d += 2) {
+          var sp = new T.Mesh(spokeGeo, alloy); sp.rotation.z = (k * 72 + 90 + d * 11) * Math.PI / 180; sp.position.z = face - 3 / S; w.add(sp);
+        }
+        var hub = new T.Mesh(hubGeo, alloy); hub.position.z = face - 1 / S; w.add(hub);
+        w.position.set((wx - xc) / S, Rm, side * (s.W - 4 - tw / 2) / S);
+        if (side < 0) w.rotation.y = Math.PI;
+        return w;
+      }
+      group.add(wheel(s.fw, 1), wheel(s.fw, -1), wheel(s.rw, 1), wheel(s.rw, -1));
+
+      /* Mirrors, door seams and handles */
+      var mi = s.mirror, mGeo = new T.SphereGeometry(1, 20, 14);
+      [1, -1].forEach(function (side) {
+        var mm = new T.Mesh(mGeo, paint); mm.scale.set(mi[2] * 0.8 / S, mi[3] * 0.85 / S, 8 / S);
+        mm.position.set((mi[0] - xc) / S, (mi[1] - 6) / S, side * (widthAt(mi[0]) - 4) / S); group.add(mm);
+      });
+      s.seams.forEach(function (seam) {
+        var sp = sample(openPath(seam), 26), ptsA = [], ptsB = [];
+        sp.forEach(function (p) {
+          var sc = sec(p[0]), h = Math.max(sc.hE + 1, Math.min(sc.hs - 1, p[1])), z = (sc.W + sc.bz(h) + 0.9) / S;
+          ptsA.push(new T.Vector3((p[0] - xc) / S, h / S, z)); ptsB.push(new T.Vector3((p[0] - xc) / S, h / S, -z));
+        });
+        group.add(new T.Line(new T.BufferGeometry().setFromPoints(ptsA), seamMat), new T.Line(new T.BufferGeometry().setFromPoints(ptsB), seamMat));
+      });
+      var hGeo = new T.BoxGeometry(28 / S, 5 / S, 3 / S);
+      s.handles.forEach(function (hd) {
+        var sc = sec(hd[0] + 14), h = hd[1] - 3, z = (sc.W + sc.bz(h) + 0.8) / S;
+        [1, -1].forEach(function (side) { var hm = new T.Mesh(hGeo, alloyDark); hm.position.set((hd[0] + 14 - xc) / S, h / S, side * z); group.add(hm); });
+      });
+      group.userData.len = (xmax - xmin) / S;
+      return group;
+    }
+
+    /* Floor: a soft turntable disc that dims the mirrored car underneath, plus a contact shadow. */
+    function canvasTex(draw) { var c = document.createElement("canvas"); c.width = c.height = 512; draw(c.getContext("2d")); var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; }
+    var floor = new T.Mesh(new T.CircleGeometry(6.5, 72), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(function (c) {
+      var g = c.createRadialGradient(256, 256, 0, 256, 256, 256);
+      g.addColorStop(0, "rgba(8,12,20,0.86)"); g.addColorStop(0.42, "rgba(8,12,20,0.86)"); g.addColorStop(0.75, "rgba(7,10,17,0.4)"); g.addColorStop(1, "rgba(6,9,15,0)");
+      c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+      c.strokeStyle = "rgba(255,255,255,0.16)"; c.lineWidth = 1.5; c.beginPath(); c.arc(256, 256, 138, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = "rgba(69,198,137,0.35)"; c.lineWidth = 1; c.beginPath(); c.arc(256, 256, 144, 0, Math.PI * 2); c.stroke();
+    }) }));
+    floor.rotation.x = -Math.PI / 2; floor.renderOrder = 1; scene.add(floor);
+    var shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(function (c) {
+      var g = c.createRadialGradient(256, 256, 20, 256, 256, 256);
+      g.addColorStop(0, "rgba(0,0,0,0.92)"); g.addColorStop(0.55, "rgba(0,0,0,0.7)"); g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g; c.fillRect(0, 0, 512, 512);
+    }) }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.004; shadow.renderOrder = 2;
+
+    var turntable = new T.Group(); scene.add(turntable); turntable.add(shadow);
+    var car = null, mirror = null;
+    var base = 0.62, spinOff = 0, spin = null, vel = 0, swayT = 0, intro = REDUCE ? 1 : 0, dragging = false, lastX = 0;
+    var colTween = null, visible = true, queued = false, last = 0, dist = 8, first = true;
+
+    function request() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+    function startSpin() { if (!REDUCE && !first && !spin) spin = { t0: performance.now(), dur: 1300, amount: Math.PI * 2 }; }
+    function frame(now) {
+      queued = false;
+      var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      var active = false;
+      if (!dragging && Math.abs(vel) > 0.0004) { base += vel; vel *= 0.94; active = true; }
+      if (spin) {
+        var k = Math.min(1, (now - spin.t0) / spin.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        spinOff = spin.amount * e; active = true;
+        if (k >= 1) { spinOff = 0; spin = null; }
+      }
+      if (colTween) {
+        var ck = Math.min(1, (now - colTween.t0) / 800);
+        paint.color.copy(colTween.from).lerp(colTween.to, ck); active = true;
+        if (ck >= 1) colTween = null;
+      }
+      if (intro < 1) { intro = Math.min(1, intro + dt / 1.8); active = true; }
+      if (!REDUCE && !dragging) { swayT += dt; active = true; }
+      var ie = 1 - Math.pow(1 - intro, 3);
+      turntable.rotation.y = base + spinOff + (REDUCE ? 0 : 0.26 * Math.sin(swayT * 0.4)) - (1 - ie) * 1.1;
+      var d = dist * (1 + 0.16 * (1 - ie)), el = 0.15;
+      camera.position.set(0, 0.66 + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, 0.66, 0);
+      renderer.render(scene, camera);
+      if ((active || dragging) && visible) request();
+    }
+    function resize() {
+      var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h, false); camera.aspect = w / h;
+      var tv = Math.tan(camera.fov * Math.PI / 360), half = (car ? car.userData.len : 4.8) / 2 + 0.5;
+      dist = Math.max(half / (tv * camera.aspect), 1.36 / tv); camera.updateProjectionMatrix(); request();
+    }
+
+    stage.classList.add("is-3d");
+    $("spin-hint").hidden = false;
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { last = 0; request(); } }).observe(canvas);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { last = 0; request(); } });
+    canvas.addEventListener("pointerdown", function (e) { dragging = true; lastX = e.clientX; vel = 0; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} $("spin-hint").classList.add("gone"); request(); });
+    canvas.addEventListener("pointermove", function (e) { if (!dragging) return; var dx = e.clientX - lastX; lastX = e.clientX; vel = dx * 0.009; base += vel; request(); });
+    function release() { dragging = false; request(); }
+    canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
+    canvas.tabIndex = 0;
+    canvas.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") { base -= 0.2; request(); } else if (e.key === "ArrowRight") { base += 0.2; request(); } });
+
+    return {
+      setBody: function (s) {
+        [car, mirror].forEach(function (g) {
+          if (!g) return; turntable.remove(g);
+          if (g === car) g.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+        });
+        car = buildCar(s); mirror = car.clone(); mirror.scale.y = -1;
+        turntable.add(car, mirror);
+        shadow.scale.set(car.userData.len + 0.9, 2 * s.W / S + 0.9, 1);
+        startSpin(); resize(); request();
+      },
+      setColour: function (c) {
+        var to = new T.Color(c.hex).convertSRGBToLinear();
+        if (to.r + to.g + to.b > 1.5) to.multiplyScalar(0.74);
+        paint.metalness = c.type === "Sollack" ? 0.0 : c.type === "Metallic" ? 0.55 : 0.42;
+        paint.roughness = c.type === "Sollack" ? 0.3 : 0.36;
+        if (first || REDUCE) { paint.color.copy(to); first = false; }
+        else if (!paint.color.equals(to) || colTween) { colTween = { t0: performance.now(), from: paint.color.clone(), to: to }; startSpin(); }
+        request();
+      }
+    };
+  }
+
   /* Build controls */
   var head = $("matrix-head");
   head.appendChild(el("th", "Färg"));
@@ -808,7 +1207,7 @@ textarea { min-height: 104px; resize: vertical; }
   });
   COLOURS.forEach(function (c) {
     var btn = el("button"); btn.type = "button"; btn.id = "paint-" + c.id;
-    var i = el("i"); i.style.background = c.hex;
+    var i = el("i"); i.style.backgroundColor = c.hex;
     btn.appendChild(i); btn.appendChild(el("span", c.name));
     btn.addEventListener("click", function () { state.colour = c.id; renderState(); });
     $("paints").appendChild(btn);
@@ -842,6 +1241,7 @@ textarea { min-height: 104px; resize: vertical; }
   }
   $("plate-form").addEventListener("submit", function (e) { e.preventDefault(); lookup($("plate-input").value); });
 
+  studio = initStudio3D();
   renderCar();
   $("plate-input").value = fmtPlate(state.plate);
   lookup(state.plate);
@@ -939,6 +1339,16 @@ textarea { min-height: 104px; resize: vertical; }
     items.forEach(function (it) { list.appendChild(el("dt", it[0])); list.appendChild(el("dd", it[1])); });
     result.hidden = false; result.focus();
   });
+
+  /* Scroll reveal: transform only, so nothing is ever hidden. */
+  if (!REDUCE && "IntersectionObserver" in window) {
+    var items = document.querySelectorAll(".split > header, .rows article, .steps li, .phototip, .table-scroll, fieldset, .contact-grid > div");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    Array.prototype.forEach.call(items, function (n, k) { n.classList.add("rv"); n.style.transitionDelay = (k % 4) * 70 + "ms"; io.observe(n); });
+    document.documentElement.classList.add("rv-on");
+  }
 })();
 </script>
 </body>
