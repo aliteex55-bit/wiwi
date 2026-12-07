@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billackering Landskrona hemsida</title>
+<meta name="claude:search" content="Utkast till svensk hemsida för en billackering i Landskrona, Skåne. Besökaren ser tjänster, hur en lagning går till, en prisjämförelse där en exempelbil byter färg mellan svart, grön, mörkblå, grå och vit, öppettider och ett formulär för att skicka bild på bilen och välja bokningstid. Mörkblå, svart, grön och gråvit färgsättning. Website draft for a car paint shop, body shop landing page with booking form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a dark band (navy in light theme, black in dark) carries the promise and the
+   opening hours; below it, calm grey-white sections in one 1120px column, with the paint
+   chips (svart, grön, mörkblå, grå, vit) as the recurring motif. */
+:root {
+  --bg: #f1f4f7;
+  --surface: #ffffff;
+  --ink: #0c1a2c;
+  --muted: #55647a;
+  --line: #d6dde6;
+  --navy: #10254a;
+  --accent: #167a42;
+  --on-accent: #ffffff;
+  --accent-soft: #e2f3e9;
+  --band-bg: #0e2145;
+  --band-ink: #f3f6f9;
+  --band-muted: #b3c0d4;
+  --band-line: #2a3f68;
+  --band-surface: #16305c;
+  --warn-bg: #fff4d6;
+  --warn-ink: #5c4300;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Barlow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e13;
+    --surface: #131922;
+    --ink: #eef1f5;
+    --muted: #9ba8b8;
+    --line: #252e3c;
+    --navy: #9db8ea;
+    --accent: #3fbf73;
+    --on-accent: #05140b;
+    --accent-soft: #12281b;
+    --band-bg: #05070a;
+    --band-ink: #f3f6f9;
+    --band-muted: #a3afbf;
+    --band-line: #1f2733;
+    --band-surface: #10151d;
+    --warn-bg: #2e2608;
+    --warn-ink: #f2dd9a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0e13;
+  --surface: #131922;
+  --ink: #eef1f5;
+  --muted: #9ba8b8;
+  --line: #252e3c;
+  --navy: #9db8ea;
+  --accent: #3fbf73;
+  --on-accent: #05140b;
+  --accent-soft: #12281b;
+  --band-bg: #05070a;
+  --band-ink: #f3f6f9;
+  --band-muted: #a3afbf;
+  --band-line: #1f2733;
+  --band-surface: #10151d;
+  --warn-bg: #2e2608;
+  --warn-ink: #f2dd9a;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+img, svg { max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); text-transform: uppercase; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); text-transform: uppercase; }
+h3 { font-size: 1.45rem; font-weight: 600; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.lede { color: var(--muted); max-width: 62ch; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Draft notice */
+.draft {
+  background: var(--warn-bg); color: var(--warn-ink);
+  font-size: 0.9rem; padding: 8px 0;
+}
+
+/* Header */
+.top { background: var(--band-bg); color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 28px; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.brand i { display: inline-flex; gap: 2px; }
+.brand i b { width: 6px; height: 22px; border-radius: 1px; display: block; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.98rem; }
+.top nav a { text-decoration: none; color: var(--band-muted); padding: 4px 0; }
+.top nav a:hover { color: var(--band-ink); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 1.02rem var(--body); text-decoration: none; cursor: pointer;
+  padding: 13px 22px; border-radius: 6px; border: 2px solid transparent;
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { border-color: var(--band-line); color: var(--band-ink); background: transparent; }
+.btn-ghost:hover { border-color: var(--band-muted); }
+
+/* Hero band */
+.hero { background: var(--band-bg); color: var(--band-ink); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: 56px; padding-bottom: 48px; }
+.hero p.sub { color: var(--band-muted); font-size: 1.15rem; max-width: 52ch; margin-top: 18px; }
+.hero .place { font: 600 1.05rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--band-muted); margin-bottom: 14px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hours-card { background: var(--band-surface); border: 1px solid var(--band-line); border-radius: 10px; padding: 22px; }
+.hours-card h2 { font-size: 1.35rem; margin-bottom: 4px; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.98rem; margin: 6px 0 14px; color: var(--band-muted); }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #8793a5; }
+.status.open { color: #7fe0a6; }
+.status.open::before { background: #3fbf73; }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hours td { padding: 7px 0; border-top: 1px solid var(--band-line); }
+.hours td:last-child { text-align: right; }
+.hours tr.today td { font-weight: 600; }
+.chips-edge { display: grid; grid-template-columns: repeat(5, 1fr); }
+.chips-edge span { height: 14px; display: block; }
+
+/* Sections */
+section.block { padding: 64px 0; }
+section.block.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+
+/* Services */
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.services article { padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; display: flex; flex-direction: column; gap: 8px; }
+.services p { color: var(--muted); font-size: 0.98rem; }
+.services .time { margin-top: auto; padding-top: 10px; font-weight: 600; color: var(--accent); font-size: 0.95rem; }
+
+/* Steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; counter-reset: step; }
+.steps li { counter-increment: step; border-top: 3px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.steps li::before { content: counter(step, decimal-leading-zero); font: 700 2.4rem/1 var(--display); color: var(--accent); }
+.steps p { color: var(--muted); font-size: 0.98rem; }
+.tip { margin-top: 32px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 18px 20px; display: grid; gap: 6px; }
+.tip strong { font-family: var(--display); font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.tip ul { margin: 0; padding-left: 20px; }
+
+/* Price comparison */
+.example-flag { align-self: flex-start; background: var(--warn-bg); color: var(--warn-ink); font-size: 0.88rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; }
+.compare { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.stage { background: linear-gradient(180deg, #b9c1ca 0%, #9aa4af 62%, #6f7984 62%, #858f9a 100%); border-radius: 10px; padding: 26px 18px 10px; --car: #101214; }
+.stage svg { display: block; width: 100%; height: auto; }
+.car-body { fill: var(--car); transition: fill 0.35s ease; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.swatch {
+  display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+  font: 500 0.98rem var(--body); color: var(--ink);
+  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 7px;
+}
+.swatch i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.55); display: block; }
+.swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.pricelist { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.pricelist header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.pricelist header small { color: var(--muted); font-size: 0.92rem; }
+.pricelist dl { margin: 0; }
+.pricelist .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.pricelist .row:last-child { border-bottom: 0; }
+.pricelist dt { font-weight: 500; }
+.pricelist dd { margin: 0; font: 700 1.5rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-scroll { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table.matrix { border-collapse: collapse; width: 100%; min-width: 620px; font-variant-numeric: tabular-nums; }
+.matrix th, .matrix td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; }
+.matrix thead th { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.matrix tbody tr:last-child td { border-bottom: 0; }
+.matrix tbody tr { cursor: pointer; }
+.matrix tbody tr.sel td { background: var(--accent-soft); font-weight: 600; }
+.matrix .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.55); vertical-align: -2px; margin-right: 8px; }
+.fine { color: var(--muted); font-size: 0.93rem; margin-top: 14px; max-width: 70ch; }
+
+/* Booking form */
+.book { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 0; background: var(--bg); display: grid; gap: 16px; min-width: 0; }
+legend { font: 600 1.25rem var(--display); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+label.f { display: grid; gap: 6px; font-weight: 500; font-size: 0.96rem; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="date"], textarea {
+  font: 400 1rem var(--body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px; width: 100%;
+}
+textarea { min-height: 96px; resize: vertical; }
+.plate { display: flex; align-items: stretch; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; background: #ffffff; max-width: 220px; }
+.plate span { background: #1d4fb5; color: #ffffff; font: 700 0.8rem var(--body); display: flex; align-items: flex-end; padding: 0 6px 5px; }
+.plate input { border: 0; border-radius: 0; background: #ffffff; color: #111111; font: 700 1.5rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; min-width: 0; }
+.drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px; background: var(--surface); display: grid; gap: 10px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.thumbs img { width: 84px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.slots label { cursor: pointer; }
+.slots input { position: absolute; opacity: 0; pointer-events: none; }
+.slots span { display: block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-variant-numeric: tabular-nums; font-weight: 500; }
+.slots input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.slots input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.slot-note { color: var(--muted); font-size: 0.93rem; }
+.form-error { color: #b3261e; font-weight: 600; }
+:root[data-theme="dark"] .form-error { color: #ff8f86; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-error { color: #ff8f86; } }
+.result { border: 2px solid var(--accent); border-radius: 10px; padding: 20px; background: var(--accent-soft); display: grid; gap: 10px; }
+.result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+.result dt { color: var(--muted); }
+.result dd { margin: 0; overflow-wrap: anywhere; }
+aside.side { display: grid; gap: 20px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--bg); display: grid; gap: 8px; }
+.card p, .card li { color: var(--muted); font-size: 0.98rem; }
+.card ul { margin: 0; padding-left: 20px; }
+
+/* Contact */
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; }
+.contact > div { display: grid; gap: 8px; align-content: start; }
+.contact .big { font: 700 1.9rem var(--display); text-decoration: none; }
+.contact table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.contact td { padding: 3px 18px 3px 0; }
+.social { display: flex; flex-wrap: wrap; gap: 8px; }
+.social span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: var(--surface); font-weight: 500; }
+footer { background: var(--band-bg); color: var(--band-muted); padding: 26px 0; font-size: 0.93rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+@media (max-width: 820px) {
+  .hero .wrap, .compare, .book { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap { padding-top: 40px; padding-bottom: 36px; }
+  section.block { padding: 48px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .car-body { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="draft"><div class="wrap">Utkast. Företagsnamn, telefon, adress, priser och sociala medier är platshållare tills ni skickar de riktiga uppgifterna.</div></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start">
+      <i aria-hidden="true"><b style="background:#101214;outline:1px solid #3a4250"></b><b style="background:#1f6a41"></b><b style="background:#1b3a78"></b><b style="background:#8a949e"></b><b style="background:#f2f3f1"></b></i>
+      Billackering Landskrona
+    </a>
+    <nav aria-label="Huvudmeny">
+      <a href="#tjanster">Tjänster</a>
+      <a href="#sa-gar-det-till">Så går det till</a>
+      <a href="#priser">Prisjämförelse</a>
+      <a href="#boka">Boka tid</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<main id="start">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="place">Billackering i Landskrona, Skåne</p>
+        <h1>Lackskadan lagad på cirka tre timmar</h1>
+        <p class="sub">Repor, stenskott och skavda stötfångare. Vi besiktar bilen först och ger dig en bedömning och ett pris. Sedan lackerar vi, och oftast hämtar du bilen samma dag.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#boka">Skicka bild och få en bedömning</a>
+          <a class="btn btn-ghost" href="#priser">Jämför priser</a>
+        </div>
+      </div>
+      <div class="hours-card">
+        <h2>Öppettider</h2>
+        <p class="status" id="open-status">Måndag till lördag</p>
+        <table class="hours" id="hours-table">
+          <tr data-days="1,2,3,4,5"><td>Måndag–fredag</td><td>07–19</td></tr>
+          <tr data-days="6"><td>Lördag</td><td>07–14</td></tr>
+          <tr data-days="0"><td>Söndag</td><td>Stängt</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="chips-edge" aria-hidden="true">
+      <span style="background:#101214"></span><span style="background:#1f6a41"></span><span style="background:#1b3a78"></span><span style="background:#8a949e"></span><span style="background:#f2f3f1"></span>
+    </div>
+  </div>
+
+  <section class="block" id="tjanster">
+    <div class="wrap">
+      <div class="head">
+        <h2>Det här lackerar vi</h2>
+        <p class="lede">Från ett stenskott på huven till en hel bil. Säg vad som har hänt, så berättar vi vad som behövs.</p>
+      </div>
+      <div class="services">
+        <article>
+          <h3>Repor och stenskott</h3>
+          <p>Punktlackering av små skador. Vi lagar bara det skadade området och tonar in färgen mot resten av panelen.</p>
+          <p class="time">Ofta klart på cirka 3 timmar</p>
+        </article>
+        <article>
+          <h3>Stötfångare</h3>
+          <p>Skrap och sprickor i plast efter parkeringsskador. Vi lagar, slipar och lackerar i bilens originalkulör.</p>
+          <p class="time">Ofta klart samma dag</p>
+        </article>
+        <article>
+          <h3>Dörr, skärm och huv</h3>
+          <p>Dellackering av en eller flera paneler när skadan är för stor för en punktlagning.</p>
+          <p class="time">Tid enligt bedömning</p>
+        </article>
+        <article>
+          <h3>Hellackering</h3>
+          <p>Hela bilen i ny lack, i samma färg eller en ny. Vi går igenom bilen tillsammans innan du bestämmer dig.</p>
+          <p class="time">Tid enligt bedömning</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="sa-gar-det-till">
+    <div class="wrap">
+      <div class="head">
+        <h2>Så går det till</h2>
+        <p class="lede">Vi lovar inget pris innan vi har sett skadan. En bild räcker för en första bedömning, och besiktningen på plats ger det slutliga beskedet.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Skicka en bild</h3>
+          <p>Fota bilen och skadan och skicka bilderna i formuläret. Vi svarar med en första bedömning.</p>
+        </li>
+        <li>
+          <h3>Vi besiktar bilen</h3>
+          <p>Kom förbi verkstaden. Vi tittar på skadan, mäter upp lacken och ger dig pris och tid innan vi börjar.</p>
+        </li>
+        <li>
+          <h3>Vi lackerar</h3>
+          <p>De flesta mindre skador är klara på cirka tre timmar. Större jobb får en egen tidsplan vid besiktningen.</p>
+        </li>
+        <li>
+          <h3>Du hämtar bilen</h3>
+          <p>Vi går igenom resultatet tillsammans i dagsljus innan du kör härifrån.</p>
+        </li>
+      </ol>
+      <div class="tip">
+        <strong>Fototips</strong>
+        <ul>
+          <li>Stå cirka 4 meter från bilen så att hela sidan syns på bilden.</li>
+          <li>Ta sedan en närbild rakt framifrån på själva skadan.</li>
+          <li>Fota i dagsljus och undvik blixt, så syns färgen och djupet i repan.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="priser">
+    <div class="wrap">
+      <div class="head">
+        <span class="example-flag">Exempelpriser, byts mot era riktiga priser</span>
+        <h2>Samma bil, fem färger</h2>
+        <p class="lede">Priset beror på skadan och på lacken. Välj färg och se vad samma jobb kostar på en och samma bilmodell.</p>
+      </div>
+      <div class="compare">
+        <div>
+          <div class="stage" id="stage">
+            <svg viewBox="0 0 600 215" role="img" aria-labelledby="car-title">
+              <title id="car-title">Exempelbil i vald färg</title>
+              <defs>
+                <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+                  <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.04"/>
+                  <stop offset="1" stop-color="#000000" stop-opacity="0.3"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="300" cy="204" rx="262" ry="9" fill="#000000" opacity="0.28"/>
+              <path id="car-shape" class="car-body" d="M30,150 C30,130 40,120 70,115 L150,105 C180,70 215,55 270,52 L370,52 C420,54 455,75 490,105 L545,115 C570,120 575,135 575,150 L575,160 C575,168 570,170 562,170 L520,170 A45,45 0 0 0 430,170 L190,170 A45,45 0 0 0 100,170 L45,170 C35,170 30,165 30,160 Z"/>
+              <path d="M30,150 C30,130 40,120 70,115 L150,105 C180,70 215,55 270,52 L370,52 C420,54 455,75 490,105 L545,115 C570,120 575,135 575,150 L575,160 C575,168 570,170 562,170 L520,170 A45,45 0 0 0 430,170 L190,170 A45,45 0 0 0 100,170 L45,170 C35,170 30,165 30,160 Z" fill="url(#shine)" stroke="#2b323b" stroke-opacity="0.55" stroke-width="1.5"/>
+              <path d="M168,104 C192,78 222,66 268,64 L300,64 L300,104 Z" fill="#1c2733" opacity="0.92"/>
+              <path d="M312,64 L368,64 C408,66 438,82 466,104 L312,104 Z" fill="#1c2733" opacity="0.92"/>
+              <path d="M306,58 L306,166 M168,112 L466,112" stroke="#000000" stroke-opacity="0.28" stroke-width="1.5" fill="none"/>
+              <rect x="326" y="120" width="26" height="5" rx="2.5" fill="#000000" opacity="0.35"/>
+              <rect x="212" y="120" width="26" height="5" rx="2.5" fill="#000000" opacity="0.35"/>
+              <path d="M34,138 L58,134 L58,146 L32,148 Z" fill="#ffe9a8"/>
+              <path d="M572,136 L552,132 L552,146 L574,148 Z" fill="#c9302c"/>
+              <circle cx="145" cy="170" r="37" fill="#14171b"/>
+              <circle cx="145" cy="170" r="20" fill="#aab2bb"/>
+              <circle cx="145" cy="170" r="6" fill="#14171b"/>
+              <circle cx="475" cy="170" r="37" fill="#14171b"/>
+              <circle cx="475" cy="170" r="20" fill="#aab2bb"/>
+              <circle cx="475" cy="170" r="6" fill="#14171b"/>
+            </svg>
+          </div>
+          <div class="swatches" id="swatches" role="group" aria-label="Välj färg"></div>
+        </div>
+        <div class="pricelist" aria-live="polite">
+          <header>
+            <h3 id="price-title">Svart</h3>
+            <small id="price-sub">Exempelbil: mellanklass kombi</small>
+          </header>
+          <dl id="price-rows"></dl>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="matrix" id="matrix">
+          <thead><tr id="matrix-head"></tr></thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+      <p class="fine">Priserna är exempel inklusive moms för en bil i mellanklass. Ditt pris får du efter besiktningen, när vi har sett skadan och lacken på plats.</p>
+    </div>
+  </section>
+
+  <section class="block alt" id="boka">
+    <div class="wrap">
+      <div class="head">
+        <h2>Skicka bild och boka tid</h2>
+        <p class="lede">Fyll i uppgifterna, lägg till bilder på bilen och välj en tid som passar. Vi hör av oss med en bedömning.</p>
+      </div>
+      <div class="book">
+        <form id="book-form" novalidate>
+          <fieldset>
+            <legend>Du</legend>
+            <div class="grid2">
+              <label class="f" for="f-name">Namn <input type="text" id="f-name" autocomplete="name" required></label>
+              <label class="f" for="f-phone">Telefon <input type="tel" id="f-phone" autocomplete="tel" required></label>
+            </div>
+            <label class="f" for="f-email">E-post (valfritt) <input type="email" id="f-email" autocomplete="email"></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Bilen</legend>
+            <div class="grid2">
+              <label class="f" for="f-reg">Registreringsnummer
+                <span class="plate"><span aria-hidden="true">S</span><input type="text" id="f-reg" maxlength="7" placeholder="ABC 123" autocomplete="off"></span>
+              </label>
+              <label class="f" for="f-model">Märke och modell <input type="text" id="f-model" placeholder="Till exempel Volvo V60"></label>
+            </div>
+            <label class="f" for="f-desc">Vad har hänt? <textarea id="f-desc" placeholder="Till exempel: repa på höger bakdörr, cirka 20 cm"></textarea></label>
+            <div class="drop">
+              <label class="f" for="f-photos">Bilder på bilen och skadan
+                <input type="file" id="f-photos" accept="image/*" multiple>
+              </label>
+              <p class="slot-note">En bild på cirka 4 meters avstånd och en närbild på skadan.</p>
+              <div class="thumbs" id="thumbs"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tid för inlämning</legend>
+            <label class="f" for="f-date">Dag <input type="date" id="f-date"></label>
+            <div class="slots" id="slots" role="radiogroup" aria-label="Klockslag"></div>
+            <p class="slot-note" id="slot-note"></p>
+          </fieldset>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div><button class="btn btn-primary" type="submit">Skicka förfrågan</button></div>
+          <div class="result" id="result" hidden tabindex="-1">
+            <h3>Så här ser din förfrågan ut</h3>
+            <dl id="result-list"></dl>
+            <p class="slot-note">Förhandsvisning: formuläret är inte kopplat till verkstaden än, så ingenting har skickats.</p>
+          </div>
+        </form>
+
+        <aside class="side">
+          <div class="card">
+            <h3>Hellre ringa?</h3>
+            <p>Vi svarar under öppettiderna.</p>
+            <p><a href="tel:+46418000000"><strong class="num">0418-00 00 00</strong></a></p>
+          </div>
+          <div class="card">
+            <h3>Bra att veta</h3>
+            <ul>
+              <li>Bedömningen på bild är preliminär. Det slutliga priset får du när vi har besiktat bilen.</li>
+              <li>Mindre skador tar cirka tre timmar. Sista inlämning är därför tre timmar före stängning.</li>
+              <li>Måndag till fredag 07–19, lördag 07–14.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="kontakt">
+    <div class="wrap">
+      <div class="head"><h2>Hitta hit</h2></div>
+      <div class="contact">
+        <div>
+          <h3>Verkstaden</h3>
+          <p>Gatuadress 1<br>261 00 Landskrona</p>
+          <a class="big num" href="tel:+46418000000">0418-00 00 00</a>
+          <p>info@exempel.se</p>
+        </div>
+        <div>
+          <h3>Öppettider</h3>
+          <table class="num">
+            <tr><td>Måndag–fredag</td><td>07–19</td></tr>
+            <tr><td>Lördag</td><td>07–14</td></tr>
+            <tr><td>Söndag</td><td>Stängt</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3>Följ jobben</h3>
+          <p class="lede">Före- och efterbilder från verkstaden.</p>
+          <div class="social"><span>Instagram</span><span>Facebook</span><span>TikTok</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Billackering Landskrona · Skåne</span>
+    <span>Måndag–fredag 07–19 · Lördag 07–14</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Opening hours (Europe/Stockholm) ---------- */
+  var HOURS = { 0: null, 1: [7, 19], 2: [7, 19], 3: [7, 19], 4: [7, 19], 5: [7, 19], 6: [7, 14] };
+  var DAY_NAMES = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function stockholmNow() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      var idx = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(map.weekday);
+      if (idx < 0) return null;
+      return { day: idx, hour: parseInt(map.hour, 10) % 24, minute: parseInt(map.minute, 10) };
+    } catch (e) { return null; }
+  }
+
+  function openStatus(now) {
+    var today = HOURS[now.day];
+    var t = now.hour + now.minute / 60;
+    if (today && t >= today[0] && t < today[1]) {
+      return { open: true, text: "Öppet nu, stänger " + pad(today[1]) + ":00" };
+    }
+    if (today && t < today[0]) {
+      return { open: false, text: "Stängt nu, öppnar idag " + pad(today[0]) + ":00" };
+    }
+    for (var i = 1; i <= 7; i++) {
+      var d = (now.day + i) % 7;
+      if (HOURS[d]) {
+        var when = i === 1 ? "imorgon" : "på " + DAY_NAMES[d];
+        return { open: false, text: "Stängt nu, öppnar " + when + " " + pad(HOURS[d][0]) + ":00" };
+      }
+    }
+    return { open: false, text: "Stängt" };
+  }
+
+  var now = stockholmNow();
+  if (now) {
+    var st = openStatus(now);
+    var el = document.getElementById("open-status");
+    el.textContent = st.text;
+    el.classList.toggle("open", st.open);
+    document.querySelectorAll("#hours-table tr").forEach(function (tr) {
+      if (tr.getAttribute("data-days").split(",").indexOf(String(now.day)) >= 0) tr.classList.add("today");
+    });
+  }
+
+  /* ---------- Price comparison: one car, five colours ---------- */
+  /* Example prices in SEK. Replace with the workshop's real prices. */
+  var JOBS = ["Repa eller stenskott", "Stötfångare", "Dörr eller skärm", "Hel bil"];
+  var COLOURS = [
+    { id: "svart",   name: "Svart",   type: "Sollack",   hex: "#101214", prices: [1900, 3900, 4900, 32000] },
+    { id: "gron",    name: "Grön",    type: "Pärlemor",  hex: "#1f6a41", prices: [2400, 4700, 5900, 38000] },
+    { id: "morkbla", name: "Mörkblå", type: "Metallic",  hex: "#1b3a78", prices: [2200, 4400, 5500, 36000] },
+    { id: "gra",     name: "Grå",     type: "Metallic",  hex: "#8a949e", prices: [2200, 4400, 5500, 36000] },
+    { id: "vit",     name: "Vit",     type: "Sollack",   hex: "#f2f3f1", prices: [1900, 3900, 4900, 32000] }
+  ];
+  function kr(n) { return n.toLocaleString("sv-SE") + " kr"; }
+
+  var stage = document.getElementById("stage");
+  var swatches = document.getElementById("swatches");
+  var rows = document.getElementById("price-rows");
+  var mHead = document.getElementById("matrix-head");
+  var mBody = document.getElementById("matrix-body");
+
+  function cell(tag, text) { var c = document.createElement(tag); c.textContent = text; return c; }
+
+  mHead.appendChild(cell("th", "Färg"));
+  JOBS.forEach(function (j) { mHead.appendChild(cell("th", j)); });
+
+  COLOURS.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch"; b.id = "swatch-" + c.id;
+    var dot = document.createElement("i"); dot.style.background = c.hex;
+    b.appendChild(dot); b.appendChild(document.createTextNode(c.name));
+    b.addEventListener("click", function () { select(c.id); });
+    swatches.appendChild(b);
+
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-id", c.id);
+    var first = document.createElement("td");
+    var d2 = document.createElement("span"); d2.className = "dot"; d2.style.background = c.hex;
+    first.appendChild(d2); first.appendChild(document.createTextNode(c.name + " (" + c.type.toLowerCase() + ")"));
+    tr.appendChild(first);
+    c.prices.forEach(function (p) { tr.appendChild(cell("td", kr(p))); });
+    tr.addEventListener("click", function () { select(c.id); });
+    mBody.appendChild(tr);
+  });
+
+  function select(id) {
+    var c = COLOURS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    stage.style.setProperty("--car", c.hex);
+    document.getElementById("price-title").textContent = c.name + ", " + c.type.toLowerCase();
+    rows.textContent = "";
+    JOBS.forEach(function (j, i) {
+      var r = document.createElement("div"); r.className = "row";
+      r.appendChild(cell("dt", j)); r.appendChild(cell("dd", "från " + kr(c.prices[i])));
+      rows.appendChild(r);
+    });
+    COLOURS.forEach(function (x) {
+      document.getElementById("swatch-" + x.id).setAttribute("aria-pressed", x.id === id ? "true" : "false");
+    });
+    mBody.querySelectorAll("tr").forEach(function (tr) { tr.classList.toggle("sel", tr.getAttribute("data-id") === id); });
+  }
+  select("morkbla");
+
+  /* ---------- Booking times ---------- */
+  /* A small repair takes about 3 hours, so the last drop-off is 3 hours before closing. */
+  var JOB_HOURS = 3;
+  var dateInput = document.getElementById("f-date");
+  var slots = document.getElementById("slots");
+  var slotNote = document.getElementById("slot-note");
+
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseIso(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+  function renderSlots() {
+    slots.textContent = "";
+    if (!dateInput.value) { slotNote.textContent = "Välj en dag för att se lediga klockslag."; return; }
+    var day = parseIso(dateInput.value).getDay();
+    var h = HOURS[day];
+    if (!h) { slotNote.textContent = "Vi har stängt på söndagar. Välj en annan dag."; return; }
+    for (var t = h[0]; t <= h[1] - JOB_HOURS; t++) {
+      var lab = document.createElement("label");
+      var inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "slot"; inp.value = pad(t) + ":00"; inp.id = "slot-" + pad(t);
+      var sp = document.createElement("span"); sp.textContent = pad(t) + ":00";
+      lab.appendChild(inp); lab.appendChild(sp); slots.appendChild(lab);
+    }
+    slotNote.textContent = "Öppet " + pad(h[0]) + "–" + pad(h[1]) + " på " + DAY_NAMES[day] + "ar. Sista inlämning " + pad(h[1] - JOB_HOURS) + ":00.";
+  }
+
+  var first = new Date();
+  dateInput.min = iso(first);
+  first.setDate(first.getDate() + 1);
+  if (first.getDay() === 0) first.setDate(first.getDate() + 1);
+  dateInput.value = iso(first);
+  dateInput.addEventListener("change", renderSlots);
+  renderSlots();
+
+  /* ---------- Photos ---------- */
+  var photos = document.getElementById("f-photos");
+  var thumbs = document.getElementById("thumbs");
+  photos.addEventListener("change", function () {
+    thumbs.textContent = "";
+    Array.prototype.slice.call(photos.files, 0, 8).forEach(function (f) {
+      if (!/^image\//.test(f.type)) return;
+      var img = document.createElement("img");
+      img.alt = f.name;
+      img.src = URL.createObjectURL(f);
+      thumbs.appendChild(img);
+    });
+  });
+
+  /* ---------- Submit (preview only: nothing is sent) ---------- */
+  var form = document.getElementById("book-form");
+  var err = document.getElementById("form-error");
+  var result = document.getElementById("result");
+  var list = document.getElementById("result-list");
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var missing = [];
+    if (!val("f-name")) missing.push("namn");
+    if (!val("f-phone")) missing.push("telefon");
+    var slot = form.querySelector('input[name="slot"]:checked');
+    if (!slot) missing.push("klockslag");
+    if (missing.length) {
+      err.textContent = "Fyll i " + missing.join(", ") + " innan du skickar.";
+      err.hidden = false; result.hidden = true;
+      return;
+    }
+    err.hidden = true;
+    var d = parseIso(dateInput.value);
+    var items = [
+      ["Namn", val("f-name")],
+      ["Telefon", val("f-phone")],
+      ["E-post", val("f-email") || "Ej angiven"],
+      ["Bil", [val("f-reg").toUpperCase(), val("f-model")].filter(Boolean).join(", ") || "Ej angiven"],
+      ["Skada", val("f-desc") || "Ej beskriven"],
+      ["Bilder", photos.files.length + " st"],
+      ["Inlämning", DAY_NAMES[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " kl. " + slot.value]
+    ];
+    list.textContent = "";
+    items.forEach(function (it) { list.appendChild(cell("dt", it[0])); list.appendChild(cell("dd", it[1])); });
+    result.hidden = false;
+    result.focus();
+  });
+})();
+</script>
+</body>
+</html>
