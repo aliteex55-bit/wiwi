@@ -4,669 +4,901 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billackering Landskrona hemsida</title>
-<meta name="claude:search" content="Utkast till svensk hemsida för en billackering i Landskrona, Skåne. Besökaren ser tjänster, hur en lagning går till, en prisjämförelse där en exempelbil byter färg mellan svart, grön, mörkblå, grå och vit, öppettider och ett formulär för att skicka bild på bilen och välja bokningstid. Mörkblå, svart, grön och gråvit färgsättning. Website draft for a car paint shop, body shop landing page with booking form.">
+<meta name="claude:search" content="Utkast till svensk hemsida för en billackering i Landskrona, Skåne. Besökaren skriver sitt registreringsnummer eller väljer biltyp (halvkombi, sedan, kombi, SUV, skåpbil) och färg, ser bilen ritad i en mörk studio och får exempelpriser för lackering. Sidan har också tjänster, arbetsgång, prisjämförelse mellan fem färger, öppettider och ett formulär för att skicka bild och boka tid. Car paint shop website draft with a car configurator, body shop landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a dark band (navy in light theme, black in dark) carries the promise and the
-   opening hours; below it, calm grey-white sections in one 1120px column, with the paint
-   chips (svart, grön, mörkblå, grå, vit) as the recurring motif. */
+/* Layout idea: a black-and-navy paint studio holds the visitor's own car, lit from above, with
+   plate, body type and colour controls docked under it. Everything after the studio is quiet
+   paper: hairlines, wide display type, one green accent. */
 :root {
-  --bg: #f1f4f7;
+  --paper: #f2f4f6;
   --surface: #ffffff;
-  --ink: #0c1a2c;
-  --muted: #55647a;
-  --line: #d6dde6;
-  --navy: #10254a;
-  --accent: #167a42;
+  --ink: #0a1422;
+  --muted: #5a6676;
+  --line: #d3dae2;
+  --accent: #0f6b43;
   --on-accent: #ffffff;
-  --accent-soft: #e2f3e9;
-  --band-bg: #0e2145;
-  --band-ink: #f3f6f9;
-  --band-muted: #b3c0d4;
-  --band-line: #2a3f68;
-  --band-surface: #16305c;
-  --warn-bg: #fff4d6;
-  --warn-ink: #5c4300;
-  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --body: "Barlow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --soft: #e4f0e9;
+  --studio: #06090f;
+  --studio-2: #0e1830;
+  --studio-ink: #f2f4f7;
+  --studio-muted: #9ba8bb;
+  --studio-line: rgba(255, 255, 255, 0.13);
+  --studio-panel: rgba(255, 255, 255, 0.045);
+  --studio-accent: #45c689;
+  --flag-bg: #f6e7b4;
+  --flag-ink: #4d3a00;
+  --error: #b3261e;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0e13;
-    --surface: #131922;
+    --paper: #0a0d12;
+    --surface: #11161e;
     --ink: #eef1f5;
-    --muted: #9ba8b8;
-    --line: #252e3c;
-    --navy: #9db8ea;
-    --accent: #3fbf73;
-    --on-accent: #05140b;
-    --accent-soft: #12281b;
-    --band-bg: #05070a;
-    --band-ink: #f3f6f9;
-    --band-muted: #a3afbf;
-    --band-line: #1f2733;
-    --band-surface: #10151d;
-    --warn-bg: #2e2608;
-    --warn-ink: #f2dd9a;
+    --muted: #97a3b3;
+    --line: #232b38;
+    --accent: #45c689;
+    --on-accent: #04130b;
+    --soft: #0f2118;
+    --flag-bg: #332a08;
+    --flag-ink: #f0dc98;
+    --error: #ff8f86;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b0e13;
-  --surface: #131922;
+  --paper: #0a0d12;
+  --surface: #11161e;
   --ink: #eef1f5;
-  --muted: #9ba8b8;
-  --line: #252e3c;
-  --navy: #9db8ea;
-  --accent: #3fbf73;
-  --on-accent: #05140b;
-  --accent-soft: #12281b;
-  --band-bg: #05070a;
-  --band-ink: #f3f6f9;
-  --band-muted: #a3afbf;
-  --band-line: #1f2733;
-  --band-surface: #10151d;
-  --warn-bg: #2e2608;
-  --warn-ink: #f2dd9a;
+  --muted: #97a3b3;
+  --line: #232b38;
+  --accent: #45c689;
+  --on-accent: #04130b;
+  --soft: #0f2118;
+  --flag-bg: #332a08;
+  --flag-ink: #f0dc98;
+  --error: #ff8f86;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--body);
-  font-size: 17px;
-  line-height: 1.55;
-  -webkit-text-size-adjust: 100%;
-}
-img, svg { max-width: 100%; }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
-h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); text-transform: uppercase; }
-h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); text-transform: uppercase; }
-h3 { font-size: 1.45rem; font-weight: 600; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+svg { max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 122%; margin: 0; text-wrap: balance; }
+h1 { font-weight: 600; font-size: clamp(2.1rem, 4.3vw, 3.5rem); line-height: 1.06; letter-spacing: -0.02em; }
+h2 { font-weight: 600; font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.015em; }
+h3 { font-weight: 600; font-size: 1.12rem; line-height: 1.25; letter-spacing: -0.005em; }
 p { margin: 0; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.lede { color: var(--muted); max-width: 62ch; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 3px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.label { font-family: var(--display); font-stretch: 112%; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.lede { color: var(--muted); max-width: 60ch; font-size: 1.06rem; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* Draft notice */
-.draft {
-  background: var(--warn-bg); color: var(--warn-ink);
-  font-size: 0.9rem; padding: 8px 0;
-}
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; text-decoration: none;
+  font-family: var(--display); font-stretch: 112%; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 15px 20px; border-radius: 2px; border: 1px solid transparent; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.btn-solid { background: var(--studio-accent); color: #04130b; }
+.btn-solid:hover { background: #63d9a0; }
+.btn-line { border-color: var(--studio-line); color: var(--studio-ink); background: transparent; }
+.btn-line:hover { border-color: var(--studio-ink); }
+.btn-ink { background: var(--accent); color: var(--on-accent); }
+.btn-ink:hover { filter: brightness(1.1); }
 
-/* Header */
-.top { background: var(--band-bg); color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 28px; padding-top: 14px; padding-bottom: 14px; }
-.brand { font-family: var(--display); font-weight: 700; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-.brand i { display: inline-flex; gap: 2px; }
-.brand i b { width: 6px; height: 22px; border-radius: 1px; display: block; }
-.top nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.98rem; }
-.top nav a { text-decoration: none; color: var(--band-muted); padding: 4px 0; }
-.top nav a:hover { color: var(--band-ink); }
+/* ---------- Studio (dark in both themes) ---------- */
+.studio { background: radial-gradient(120% 90% at 70% 0%, var(--studio-2) 0%, var(--studio) 62%); color: var(--studio-ink); }
+.draft { border-bottom: 1px solid var(--studio-line); color: var(--studio-muted); font-size: 0.82rem; padding: 7px 0; }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding-top: 20px; padding-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--display); font-stretch: 125%; font-weight: 700; font-size: 0.86rem; letter-spacing: 0.22em; text-transform: uppercase; }
+.brand i { display: grid; grid-template-columns: repeat(5, 5px); gap: 2px; }
+.brand i b { height: 20px; display: block; }
+.top nav { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 0.92rem; }
+.top nav a { text-decoration: none; color: var(--studio-muted); padding: 4px 0; transition: color 0.2s; }
+.top nav a:hover { color: var(--studio-ink); }
+.status { display: inline-flex; align-items: center; gap: 9px; font-size: 0.86rem; color: var(--studio-muted); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #77839a; }
+.status.open { color: var(--studio-ink); }
+.status.open::before { background: var(--studio-accent); box-shadow: 0 0 0 4px rgba(69, 198, 137, 0.2); }
 
-/* Buttons */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  font: 600 1.02rem var(--body); text-decoration: none; cursor: pointer;
-  padding: 13px 22px; border-radius: 6px; border: 2px solid transparent;
-}
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.btn-primary:hover { filter: brightness(1.08); }
-.btn-ghost { border-color: var(--band-line); color: var(--band-ink); background: transparent; }
-.btn-ghost:hover { border-color: var(--band-muted); }
+.hero { display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr); gap: 16px 32px; align-items: center; padding-top: 28px; }
+.hero .place { color: var(--studio-accent); margin-bottom: 20px; }
+.hero .sub { color: var(--studio-muted); font-size: 1.08rem; max-width: 46ch; margin-top: 20px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.stage { position: relative; min-width: 0; }
+.stage::before { content: ""; position: absolute; inset: 4% 2% 16% 2%; background: radial-gradient(60% 62% at 50% 62%, rgba(150, 175, 215, 0.3), rgba(150, 175, 215, 0) 72%); pointer-events: none; }
+.stage svg { display: block; width: 100%; height: auto; position: relative; }
+.car-paint { fill: var(--car, #1b3a78); transition: fill 0.45s ease; }
+.car-in { animation: car-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes car-in { from { transform: translateX(46px); opacity: 0; } to { transform: none; opacity: 1; } }
+.stage-meta { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: -4px; min-height: 40px; color: var(--studio-muted); font-size: 0.92rem; }
+.plate-tag { display: inline-flex; align-items: stretch; background: #f4f5f2; color: #0d0f12; border-radius: 4px; overflow: hidden; border: 1px solid #0d0f12; box-shadow: 0 0 0 1px #c9cdd2; font-family: var(--display); font-stretch: 100%; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.14em; }
+.plate-tag::before { content: "S"; background: #1d4fb5; color: #ffffff; font-size: 0.6rem; letter-spacing: 0; display: flex; align-items: flex-end; padding: 0 4px 3px; }
+.plate-tag span { padding: 3px 10px 2px; }
 
-/* Hero band */
-.hero { background: var(--band-bg); color: var(--band-ink); }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: 56px; padding-bottom: 48px; }
-.hero p.sub { color: var(--band-muted); font-size: 1.15rem; max-width: 52ch; margin-top: 18px; }
-.hero .place { font: 600 1.05rem var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--band-muted); margin-bottom: 14px; }
-.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hours-card { background: var(--band-surface); border: 1px solid var(--band-line); border-radius: 10px; padding: 22px; }
-.hours-card h2 { font-size: 1.35rem; margin-bottom: 4px; }
-.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.98rem; margin: 6px 0 14px; color: var(--band-muted); }
-.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #8793a5; }
-.status.open { color: #7fe0a6; }
-.status.open::before { background: #3fbf73; }
-.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.hours td { padding: 7px 0; border-top: 1px solid var(--band-line); }
-.hours td:last-child { text-align: right; }
-.hours tr.today td { font-weight: 600; }
-.chips-edge { display: grid; grid-template-columns: repeat(5, 1fr); }
-.chips-edge span { height: 14px; display: block; }
+/* Dock */
+.dock { margin-top: 26px; border: 1px solid var(--studio-line); background: var(--studio-panel); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 0.9fr); }
+.dock > div { padding: 22px 24px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.dock > div + div { border-left: 1px solid var(--studio-line); }
+.dock .label { color: var(--studio-muted); }
+.plate-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.plate { display: flex; align-items: stretch; border-radius: 4px; overflow: hidden; background: #f4f5f2; border: 1px solid #0d0f12; box-shadow: 0 0 0 1px #c9cdd2; flex: 1 1 170px; max-width: 230px; }
+.plate > span { background: #1d4fb5; color: #ffffff; font: 700 0.68rem var(--display); display: flex; align-items: flex-end; padding: 0 6px 6px; }
+.plate input { border: 0; background: transparent; color: #0d0f12; font-family: var(--display); font-stretch: 100%; font-weight: 700; font-size: 1.45rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 8px 10px; width: 100%; min-width: 0; }
+.plate input::placeholder { color: #9aa0a8; }
+.plate input:focus-visible { outline: none; }
+.plate:focus-within { box-shadow: 0 0 0 3px var(--studio-accent); }
+.plate-form .btn { padding: 12px 18px; }
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 0.84rem; color: var(--studio-muted); }
+.demo button { cursor: pointer; background: transparent; color: var(--studio-ink); border: 1px solid var(--studio-line); border-radius: 2px; padding: 3px 9px; font: 600 0.8rem var(--body); letter-spacing: 0.06em; }
+.demo button:hover { border-color: var(--studio-ink); }
+.lookup-msg { font-size: 0.88rem; color: var(--studio-muted); min-height: 2.9em; }
+.bodies { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.bodies button { cursor: pointer; background: transparent; color: var(--studio-muted); border: 1px solid var(--studio-line); border-radius: 2px; padding: 10px 2px 8px; display: grid; gap: 6px; justify-items: center; font: 500 0.78rem var(--body); transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+.bodies button svg { width: 86%; max-width: 74px; height: auto; display: block; }
+.bodies button:hover { color: var(--studio-ink); border-color: rgba(255, 255, 255, 0.4); }
+.bodies button[aria-pressed="true"] { color: var(--studio-ink); border-color: var(--studio-accent); background: rgba(69, 198, 137, 0.1); }
+.paints { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.paints button { cursor: pointer; background: transparent; border: 0; padding: 0; display: grid; gap: 6px; justify-items: center; color: var(--studio-muted); font: 500 0.78rem var(--body); }
+.paints button i { width: 36px; height: 36px; border-radius: 50%; display: block; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: inset 0 6px 10px rgba(255, 255, 255, 0.18), inset 0 -8px 10px rgba(0, 0, 0, 0.35); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.2s; }
+.paints button[aria-pressed="true"] { color: var(--studio-ink); }
+.paints button[aria-pressed="true"] i { outline-color: var(--studio-accent); }
+.paint-type { font-size: 0.88rem; color: var(--studio-muted); }
 
-/* Sections */
-section.block { padding: 64px 0; }
-section.block.alt { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+/* Price strip */
+.quote { padding: 30px 0 46px; }
+.quote-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.quote-head .label { color: var(--studio-muted); }
+.flag { background: var(--flag-bg); color: var(--flag-ink); font-size: 0.78rem; font-weight: 600; padding: 3px 9px; border-radius: 2px; }
+.studio .flag { background: rgba(246, 231, 180, 0.14); color: #f0dc98; }
+.quote-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--studio-line); }
+.quote-grid div { padding: 18px 20px 0 0; display: grid; gap: 4px; }
+.quote-grid div + div { padding-left: 20px; border-left: 1px solid var(--studio-line); }
+.quote-grid dt { color: var(--studio-muted); font-size: 0.95rem; }
+.quote-grid dd { margin: 0; font-family: var(--display); font-stretch: 112%; font-weight: 500; font-size: clamp(1.35rem, 2.3vw, 1.9rem); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quote-grid dd small { font-size: 0.55em; font-weight: 500; color: var(--studio-muted); letter-spacing: 0.04em; margin-right: 6px; }
 
-/* Services */
-.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
-.services article { padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; display: flex; flex-direction: column; gap: 8px; }
-.services p { color: var(--muted); font-size: 0.98rem; }
-.services .time { margin-top: auto; padding-top: 10px; font-weight: 600; color: var(--accent); font-size: 0.95rem; }
+/* ---------- Paper sections ---------- */
+section.block { padding: 88px 0; }
+section.block + section.block { border-top: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 40px 64px; align-items: start; }
+.split > header { display: grid; gap: 16px; }
+.split > header .label { color: var(--accent); }
+.rows { border-top: 1px solid var(--ink); }
+.rows article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; padding: 24px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.rows article p { color: var(--muted); grid-column: 1; max-width: 54ch; }
+.rows article .time { grid-column: 2; grid-row: 1; color: var(--accent); font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.rows h3 { font-size: 1.3rem; }
 
-/* Steps */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; counter-reset: step; }
-.steps li { counter-increment: step; border-top: 3px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.steps li::before { content: counter(step, decimal-leading-zero); font: 700 2.4rem/1 var(--display); color: var(--accent); }
-.steps p { color: var(--muted); font-size: 0.98rem; }
-.tip { margin-top: 32px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 18px 20px; display: grid; gap: 6px; }
-.tip strong { font-family: var(--display); font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.tip ul { margin: 0; padding-left: 20px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 40px; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; gap: 8px; align-content: start; border-top: 1px solid var(--ink); padding-top: 16px; }
+.steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--display); font-stretch: 125%; font-weight: 300; font-size: 2.6rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.steps p { color: var(--muted); }
+.phototip { margin-top: 44px; background: var(--surface); border: 1px solid var(--line); padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px 40px; align-items: center; }
+.phototip .label { color: var(--accent); }
+.phototip ul { margin: 12px 0 0; padding-left: 20px; color: var(--muted); display: grid; gap: 4px; }
+.distance { display: flex; align-items: flex-end; gap: 12px; color: var(--ink); }
+.distance .cam { flex: none; width: 30px; }
+.distance .rule { flex: 1; min-width: 60px; text-align: center; font-family: var(--display); font-stretch: 112%; font-weight: 600; font-size: 0.95rem; padding-bottom: 12px; position: relative; }
+.distance .rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; border-top: 2px dashed var(--accent); }
+.distance .mini { flex: none; width: 46%; max-width: 230px; }
+.distance svg { display: block; width: 100%; height: auto; }
 
-/* Price comparison */
-.example-flag { align-self: flex-start; background: var(--warn-bg); color: var(--warn-ink); font-size: 0.88rem; font-weight: 600; padding: 4px 10px; border-radius: 4px; }
-.compare { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-.stage { background: linear-gradient(180deg, #b9c1ca 0%, #9aa4af 62%, #6f7984 62%, #858f9a 100%); border-radius: 10px; padding: 26px 18px 10px; --car: #101214; }
-.stage svg { display: block; width: 100%; height: auto; }
-.car-body { fill: var(--car); transition: fill 0.35s ease; }
-.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.swatch {
-  display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
-  font: 500 0.98rem var(--body); color: var(--ink);
-  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 7px;
-}
-.swatch i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.55); display: block; }
-.swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-.pricelist { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
-.pricelist header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.pricelist header small { color: var(--muted); font-size: 0.92rem; }
-.pricelist dl { margin: 0; }
-.pricelist .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-.pricelist .row:last-child { border-bottom: 0; }
-.pricelist dt { font-weight: 500; }
-.pricelist dd { margin: 0; font: 700 1.5rem var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.table-scroll { overflow-x: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-table.matrix { border-collapse: collapse; width: 100%; min-width: 620px; font-variant-numeric: tabular-nums; }
-.matrix th, .matrix td { padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.matrix th:first-child, .matrix td:first-child { text-align: left; }
-.matrix thead th { font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-.matrix tbody tr:last-child td { border-bottom: 0; }
-.matrix tbody tr { cursor: pointer; }
-.matrix tbody tr.sel td { background: var(--accent-soft); font-weight: 600; }
-.matrix .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.55); vertical-align: -2px; margin-right: 8px; }
-.fine { color: var(--muted); font-size: 0.93rem; margin-top: 14px; max-width: 70ch; }
+.matrix-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--ink); }
+table.matrix { border-collapse: collapse; width: 100%; min-width: 600px; font-variant-numeric: tabular-nums; }
+.matrix th, .matrix td { padding: 16px 16px 16px 0; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 12px; }
+.matrix th:last-child, .matrix td:last-child { padding-right: 12px; }
+.matrix thead th { color: var(--muted); font-weight: 500; font-size: 0.86rem; }
+.matrix tbody tr { cursor: pointer; transition: background-color 0.2s; }
+.matrix tbody tr:hover td { background: var(--surface); }
+.matrix tbody tr.sel td { background: var(--soft); font-weight: 600; }
+.matrix .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, 0.6); vertical-align: -3px; margin-right: 10px; }
+.matrix .ptype { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 0.9rem; }
+.fine { color: var(--muted); font-size: 0.9rem; margin-top: 16px; max-width: 68ch; }
 
-/* Booking form */
-.book { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 36px; align-items: start; }
-form { display: grid; gap: 22px; }
-fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 0; background: var(--bg); display: grid; gap: 16px; min-width: 0; }
-legend { font: 600 1.25rem var(--display); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-label.f { display: grid; gap: 6px; font-weight: 500; font-size: 0.96rem; }
-input[type="text"], input[type="tel"], input[type="email"], input[type="date"], textarea {
-  font: 400 1rem var(--body); color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px; width: 100%;
-}
-textarea { min-height: 96px; resize: vertical; }
-.plate { display: flex; align-items: stretch; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; background: #ffffff; max-width: 220px; }
-.plate span { background: #1d4fb5; color: #ffffff; font: 700 0.8rem var(--body); display: flex; align-items: flex-end; padding: 0 6px 5px; }
-.plate input { border: 0; border-radius: 0; background: #ffffff; color: #111111; font: 700 1.5rem var(--display); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; min-width: 0; }
-.drop { border: 2px dashed var(--line); border-radius: 8px; padding: 18px; background: var(--surface); display: grid; gap: 10px; }
+/* Form */
+form { display: grid; gap: 30px; }
+fieldset { border: 0; border-top: 1px solid var(--ink); padding: 18px 0 0; margin: 0; display: grid; gap: 18px; min-width: 0; }
+legend { padding: 0 12px 0 0; color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+label.f { display: grid; gap: 7px; font-weight: 500; font-size: 0.93rem; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="date"], textarea { font: 400 1rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 13px 14px; width: 100%; transition: border-color 0.2s; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+textarea { min-height: 104px; resize: vertical; }
+.chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; font-size: 0.95rem; }
+.chosen .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, 0.6); display: inline-block; vertical-align: -3px; margin-right: 8px; }
+.chosen a { color: var(--accent); font-weight: 600; margin-left: auto; }
+.drop { border: 1px dashed var(--muted); padding: 18px; background: var(--surface); display: grid; gap: 10px; }
 .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
-.thumbs img { width: 84px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.thumbs img { width: 88px; height: 66px; object-fit: cover; border: 1px solid var(--line); }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; }
 .slots label { cursor: pointer; }
 .slots input { position: absolute; opacity: 0; pointer-events: none; }
-.slots span { display: block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-variant-numeric: tabular-nums; font-weight: 500; }
+.slots span { display: block; padding: 9px 15px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); font-variant-numeric: tabular-nums; font-weight: 500; transition: background-color 0.15s, border-color 0.15s; }
+.slots label:hover span { border-color: var(--accent); }
 .slots input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.slots input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
-.slot-note { color: var(--muted); font-size: 0.93rem; }
-.form-error { color: #b3261e; font-weight: 600; }
-:root[data-theme="dark"] .form-error { color: #ff8f86; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-error { color: #ff8f86; } }
-.result { border: 2px solid var(--accent); border-radius: 10px; padding: 20px; background: var(--accent-soft); display: grid; gap: 10px; }
-.result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+.slots input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.form-error { color: var(--error); font-weight: 600; }
+.result { border: 1px solid var(--accent); padding: 22px; background: var(--soft); display: grid; gap: 12px; }
+.result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; }
 .result dt { color: var(--muted); }
 .result dd { margin: 0; overflow-wrap: anywhere; }
-aside.side { display: grid; gap: 20px; }
-.card { border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--bg); display: grid; gap: 8px; }
-.card p, .card li { color: var(--muted); font-size: 0.98rem; }
-.card ul { margin: 0; padding-left: 20px; }
+.aside-note { display: grid; gap: 10px; color: var(--muted); font-size: 0.96rem; margin-top: 8px; }
+.aside-note a { color: var(--ink); font-family: var(--display); font-stretch: 112%; font-weight: 600; font-size: 1.5rem; text-decoration: none; }
 
-/* Contact */
-.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; }
-.contact > div { display: grid; gap: 8px; align-content: start; }
-.contact .big { font: 700 1.9rem var(--display); text-decoration: none; }
+/* Footer band */
+.contact { padding: 72px 0 36px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 36px 48px; }
+.contact-grid > div { display: grid; gap: 10px; align-content: start; }
+.contact .label { color: var(--studio-accent); }
+.contact p, .contact td { color: var(--studio-muted); }
+.contact .big { font-family: var(--display); font-stretch: 112%; font-weight: 600; font-size: 1.7rem; text-decoration: none; color: var(--studio-ink); }
 .contact table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.contact td { padding: 3px 18px 3px 0; }
+.contact td { padding: 3px 22px 3px 0; }
+.contact tr.today td { color: var(--studio-ink); font-weight: 600; }
 .social { display: flex; flex-wrap: wrap; gap: 8px; }
-.social span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; background: var(--surface); font-weight: 500; }
-footer { background: var(--band-bg); color: var(--band-muted); padding: 26px 0; font-size: 0.93rem; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+.social span { border: 1px solid var(--studio-line); border-radius: 2px; padding: 6px 14px; font-size: 0.92rem; color: var(--studio-ink); }
+.colophon { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--studio-line); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; color: var(--studio-muted); font-size: 0.86rem; }
 
-@media (max-width: 820px) {
-  .hero .wrap, .compare, .book { grid-template-columns: minmax(0, 1fr); }
-  .hero .wrap { padding-top: 40px; padding-bottom: 36px; }
-  section.block { padding: 48px 0; }
+@media (max-width: 900px) {
+  .hero, .split, .phototip { grid-template-columns: minmax(0, 1fr); }
+  .dock { grid-template-columns: minmax(0, 1fr); }
+  .dock > div + div { border-left: 0; border-top: 1px solid var(--studio-line); }
+  .lookup-msg { min-height: 0; }
+  section.block { padding: 60px 0; }
+}
+@media (max-width: 620px) {
+  .wrap { padding: 0 18px; }
+  .quote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quote-grid div { padding: 16px 12px 16px 0; }
+  .quote-grid div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .quote-grid div:nth-child(even) { padding-left: 16px; }
+  .quote-grid div:nth-child(n+3) { border-top: 1px solid var(--studio-line); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .rows article { grid-template-columns: minmax(0, 1fr); }
+  .rows article .time { grid-column: 1; grid-row: auto; }
+  .dock > div { padding: 20px 16px; }
+  .top nav { gap: 4px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .car-body { transition: none; }
+  .car-in { animation: none; }
+  .car-paint { transition: none; }
 }
 </style>
 </head>
 <body>
 
-<div class="draft"><div class="wrap">Utkast. Företagsnamn, telefon, adress, priser och sociala medier är platshållare tills ni skickar de riktiga uppgifterna.</div></div>
+<div class="studio" id="start">
+  <div class="draft"><div class="wrap">Utkast. Företagsnamn, telefon, adress, priser och sociala medier är platshållare tills de riktiga uppgifterna finns.</div></div>
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#start">
-      <i aria-hidden="true"><b style="background:#101214;outline:1px solid #3a4250"></b><b style="background:#1f6a41"></b><b style="background:#1b3a78"></b><b style="background:#8a949e"></b><b style="background:#f2f3f1"></b></i>
-      Billackering Landskrona
-    </a>
-    <nav aria-label="Huvudmeny">
-      <a href="#tjanster">Tjänster</a>
-      <a href="#sa-gar-det-till">Så går det till</a>
-      <a href="#priser">Prisjämförelse</a>
-      <a href="#boka">Boka tid</a>
-      <a href="#kontakt">Kontakt</a>
-    </nav>
-  </div>
-</header>
-
-<main id="start">
-  <div class="hero">
+  <header class="top">
     <div class="wrap">
+      <a class="brand" href="#start">
+        <i aria-hidden="true"><b style="background:#2a2f37"></b><b style="background:#1f6a41"></b><b style="background:#1b3a78"></b><b style="background:#8a949e"></b><b style="background:#f2f3f1"></b></i>
+        Billackering Landskrona
+      </a>
+      <nav aria-label="Huvudmeny">
+        <a href="#tjanster">Tjänster</a>
+        <a href="#sa-gar-det-till">Så går det till</a>
+        <a href="#priser">Priser</a>
+        <a href="#boka">Boka tid</a>
+        <a href="#kontakt">Kontakt</a>
+      </nav>
+      <span class="status" id="open-status">Mån–fre 07–19 · Lör 07–14</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
       <div>
-        <p class="place">Billackering i Landskrona, Skåne</p>
-        <h1>Lackskadan lagad på cirka tre timmar</h1>
+        <p class="label place">Landskrona · Skåne</p>
+        <h1>Lackskadan lagad på cirka tre timmar.</h1>
         <p class="sub">Repor, stenskott och skavda stötfångare. Vi besiktar bilen först och ger dig en bedömning och ett pris. Sedan lackerar vi, och oftast hämtar du bilen samma dag.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="#boka">Skicka bild och få en bedömning</a>
-          <a class="btn btn-ghost" href="#priser">Jämför priser</a>
+          <a class="btn btn-solid" href="#boka">Skicka bild för bedömning</a>
+          <a class="btn btn-line" href="#priser">Jämför färger</a>
         </div>
       </div>
-      <div class="hours-card">
-        <h2>Öppettider</h2>
-        <p class="status" id="open-status">Måndag till lördag</p>
-        <table class="hours" id="hours-table">
+      <div class="stage" id="stage">
+        <svg id="car-svg" viewBox="0 -8 1000 462" role="img" aria-label="Din bil i vald färg"></svg>
+        <div class="stage-meta">
+          <span class="plate-tag" id="plate-tag" hidden><span id="plate-text"></span></span>
+          <span id="car-caption"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock" id="din-bil">
+      <div>
+        <label class="label" for="plate-input">Din bil</label>
+        <form class="plate-form" id="plate-form" novalidate>
+          <span class="plate"><span aria-hidden="true">S</span><input type="text" id="plate-input" maxlength="7" placeholder="ABC 123" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="lookup-msg"></span>
+          <button class="btn btn-line" type="submit">Visa bil</button>
+        </form>
+        <div class="demo" id="demo"><span>Prova en demobil:</span></div>
+        <p class="lookup-msg" id="lookup-msg" role="status"></p>
+      </div>
+      <div>
+        <span class="label" id="bodies-label">Biltyp</span>
+        <div class="bodies" id="bodies" role="group" aria-labelledby="bodies-label"></div>
+      </div>
+      <div>
+        <span class="label" id="paints-label">Färg</span>
+        <div class="paints" id="paints" role="group" aria-labelledby="paints-label"></div>
+        <p class="paint-type" id="paint-type"></p>
+      </div>
+    </div>
+
+    <div class="quote" aria-live="polite">
+      <div class="quote-head">
+        <span class="label" id="quote-title">Exempelpris</span>
+        <span class="flag">Exempelpriser, byts mot era riktiga</span>
+      </div>
+      <dl class="quote-grid" id="quote-grid"></dl>
+    </div>
+  </main>
+</div>
+
+<section class="block" id="tjanster">
+  <div class="wrap split">
+    <header>
+      <span class="label">Tjänster</span>
+      <h2>Från ett stenskott till en hel bil.</h2>
+      <p class="lede">Säg vad som har hänt, så berättar vi vad som behövs.</p>
+    </header>
+    <div class="rows">
+      <article>
+        <h3>Repor och stenskott</h3>
+        <span class="time">Cirka 3 timmar</span>
+        <p>Punktlackering av små skador. Vi lagar bara det skadade området och tonar in färgen mot resten av panelen.</p>
+      </article>
+      <article>
+        <h3>Stötfångare</h3>
+        <span class="time">Ofta samma dag</span>
+        <p>Skrap och sprickor i plasten efter parkeringsskador. Vi lagar, slipar och lackerar i bilens originalkulör.</p>
+      </article>
+      <article>
+        <h3>Dörr, skärm och huv</h3>
+        <span class="time">Tid enligt bedömning</span>
+        <p>Dellackering av en eller flera paneler när skadan är för stor för en punktlagning.</p>
+      </article>
+      <article>
+        <h3>Hellackering</h3>
+        <span class="time">Tid enligt bedömning</span>
+        <p>Hela bilen i ny lack, i samma färg eller en ny. Vi går igenom bilen tillsammans innan du bestämmer dig.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="sa-gar-det-till">
+  <div class="wrap split">
+    <header>
+      <span class="label">Så går det till</span>
+      <h2>Först tittar vi. Sedan lovar vi ett pris.</h2>
+      <p class="lede">En bild räcker för en första bedömning. Besiktningen på plats ger det slutliga beskedet.</p>
+    </header>
+    <div>
+      <ol class="steps">
+        <li><h3>Skicka en bild</h3><p>Fota bilen och skadan och skicka bilderna i formuläret. Vi svarar med en första bedömning.</p></li>
+        <li><h3>Vi besiktar bilen</h3><p>Kom förbi verkstaden. Vi tittar på skadan, mäter upp lacken och ger dig pris och tid innan vi börjar.</p></li>
+        <li><h3>Vi lackerar</h3><p>De flesta mindre skador är klara på cirka tre timmar. Större jobb får en egen tidsplan vid besiktningen.</p></li>
+        <li><h3>Du hämtar bilen</h3><p>Vi går igenom resultatet tillsammans i dagsljus innan du kör härifrån.</p></li>
+      </ol>
+      <div class="phototip">
+        <div>
+          <span class="label">Fototips</span>
+          <ul>
+            <li>Stå cirka 4 meter från bilen så att hela sidan syns.</li>
+            <li>Ta sedan en närbild rakt framifrån på skadan.</li>
+            <li>Fota i dagsljus och utan blixt.</li>
+          </ul>
+        </div>
+        <div class="distance" aria-hidden="true">
+          <svg class="cam" viewBox="0 0 30 54"><rect x="3" y="2" width="24" height="50" rx="5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="13" r="4.5" fill="currentColor"/></svg>
+          <span class="rule">ca 4 m</span>
+          <span class="mini"><svg id="tip-car" viewBox="20 0 960 380"></svg></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="priser">
+  <div class="wrap split">
+    <header>
+      <span class="label">Prisjämförelse</span>
+      <h2>Samma bil, fem färger.</h2>
+      <p class="lede">Priset beror på skadan, bilens storlek och lacken. Här ser du samma jobb på samma bilmodell i fem kulörer.</p>
+    </header>
+    <div>
+      <div class="matrix-top">
+        <strong id="matrix-title">Kombi</strong>
+        <span class="flag">Exempelpriser</span>
+      </div>
+      <div class="table-scroll">
+        <table class="matrix">
+          <thead><tr id="matrix-head"></tr></thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+      <p class="fine">Exempel inklusive moms. Byt biltyp i studion högst upp för att se en annan modell. Ditt pris får du efter besiktningen, när vi har sett skadan och lacken på plats.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="boka">
+  <div class="wrap split">
+    <header>
+      <span class="label">Boka tid</span>
+      <h2>Skicka bild och välj en tid.</h2>
+      <p class="lede">Lägg till bilder på bilen och välj när du vill lämna in den. Vi hör av oss med en bedömning.</p>
+      <div class="aside-note">
+        <p>Hellre ringa? Vi svarar under öppettiderna.</p>
+        <a class="num" href="tel:+46418000000">0418-00 00 00</a>
+        <p>Måndag–fredag 07–19 · Lördag 07–14</p>
+      </div>
+    </header>
+    <form id="book-form" novalidate>
+      <fieldset>
+        <legend class="label">Du</legend>
+        <div class="grid2">
+          <label class="f" for="f-name">Namn <input type="text" id="f-name" autocomplete="name" required></label>
+          <label class="f" for="f-phone">Telefon <input type="tel" id="f-phone" autocomplete="tel" required></label>
+        </div>
+        <label class="f" for="f-email">E-post (valfritt) <input type="email" id="f-email" autocomplete="email"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend class="label">Bilen</legend>
+        <div class="chosen"><span id="chosen-text"></span><a href="#din-bil">Ändra</a></div>
+        <div class="grid2">
+          <label class="f" for="f-reg">Registreringsnummer <input type="text" id="f-reg" maxlength="7" placeholder="ABC 123" autocomplete="off"></label>
+          <label class="f" for="f-model">Märke och modell <input type="text" id="f-model" placeholder="Till exempel Volvo V60"></label>
+        </div>
+        <label class="f" for="f-desc">Vad har hänt? <textarea id="f-desc" placeholder="Till exempel: repa på höger bakdörr, cirka 20 cm"></textarea></label>
+        <div class="drop">
+          <label class="f" for="f-photos">Bilder på bilen och skadan <input type="file" id="f-photos" accept="image/*" multiple></label>
+          <p class="note">En bild på cirka 4 meters avstånd och en närbild på skadan.</p>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="label">Tid för inlämning</legend>
+        <label class="f" for="f-date">Dag <input type="date" id="f-date"></label>
+        <div class="slots" id="slots" role="radiogroup" aria-label="Klockslag"></div>
+        <p class="note" id="slot-note"></p>
+      </fieldset>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div><button class="btn btn-ink" type="submit">Skicka förfrågan</button></div>
+      <div class="result" id="result" hidden tabindex="-1">
+        <h3>Så här ser din förfrågan ut</h3>
+        <dl id="result-list"></dl>
+        <p class="note">Förhandsvisning: formuläret är inte kopplat till verkstaden än, så ingenting har skickats.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer class="studio contact" id="kontakt">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <span class="label">Verkstaden</span>
+        <p>Gatuadress 1<br>261 00 Landskrona</p>
+        <a class="big num" href="tel:+46418000000">0418-00 00 00</a>
+        <p>info@exempel.se</p>
+      </div>
+      <div>
+        <span class="label">Öppettider</span>
+        <table id="hours-table">
           <tr data-days="1,2,3,4,5"><td>Måndag–fredag</td><td>07–19</td></tr>
           <tr data-days="6"><td>Lördag</td><td>07–14</td></tr>
           <tr data-days="0"><td>Söndag</td><td>Stängt</td></tr>
         </table>
       </div>
-    </div>
-    <div class="chips-edge" aria-hidden="true">
-      <span style="background:#101214"></span><span style="background:#1f6a41"></span><span style="background:#1b3a78"></span><span style="background:#8a949e"></span><span style="background:#f2f3f1"></span>
-    </div>
-  </div>
-
-  <section class="block" id="tjanster">
-    <div class="wrap">
-      <div class="head">
-        <h2>Det här lackerar vi</h2>
-        <p class="lede">Från ett stenskott på huven till en hel bil. Säg vad som har hänt, så berättar vi vad som behövs.</p>
-      </div>
-      <div class="services">
-        <article>
-          <h3>Repor och stenskott</h3>
-          <p>Punktlackering av små skador. Vi lagar bara det skadade området och tonar in färgen mot resten av panelen.</p>
-          <p class="time">Ofta klart på cirka 3 timmar</p>
-        </article>
-        <article>
-          <h3>Stötfångare</h3>
-          <p>Skrap och sprickor i plast efter parkeringsskador. Vi lagar, slipar och lackerar i bilens originalkulör.</p>
-          <p class="time">Ofta klart samma dag</p>
-        </article>
-        <article>
-          <h3>Dörr, skärm och huv</h3>
-          <p>Dellackering av en eller flera paneler när skadan är för stor för en punktlagning.</p>
-          <p class="time">Tid enligt bedömning</p>
-        </article>
-        <article>
-          <h3>Hellackering</h3>
-          <p>Hela bilen i ny lack, i samma färg eller en ny. Vi går igenom bilen tillsammans innan du bestämmer dig.</p>
-          <p class="time">Tid enligt bedömning</p>
-        </article>
+      <div>
+        <span class="label">Följ jobben</span>
+        <p>Före- och efterbilder från verkstaden.</p>
+        <div class="social"><span>Instagram</span><span>Facebook</span><span>TikTok</span></div>
       </div>
     </div>
-  </section>
-
-  <section class="block alt" id="sa-gar-det-till">
-    <div class="wrap">
-      <div class="head">
-        <h2>Så går det till</h2>
-        <p class="lede">Vi lovar inget pris innan vi har sett skadan. En bild räcker för en första bedömning, och besiktningen på plats ger det slutliga beskedet.</p>
-      </div>
-      <ol class="steps">
-        <li>
-          <h3>Skicka en bild</h3>
-          <p>Fota bilen och skadan och skicka bilderna i formuläret. Vi svarar med en första bedömning.</p>
-        </li>
-        <li>
-          <h3>Vi besiktar bilen</h3>
-          <p>Kom förbi verkstaden. Vi tittar på skadan, mäter upp lacken och ger dig pris och tid innan vi börjar.</p>
-        </li>
-        <li>
-          <h3>Vi lackerar</h3>
-          <p>De flesta mindre skador är klara på cirka tre timmar. Större jobb får en egen tidsplan vid besiktningen.</p>
-        </li>
-        <li>
-          <h3>Du hämtar bilen</h3>
-          <p>Vi går igenom resultatet tillsammans i dagsljus innan du kör härifrån.</p>
-        </li>
-      </ol>
-      <div class="tip">
-        <strong>Fototips</strong>
-        <ul>
-          <li>Stå cirka 4 meter från bilen så att hela sidan syns på bilden.</li>
-          <li>Ta sedan en närbild rakt framifrån på själva skadan.</li>
-          <li>Fota i dagsljus och undvik blixt, så syns färgen och djupet i repan.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="priser">
-    <div class="wrap">
-      <div class="head">
-        <span class="example-flag">Exempelpriser, byts mot era riktiga priser</span>
-        <h2>Samma bil, fem färger</h2>
-        <p class="lede">Priset beror på skadan och på lacken. Välj färg och se vad samma jobb kostar på en och samma bilmodell.</p>
-      </div>
-      <div class="compare">
-        <div>
-          <div class="stage" id="stage">
-            <svg viewBox="0 0 600 215" role="img" aria-labelledby="car-title">
-              <title id="car-title">Exempelbil i vald färg</title>
-              <defs>
-                <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
-                  <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.04"/>
-                  <stop offset="1" stop-color="#000000" stop-opacity="0.3"/>
-                </linearGradient>
-              </defs>
-              <ellipse cx="300" cy="204" rx="262" ry="9" fill="#000000" opacity="0.28"/>
-              <path id="car-shape" class="car-body" d="M30,150 C30,130 40,120 70,115 L150,105 C180,70 215,55 270,52 L370,52 C420,54 455,75 490,105 L545,115 C570,120 575,135 575,150 L575,160 C575,168 570,170 562,170 L520,170 A45,45 0 0 0 430,170 L190,170 A45,45 0 0 0 100,170 L45,170 C35,170 30,165 30,160 Z"/>
-              <path d="M30,150 C30,130 40,120 70,115 L150,105 C180,70 215,55 270,52 L370,52 C420,54 455,75 490,105 L545,115 C570,120 575,135 575,150 L575,160 C575,168 570,170 562,170 L520,170 A45,45 0 0 0 430,170 L190,170 A45,45 0 0 0 100,170 L45,170 C35,170 30,165 30,160 Z" fill="url(#shine)" stroke="#2b323b" stroke-opacity="0.55" stroke-width="1.5"/>
-              <path d="M168,104 C192,78 222,66 268,64 L300,64 L300,104 Z" fill="#1c2733" opacity="0.92"/>
-              <path d="M312,64 L368,64 C408,66 438,82 466,104 L312,104 Z" fill="#1c2733" opacity="0.92"/>
-              <path d="M306,58 L306,166 M168,112 L466,112" stroke="#000000" stroke-opacity="0.28" stroke-width="1.5" fill="none"/>
-              <rect x="326" y="120" width="26" height="5" rx="2.5" fill="#000000" opacity="0.35"/>
-              <rect x="212" y="120" width="26" height="5" rx="2.5" fill="#000000" opacity="0.35"/>
-              <path d="M34,138 L58,134 L58,146 L32,148 Z" fill="#ffe9a8"/>
-              <path d="M572,136 L552,132 L552,146 L574,148 Z" fill="#c9302c"/>
-              <circle cx="145" cy="170" r="37" fill="#14171b"/>
-              <circle cx="145" cy="170" r="20" fill="#aab2bb"/>
-              <circle cx="145" cy="170" r="6" fill="#14171b"/>
-              <circle cx="475" cy="170" r="37" fill="#14171b"/>
-              <circle cx="475" cy="170" r="20" fill="#aab2bb"/>
-              <circle cx="475" cy="170" r="6" fill="#14171b"/>
-            </svg>
-          </div>
-          <div class="swatches" id="swatches" role="group" aria-label="Välj färg"></div>
-        </div>
-        <div class="pricelist" aria-live="polite">
-          <header>
-            <h3 id="price-title">Svart</h3>
-            <small id="price-sub">Exempelbil: mellanklass kombi</small>
-          </header>
-          <dl id="price-rows"></dl>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table class="matrix" id="matrix">
-          <thead><tr id="matrix-head"></tr></thead>
-          <tbody id="matrix-body"></tbody>
-        </table>
-      </div>
-      <p class="fine">Priserna är exempel inklusive moms för en bil i mellanklass. Ditt pris får du efter besiktningen, när vi har sett skadan och lacken på plats.</p>
-    </div>
-  </section>
-
-  <section class="block alt" id="boka">
-    <div class="wrap">
-      <div class="head">
-        <h2>Skicka bild och boka tid</h2>
-        <p class="lede">Fyll i uppgifterna, lägg till bilder på bilen och välj en tid som passar. Vi hör av oss med en bedömning.</p>
-      </div>
-      <div class="book">
-        <form id="book-form" novalidate>
-          <fieldset>
-            <legend>Du</legend>
-            <div class="grid2">
-              <label class="f" for="f-name">Namn <input type="text" id="f-name" autocomplete="name" required></label>
-              <label class="f" for="f-phone">Telefon <input type="tel" id="f-phone" autocomplete="tel" required></label>
-            </div>
-            <label class="f" for="f-email">E-post (valfritt) <input type="email" id="f-email" autocomplete="email"></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>Bilen</legend>
-            <div class="grid2">
-              <label class="f" for="f-reg">Registreringsnummer
-                <span class="plate"><span aria-hidden="true">S</span><input type="text" id="f-reg" maxlength="7" placeholder="ABC 123" autocomplete="off"></span>
-              </label>
-              <label class="f" for="f-model">Märke och modell <input type="text" id="f-model" placeholder="Till exempel Volvo V60"></label>
-            </div>
-            <label class="f" for="f-desc">Vad har hänt? <textarea id="f-desc" placeholder="Till exempel: repa på höger bakdörr, cirka 20 cm"></textarea></label>
-            <div class="drop">
-              <label class="f" for="f-photos">Bilder på bilen och skadan
-                <input type="file" id="f-photos" accept="image/*" multiple>
-              </label>
-              <p class="slot-note">En bild på cirka 4 meters avstånd och en närbild på skadan.</p>
-              <div class="thumbs" id="thumbs"></div>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Tid för inlämning</legend>
-            <label class="f" for="f-date">Dag <input type="date" id="f-date"></label>
-            <div class="slots" id="slots" role="radiogroup" aria-label="Klockslag"></div>
-            <p class="slot-note" id="slot-note"></p>
-          </fieldset>
-
-          <p class="form-error" id="form-error" role="alert" hidden></p>
-          <div><button class="btn btn-primary" type="submit">Skicka förfrågan</button></div>
-          <div class="result" id="result" hidden tabindex="-1">
-            <h3>Så här ser din förfrågan ut</h3>
-            <dl id="result-list"></dl>
-            <p class="slot-note">Förhandsvisning: formuläret är inte kopplat till verkstaden än, så ingenting har skickats.</p>
-          </div>
-        </form>
-
-        <aside class="side">
-          <div class="card">
-            <h3>Hellre ringa?</h3>
-            <p>Vi svarar under öppettiderna.</p>
-            <p><a href="tel:+46418000000"><strong class="num">0418-00 00 00</strong></a></p>
-          </div>
-          <div class="card">
-            <h3>Bra att veta</h3>
-            <ul>
-              <li>Bedömningen på bild är preliminär. Det slutliga priset får du när vi har besiktat bilen.</li>
-              <li>Mindre skador tar cirka tre timmar. Sista inlämning är därför tre timmar före stängning.</li>
-              <li>Måndag till fredag 07–19, lördag 07–14.</li>
-            </ul>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="kontakt">
-    <div class="wrap">
-      <div class="head"><h2>Hitta hit</h2></div>
-      <div class="contact">
-        <div>
-          <h3>Verkstaden</h3>
-          <p>Gatuadress 1<br>261 00 Landskrona</p>
-          <a class="big num" href="tel:+46418000000">0418-00 00 00</a>
-          <p>info@exempel.se</p>
-        </div>
-        <div>
-          <h3>Öppettider</h3>
-          <table class="num">
-            <tr><td>Måndag–fredag</td><td>07–19</td></tr>
-            <tr><td>Lördag</td><td>07–14</td></tr>
-            <tr><td>Söndag</td><td>Stängt</td></tr>
-          </table>
-        </div>
-        <div>
-          <h3>Följ jobben</h3>
-          <p class="lede">Före- och efterbilder från verkstaden.</p>
-          <div class="social"><span>Instagram</span><span>Facebook</span><span>TikTok</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Billackering Landskrona · Skåne</span>
-    <span>Måndag–fredag 07–19 · Lördag 07–14</span>
+    <div class="colophon"><span>Billackering Landskrona · Skåne</span><span>Bedömning på bild. Pris efter besiktning.</span></div>
   </div>
 </footer>
 
 <script>
 (function () {
   "use strict";
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function el(tag, text) { var c = document.createElement(tag); if (text != null) c.textContent = text; return c; }
+  function f1(n) { return Math.round(n * 10) / 10; }
+  function f3(n) { return Math.round(n * 1000) / 1000; }
 
-  /* ---------- Opening hours (Europe/Stockholm) ---------- */
+  /* =====================================================================
+     Car illustration. Side view facing left, drawn from a small spec per
+     body type. Units: about 187 per metre; heights (h) are above ground.
+     ===================================================================== */
+  var G = 372;
+  function pt(p) { return [p[0], G - p[1], p[2] || 0]; }
+
+  function corner(p0, p, p1) {
+    var r = p[2];
+    var l0 = Math.hypot(p0[0] - p[0], p0[1] - p[1]), l1 = Math.hypot(p1[0] - p[0], p1[1] - p[1]);
+    var d0 = Math.min(r, l0 / 2), d1 = Math.min(r, l1 / 2);
+    var a = [p[0] + (p0[0] - p[0]) * d0 / l0, p[1] + (p0[1] - p[1]) * d0 / l0];
+    var b = [p[0] + (p1[0] - p[0]) * d1 / l1, p[1] + (p1[1] - p[1]) * d1 / l1];
+    return { a: a, b: b };
+  }
+  function openPath(hpts) {
+    var pts = hpts.map(pt), d = "M" + f1(pts[0][0]) + "," + f1(pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      if (!pts[i][2]) { d += " L" + f1(pts[i][0]) + "," + f1(pts[i][1]); continue; }
+      var c = corner(pts[i - 1], pts[i], pts[i + 1]);
+      d += " L" + f1(c.a[0]) + "," + f1(c.a[1]) + " Q" + f1(pts[i][0]) + "," + f1(pts[i][1]) + " " + f1(c.b[0]) + "," + f1(c.b[1]);
+    }
+    var last = pts[pts.length - 1];
+    return d + " L" + f1(last[0]) + "," + f1(last[1]);
+  }
+  function closedPath(hpts) {
+    var pts = hpts.map(pt), n = pts.length, d = "";
+    for (var i = 0; i < n; i++) {
+      var c = corner(pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
+      d += (i ? " L" : "M") + f1(c.a[0]) + "," + f1(c.a[1]) + " Q" + f1(pts[i][0]) + "," + f1(pts[i][1]) + " " + f1(c.b[0]) + "," + f1(c.b[1]);
+    }
+    return d + " Z";
+  }
+
+  var BODIES = [
+    { id: "halvkombi", name: "Halvkombi", fw: 262, rw: 752, R: 60, gap: 9, sill: 30, clad: 54, archW: 5,
+      up: [[118,36],[96,58,18],[97,120,24],[120,148,34],[226,170,110],[336,186,22],[456,268,56],[570,275,150],[742,262,60],[860,194,34],[902,164,14],[899,72,18],[884,40]],
+      glass: [[360,190,5],[462,256,20],[570,262,120],[728,251,22],[800,199,8]],
+      pillars: [[560,16],[716,14]],
+      seams: [[[340,185],[340,32]], [[568,194],[568,32]], [[718,198],[716,150,46],[677,120,36],[677,32]], [[134,143],[230,158,100],[340,178]]],
+      handles: [[516,168],[664,171]], mirror: [362,201,17,9],
+      hl: [[94,138],[186,151],[186,143],[100,116]], tl: [[905,170],[838,188],[838,180],[901,146]], sh: [[136,128],[344,166,80],[882,166]] },
+
+    { id: "sedan", name: "Sedan", fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
+      up: [[80,36],[56,58,18],[57,122,24],[82,150,34],[200,172,130],[322,188,22],[446,266,56],[566,272,160],[690,260,70],[818,204,40],[926,200,26],[947,174,16],[943,72,18],[928,40]],
+      glass: [[346,192,5],[452,254,20],[566,259,120],[676,250,26],[784,200,8]],
+      pillars: [[550,16]],
+      seams: [[[326,187],[326,32]], [[558,196],[558,32]], [[716,200],[714,150,46],[675,120,36],[675,32]], [[96,145],[200,160,100],[326,180]]],
+      handles: [[506,170],[660,173]], mirror: [348,203,17,9],
+      hl: [[54,140],[150,153],[150,145],[60,118]], tl: [[950,174],[866,190],[866,182],[945,150]], sh: [[100,130],[330,168,80],[925,172]] },
+
+    { id: "kombi", name: "Kombi", fw: 228, rw: 752, R: 62, gap: 9, sill: 30, clad: 54, archW: 5,
+      up: [[80,36],[56,58,18],[57,122,24],[82,150,34],[200,172,130],[322,188,22],[446,266,56],[584,273,200],[856,260,48],[930,194,30],[947,166,14],[943,72,18],[928,40]],
+      glass: [[346,192,5],[452,254,20],[584,260,160],[830,250,22],[888,200,8]],
+      pillars: [[550,16],[720,15]],
+      seams: [[[326,187],[326,32]], [[558,196],[558,32]], [[724,200],[722,150,46],[675,120,36],[675,32]], [[96,145],[200,160,100],[326,180]]],
+      handles: [[506,170],[668,173]], mirror: [348,203,17,9], rails: [474,840,276],
+      hl: [[54,140],[150,153],[150,145],[60,118]], tl: [[950,170],[880,187],[880,179],[945,146]], sh: [[100,130],[330,168,80],[925,170]] },
+
+    { id: "suv", name: "SUV", fw: 234, rw: 748, R: 70, gap: 11, sill: 46, clad: 80, archW: 13,
+      up: [[88,54],[62,78,18],[62,170,26],[90,200,34],[208,216,130],[326,230,22],[440,307,52],[576,313,200],[838,302,44],[920,230,30],[943,198,14],[939,94,18],[922,58]],
+      glass: [[350,234,5],[448,294,18],[576,300,160],[814,291,20],[880,243,8]],
+      pillars: [[556,18],[720,18]],
+      seams: [[[332,229],[332,48]], [[565,238],[565,48]], [[726,242],[724,196,46],[664,154,40],[664,48]], [[104,195],[210,206,100],[332,222]]],
+      handles: [[510,212],[668,215]], mirror: [352,246,18,10], rails: [470,824,317],
+      hl: [[58,186],[150,198],[150,189],[64,160]], tl: [[947,202],[872,222],[872,213],[942,172]], sh: [[110,176],[338,210,80],[922,206]] },
+
+    { id: "skapbil", name: "Skåpbil", fw: 212, rw: 762, R: 64, gap: 10, sill: 40, clad: 66, archW: 6,
+      up: [[70,48],[42,72,18],[42,176,24],[66,204,26],[130,218,40],[186,232,18],[292,340,40],[520,352,300],[934,346,30],[959,306,18],[956,88,18],[942,52]],
+      glass: [[216,240,5],[296,324,14],[410,328,8],[410,242,5]],
+      pillars: [],
+      seams: [[[204,236],[204,152]], [[422,338],[422,42]], [[650,338],[650,42]], [[426,222],[900,222]], [[938,332],[938,60]], [[60,198],[130,208,30],[204,224]]],
+      handles: [[384,206],[436,206]], mirror: [208,258,12,18],
+      hl: [[38,188],[112,205],[112,195],[44,160]], tl: [[962,300],[946,300],[946,232],[960,232]], sh: [[60,184],[210,214,40],[940,214]] }
+  ];
+  var BODY_BY_ID = {};
+  BODIES.forEach(function (b, i) { b.index = i; BODY_BY_ID[b.id] = b; });
+
+  function bodyPath(s) {
+    var d = openPath(s.up);
+    var ys = G - s.sill, cy = G - s.R, Ra = s.R + s.gap;
+    var c = Math.sqrt(Ra * Ra - (ys - cy) * (ys - cy));
+    d += " L" + f1(s.rw + c) + "," + ys + " A" + Ra + "," + Ra + " 0 1 0 " + f1(s.rw - c) + "," + ys;
+    d += " L" + f1(s.fw + c) + "," + ys + " A" + Ra + "," + Ra + " 0 1 0 " + f1(s.fw - c) + "," + ys + " Z";
+    return d;
+  }
+
+  function poly(hpts) { return "M" + hpts.map(function (p) { return p[0] + "," + (G - p[1]); }).join(" L") + " Z"; }
+  function centre(hpts) { var x = 0, y = 0; hpts.forEach(function (p) { x += p[0]; y += G - p[1]; }); return [x / hpts.length, y / hpts.length]; }
+
+  function wheel(x, R) {
+    var cy = G - R, o = "", rr = R * 0.7;
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + R + '" fill="#0a0c0f"/>';
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + (R - 4) + '" fill="none" stroke="#20252c" stroke-width="2"/>';
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + f1(rr) + '" fill="#15191e"/>';
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + f1(R * 0.44) + '" fill="url(#g-disc)"/>';
+    o += '<path d="M' + f1(x + R * 0.2) + "," + f1(cy - R * 0.5) + " A" + f1(R * 0.54) + "," + f1(R * 0.54) + " 0 0 1 " + f1(x + R * 0.5) + "," + f1(cy - R * 0.2) + '" fill="none" stroke="#23a567" stroke-width="' + f1(R * 0.17) + '" stroke-linecap="round"/>';
+    for (var k = 0; k < 5; k++) {
+      for (var s = -1; s <= 1; s += 2) {
+        var a = (k * 72 - 90 + s * 10) * Math.PI / 180;
+        var dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
+        var r1 = R * 0.1, r2 = rr - 1, w1 = R * 0.05, w2 = R * 0.04;
+        o += '<path d="M' + f1(x + dx * r1 + nx * w1) + "," + f1(cy + dy * r1 + ny * w1) + " L" + f1(x + dx * r2 + nx * w2) + "," + f1(cy + dy * r2 + ny * w2) + " L" + f1(x + dx * r2 - nx * w2) + "," + f1(cy + dy * r2 - ny * w2) + " L" + f1(x + dx * r1 - nx * w1) + "," + f1(cy + dy * r1 - ny * w1) + ' Z" fill="url(#g-spoke)"/>';
+      }
+    }
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + f1(rr) + '" fill="none" stroke="url(#g-lip)" stroke-width="' + f1(R * 0.07) + '"/>';
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + f1(R * 0.15) + '" fill="#c3cad2"/>';
+    o += '<circle cx="' + x + '" cy="' + cy + '" r="' + f1(R * 0.06) + '" fill="#4a525c"/>';
+    return o;
+  }
+
+  function carSvg(s) {
+    var body = bodyPath(s), glass = closedPath(s.glass), cy = G - s.R, Ra = s.R + s.gap;
+    var top = G - Math.max.apply(null, s.up.map(function (p) { return p[1]; }));
+    var o = "<defs>";
+    var shY = G - Math.max.apply(null, s.sh.map(function (p) { return p[1]; })), span = G - top;
+    var o1 = (shY - 12 - top) / span, o2 = (shY + 10 - top) / span;
+    o += '<linearGradient id="g-shade" gradientUnits="userSpaceOnUse" x1="0" y1="' + top + '" x2="0" y2="' + G + '">' +
+         '<stop offset="0" stop-color="#fff" stop-opacity="0.44"/><stop offset="' + f3(o1 * 0.45) + '" stop-color="#fff" stop-opacity="0.12"/>' +
+         '<stop offset="' + f3(o1) + '" stop-color="#fff" stop-opacity="0.2"/><stop offset="' + f3(o2) + '" stop-color="#fff" stop-opacity="0.02"/>' +
+         '<stop offset="' + f3((o2 + 1) / 2) + '" stop-color="#000" stop-opacity="0.14"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></linearGradient>';
+    o += '<linearGradient id="g-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a5c"/><stop offset="0.55" stop-color="#141b24"/><stop offset="1" stop-color="#0a0e13"/></linearGradient>';
+    o += '<linearGradient id="g-spoke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#8c949e"/></linearGradient>';
+    o += '<linearGradient id="g-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset="1" stop-color="#6f7781"/></linearGradient>';
+    o += '<radialGradient id="g-disc"><stop offset="0.3" stop-color="#3a4048"/><stop offset="1" stop-color="#6b737d"/></radialGradient>';
+    o += '<linearGradient id="g-floor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+    o += '<linearGradient id="g-fade" gradientUnits="userSpaceOnUse" x1="0" y1="' + G + '" x2="0" y2="' + (G + 78) + '"><stop offset="0" stop-color="#fff" stop-opacity="0.42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+    o += '<mask id="m-fade" maskUnits="userSpaceOnUse" x="0" y="' + G + '" width="1000" height="90"><rect x="0" y="' + G + '" width="1000" height="90" fill="url(#g-fade)"/></mask>';
+    o += '<clipPath id="c-body"><path d="' + body + '"/></clipPath><clipPath id="c-glass"><path d="' + glass + '"/></clipPath>';
+    o += '<filter id="f-soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>';
+    o += '<filter id="f-shadow" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="9"/></filter>';
+    o += '<filter id="f-glow" x="-100%" y="-200%" width="300%" height="500%"><feGaussianBlur stdDeviation="10"/></filter>';
+    o += "</defs>";
+
+    o += '<g mask="url(#m-fade)"><use href="#car" transform="translate(0,' + (2 * G) + ') scale(1,-1)"/></g>';
+    o += '<rect x="40" y="' + (G - 0.5) + '" width="920" height="1" fill="url(#g-floor)"/>';
+    o += '<ellipse cx="' + ((s.fw + s.rw) / 2) + '" cy="' + (G + 2) + '" rx="' + ((s.rw - s.fw) / 2 + 150) + '" ry="9" fill="#000" opacity="0.75" filter="url(#f-shadow)"/>';
+
+    o += '<g id="car" class="car-in">';
+    o += '<circle cx="' + s.fw + '" cy="' + cy + '" r="' + (Ra + 3) + '" fill="#050608"/><circle cx="' + s.rw + '" cy="' + cy + '" r="' + (Ra + 3) + '" fill="#050608"/>';
+    o += '<rect x="' + s.fw + '" y="' + (G - s.sill - 22) + '" width="' + (s.rw - s.fw) + '" height="20" fill="#050608"/>';
+    o += '<path class="car-paint" d="' + body + '"/>';
+    o += '<g clip-path="url(#c-body)">';
+    o += '<rect x="0" y="' + (top - 10) + '" width="1000" height="' + (G - top + 10) + '" fill="url(#g-shade)"/>';
+    o += '<path d="' + openPath(s.sh) + '" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="5" filter="url(#f-soft)"/>';
+    o += '<path d="' + openPath(s.sh.map(function (p) { return [p[0], p[1] - 84, p[2]]; })) + '" fill="none" stroke="#000" stroke-opacity="0.13" stroke-width="10" filter="url(#f-soft)"/>';
+    o += '<rect x="' + (s.up[1][0] - 6) + '" y="' + (G - s.clad - 44) + '" width="50" height="34" rx="7" fill="#0b0d11" opacity="0.9"/>';
+    o += '<rect x="0" y="' + (G - s.clad) + '" width="1000" height="' + s.clad + '" fill="#101318"/>';
+    o += '<circle cx="' + s.fw + '" cy="' + cy + '" r="' + (Ra + s.archW / 2) + '" fill="none" stroke="#101318" stroke-width="' + s.archW + '"/>';
+    o += '<circle cx="' + s.rw + '" cy="' + cy + '" r="' + (Ra + s.archW / 2) + '" fill="none" stroke="#101318" stroke-width="' + s.archW + '"/>';
+    o += "</g>";
+    o += '<path d="' + body + '" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.4"/>';
+
+    o += '<path d="' + glass + '" fill="url(#g-glass)" stroke="#07090c" stroke-width="3.5"/>';
+    o += '<g clip-path="url(#c-glass)">';
+    var gx = s.glass[0][0], gtop = G - Math.max.apply(null, s.glass.map(function (p) { return p[1]; }));
+    o += '<path d="M' + (gx + 60) + "," + (gtop - 4) + " l70,0 l-70,110 l-56,0 Z M" + (gx + 250) + "," + (gtop - 4) + ' l30,0 l-70,110 l-22,0 Z" fill="#fff" opacity="0.1"/>';
+    s.pillars.forEach(function (p) { o += '<rect x="' + (p[0] - p[1] / 2) + '" y="' + (gtop - 10) + '" width="' + p[1] + '" height="130" fill="#07090c"/>'; });
+    o += "</g>";
+
+    s.seams.forEach(function (m) { o += '<path d="' + openPath(m) + '" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.6"/>'; });
+    s.handles.forEach(function (h) { o += '<rect x="' + h[0] + '" y="' + (G - h[1]) + '" width="28" height="6" rx="3" fill="#000" opacity="0.42"/><rect x="' + h[0] + '" y="' + (G - h[1]) + '" width="28" height="1.6" rx="0.8" fill="#fff" opacity="0.3"/>'; });
+    if (s.rails) o += '<path d="M' + s.rails[0] + "," + (G - s.rails[2] + 4) + " q4,-8 14,-8 L" + (s.rails[1] - 14) + "," + (G - s.rails[2] - 4) + ' q10,0 14,8" fill="none" stroke="#0c0e11" stroke-width="4" stroke-linecap="round"/>';
+    var m = s.mirror;
+    o += '<ellipse class="car-paint" cx="' + m[0] + '" cy="' + (G - m[1]) + '" rx="' + m[2] + '" ry="' + m[3] + '"/><ellipse cx="' + m[0] + '" cy="' + (G - m[1]) + '" rx="' + m[2] + '" ry="' + m[3] + '" fill="url(#g-shade)" stroke="#000" stroke-opacity="0.35"/>';
+
+    var hc = centre(s.hl), tc = centre(s.tl);
+    o += '<g clip-path="url(#c-body)"><path d="' + poly(s.hl) + '" fill="#eef6ff"/><path d="' + poly(s.tl) + '" fill="#e0262b"/></g>';
+    o += '<ellipse cx="' + f1(hc[0] - 22) + '" cy="' + f1(hc[1]) + '" rx="40" ry="14" fill="#cfe6ff" opacity="0.4" filter="url(#f-glow)"/>';
+    o += '<ellipse cx="' + f1(tc[0] + 14) + '" cy="' + f1(tc[1]) + '" rx="28" ry="14" fill="#ff2b30" opacity="0.4" filter="url(#f-glow)"/>';
+
+    o += wheel(s.fw, s.R) + wheel(s.rw, s.R);
+    o += "</g>";
+    return o;
+  }
+
+  function miniSvg(s, stroke) {
+    var cy = G - s.R, body = bodyPath(s);
+    if (stroke) {
+      return '<path d="' + body + '" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>' +
+             '<circle cx="' + s.fw + '" cy="' + cy + '" r="' + (s.R - 10) + '" fill="none" stroke="currentColor" stroke-width="7"/>' +
+             '<circle cx="' + s.rw + '" cy="' + cy + '" r="' + (s.R - 10) + '" fill="none" stroke="currentColor" stroke-width="7"/>';
+    }
+    return '<path d="' + body + '" fill="currentColor"/><circle cx="' + s.fw + '" cy="' + cy + '" r="' + (s.R - 6) + '" fill="currentColor"/><circle cx="' + s.rw + '" cy="' + cy + '" r="' + (s.R - 6) + '" fill="currentColor"/>';
+  }
+
+  /* =====================================================================
+     Colours and example prices (SEK). Replace with the workshop's prices.
+     ===================================================================== */
+  var PAINT_FACTOR = { "Sollack": 1, "Metallic": 1.12, "Pärlemor": 1.2 };
+  var COLOURS = [
+    { id: "svart",   name: "Svart",   type: "Sollack",  hex: "#14171b" },
+    { id: "gron",    name: "Grön",    type: "Pärlemor", hex: "#1c5f3c" },
+    { id: "morkbla", name: "Mörkblå", type: "Metallic", hex: "#1a3670" },
+    { id: "gra",     name: "Grå",     type: "Metallic", hex: "#858f99" },
+    { id: "vit",     name: "Vit",     type: "Sollack",  hex: "#eef0ee" }
+  ];
+  var COLOUR_BY_ID = {};
+  COLOURS.forEach(function (c) { COLOUR_BY_ID[c.id] = c; });
+  /* bodyFactor order: halvkombi, sedan, kombi, SUV, skåpbil */
+  var JOBS = [
+    { name: "Repa eller stenskott", base: 1900,  bodyFactor: [1, 1, 1, 1, 1] },
+    { name: "Stötfångare",          base: 3900,  bodyFactor: [0.95, 1, 1, 1.1, 1.15] },
+    { name: "Dörr eller skärm",     base: 4900,  bodyFactor: [0.95, 1, 1, 1.1, 1.2] },
+    { name: "Hel bil",              base: 32000, bodyFactor: [0.85, 1, 1.05, 1.2, 1.45] }
+  ];
+  function price(job, body, colour) { return Math.round(job.base * job.bodyFactor[body.index] * PAINT_FACTOR[colour.type] / 100) * 100; }
+  function kr(n) { return n.toLocaleString("sv-SE") + " kr"; }
+
+  /* Registry lookup is not connected in this draft. Demo plates show the intended behaviour. */
+  var DEMO = {
+    "DEM001": { body: "kombi", colour: "morkbla" },
+    "DEM002": { body: "suv", colour: "gra" },
+    "DEM003": { body: "halvkombi", colour: "vit" },
+    "DEM004": { body: "skapbil", colour: "svart" }
+  };
+  function fmtPlate(p) { return p.slice(0, 3) + " " + p.slice(3); }
+
+  var state = { body: "kombi", colour: "morkbla", plate: "DEM001" };
+  var svg = $("car-svg"), stage = $("stage");
+
+  function renderCar() {
+    var b = BODY_BY_ID[state.body];
+    svg.innerHTML = carSvg(b);
+    $("tip-car").innerHTML = miniSvg(b, true);
+  }
+  function renderState() {
+    var b = BODY_BY_ID[state.body], c = COLOUR_BY_ID[state.colour];
+    stage.style.setProperty("--car", c.hex);
+    $("car-caption").textContent = b.name + " · " + c.name + ", " + c.type.toLowerCase();
+    $("plate-tag").hidden = !state.plate;
+    $("plate-text").textContent = state.plate ? fmtPlate(state.plate) : "";
+    $("paint-type").textContent = c.name + " är " + c.type.toLowerCase() + ".";
+    BODIES.forEach(function (x) { $("body-" + x.id).setAttribute("aria-pressed", x.id === state.body ? "true" : "false"); });
+    COLOURS.forEach(function (x) { $("paint-" + x.id).setAttribute("aria-pressed", x.id === state.colour ? "true" : "false"); });
+
+    $("quote-title").textContent = "Exempelpris · " + b.name + " i " + c.name.toLowerCase() + " " + c.type.toLowerCase();
+    var grid = $("quote-grid"); grid.textContent = "";
+    JOBS.forEach(function (j) {
+      var d = el("div"), dd = el("dd");
+      dd.appendChild(el("small", "från")); dd.appendChild(document.createTextNode(kr(price(j, b, c))));
+      d.appendChild(el("dt", j.name)); d.appendChild(dd); grid.appendChild(d);
+    });
+
+    $("matrix-title").textContent = b.name;
+    var body = $("matrix-body"); body.textContent = "";
+    COLOURS.forEach(function (x) {
+      var tr = el("tr"), first = el("td"), dot = el("span"), ty = el("span", x.type);
+      dot.className = "dot"; dot.style.background = x.hex; ty.className = "ptype";
+      first.appendChild(dot); first.appendChild(document.createTextNode(x.name)); first.appendChild(ty);
+      tr.appendChild(first);
+      JOBS.forEach(function (j) { tr.appendChild(el("td", kr(price(j, b, x)))); });
+      if (x.id === state.colour) tr.className = "sel";
+      tr.addEventListener("click", function () { state.colour = x.id; renderState(); });
+      body.appendChild(tr);
+    });
+
+    var chosen = $("chosen-text"); chosen.textContent = "";
+    var cd = el("span"); cd.className = "dot"; cd.style.background = c.hex;
+    chosen.appendChild(cd);
+    chosen.appendChild(document.createTextNode((state.plate ? fmtPlate(state.plate) + " · " : "") + b.name + " · " + c.name.toLowerCase()));
+  }
+
+  /* Build controls */
+  var head = $("matrix-head");
+  head.appendChild(el("th", "Färg"));
+  JOBS.forEach(function (j) { head.appendChild(el("th", j.name)); });
+
+  BODIES.forEach(function (b) {
+    var btn = el("button"); btn.type = "button"; btn.id = "body-" + b.id;
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "20 0 960 380"); s.setAttribute("aria-hidden", "true"); s.innerHTML = miniSvg(b, false);
+    btn.appendChild(s); btn.appendChild(el("span", b.name));
+    btn.addEventListener("click", function () { if (state.body !== b.id) { state.body = b.id; renderCar(); renderState(); } });
+    $("bodies").appendChild(btn);
+  });
+  COLOURS.forEach(function (c) {
+    var btn = el("button"); btn.type = "button"; btn.id = "paint-" + c.id;
+    var i = el("i"); i.style.background = c.hex;
+    btn.appendChild(i); btn.appendChild(el("span", c.name));
+    btn.addEventListener("click", function () { state.colour = c.id; renderState(); });
+    $("paints").appendChild(btn);
+  });
+  Object.keys(DEMO).forEach(function (p) {
+    var btn = el("button", fmtPlate(p)); btn.type = "button";
+    btn.addEventListener("click", function () { $("plate-input").value = fmtPlate(p); lookup(p); });
+    $("demo").appendChild(btn);
+  });
+
+  function lookup(raw) {
+    var p = String(raw).toUpperCase().replace(/[^A-Z0-9ÅÄÖ]/g, "");
+    var msg = $("lookup-msg");
+    if (!/^[A-Z]{3}[0-9]{2}[A-Z0-9]$/.test(p)) {
+      msg.textContent = "Skriv registreringsnumret med tre bokstäver och tre tecken, till exempel ABC 123.";
+      return;
+    }
+    state.plate = p;
+    $("f-reg").value = fmtPlate(p);
+    var hit = DEMO[p];
+    if (hit) {
+      var changed = hit.body !== state.body;
+      state.body = hit.body; state.colour = hit.colour;
+      if (changed) renderCar();
+      var b = BODY_BY_ID[hit.body], c = COLOUR_BY_ID[hit.colour];
+      msg.textContent = "Demobil " + fmtPlate(p) + ": " + b.name.toLowerCase() + " i " + c.name.toLowerCase() + ". På den färdiga sajten hämtas din bil från fordonsregistret.";
+    } else {
+      msg.textContent = fmtPlate(p) + " är sparat. Uppslaget mot fordonsregistret kopplas in vid lansering. Välj biltyp och färg själv så länge.";
+    }
+    renderState();
+  }
+  $("plate-form").addEventListener("submit", function (e) { e.preventDefault(); lookup($("plate-input").value); });
+
+  renderCar();
+  $("plate-input").value = fmtPlate(state.plate);
+  lookup(state.plate);
+
+  /* =====================================================================
+     Opening hours (Europe/Stockholm)
+     ===================================================================== */
   var HOURS = { 0: null, 1: [7, 19], 2: [7, 19], 3: [7, 19], 4: [7, 19], 5: [7, 19], 6: [7, 14] };
   var DAY_NAMES = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-
   function stockholmNow() {
     try {
       var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
-      var map = {};
-      parts.forEach(function (p) { map[p.type] = p.value; });
+      var map = {}; parts.forEach(function (p) { map[p.type] = p.value; });
       var idx = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(map.weekday);
       if (idx < 0) return null;
       return { day: idx, hour: parseInt(map.hour, 10) % 24, minute: parseInt(map.minute, 10) };
     } catch (e) { return null; }
   }
-
   function openStatus(now) {
-    var today = HOURS[now.day];
-    var t = now.hour + now.minute / 60;
-    if (today && t >= today[0] && t < today[1]) {
-      return { open: true, text: "Öppet nu, stänger " + pad(today[1]) + ":00" };
-    }
-    if (today && t < today[0]) {
-      return { open: false, text: "Stängt nu, öppnar idag " + pad(today[0]) + ":00" };
-    }
+    var today = HOURS[now.day], t = now.hour + now.minute / 60;
+    if (today && t >= today[0] && t < today[1]) return { open: true, text: "Öppet nu · stänger " + pad(today[1]) + ":00" };
+    if (today && t < today[0]) return { open: false, text: "Stängt nu · öppnar idag " + pad(today[0]) + ":00" };
     for (var i = 1; i <= 7; i++) {
       var d = (now.day + i) % 7;
-      if (HOURS[d]) {
-        var when = i === 1 ? "imorgon" : "på " + DAY_NAMES[d];
-        return { open: false, text: "Stängt nu, öppnar " + when + " " + pad(HOURS[d][0]) + ":00" };
-      }
+      if (HOURS[d]) return { open: false, text: "Stängt nu · öppnar " + (i === 1 ? "imorgon" : "på " + DAY_NAMES[d]) + " " + pad(HOURS[d][0]) + ":00" };
     }
     return { open: false, text: "Stängt" };
   }
-
   var now = stockholmNow();
   if (now) {
-    var st = openStatus(now);
-    var el = document.getElementById("open-status");
-    el.textContent = st.text;
-    el.classList.toggle("open", st.open);
+    var st = openStatus(now), se = $("open-status");
+    se.textContent = st.text; se.classList.toggle("open", st.open);
     document.querySelectorAll("#hours-table tr").forEach(function (tr) {
       if (tr.getAttribute("data-days").split(",").indexOf(String(now.day)) >= 0) tr.classList.add("today");
     });
   }
 
-  /* ---------- Price comparison: one car, five colours ---------- */
-  /* Example prices in SEK. Replace with the workshop's real prices. */
-  var JOBS = ["Repa eller stenskott", "Stötfångare", "Dörr eller skärm", "Hel bil"];
-  var COLOURS = [
-    { id: "svart",   name: "Svart",   type: "Sollack",   hex: "#101214", prices: [1900, 3900, 4900, 32000] },
-    { id: "gron",    name: "Grön",    type: "Pärlemor",  hex: "#1f6a41", prices: [2400, 4700, 5900, 38000] },
-    { id: "morkbla", name: "Mörkblå", type: "Metallic",  hex: "#1b3a78", prices: [2200, 4400, 5500, 36000] },
-    { id: "gra",     name: "Grå",     type: "Metallic",  hex: "#8a949e", prices: [2200, 4400, 5500, 36000] },
-    { id: "vit",     name: "Vit",     type: "Sollack",   hex: "#f2f3f1", prices: [1900, 3900, 4900, 32000] }
-  ];
-  function kr(n) { return n.toLocaleString("sv-SE") + " kr"; }
-
-  var stage = document.getElementById("stage");
-  var swatches = document.getElementById("swatches");
-  var rows = document.getElementById("price-rows");
-  var mHead = document.getElementById("matrix-head");
-  var mBody = document.getElementById("matrix-body");
-
-  function cell(tag, text) { var c = document.createElement(tag); c.textContent = text; return c; }
-
-  mHead.appendChild(cell("th", "Färg"));
-  JOBS.forEach(function (j) { mHead.appendChild(cell("th", j)); });
-
-  COLOURS.forEach(function (c) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "swatch"; b.id = "swatch-" + c.id;
-    var dot = document.createElement("i"); dot.style.background = c.hex;
-    b.appendChild(dot); b.appendChild(document.createTextNode(c.name));
-    b.addEventListener("click", function () { select(c.id); });
-    swatches.appendChild(b);
-
-    var tr = document.createElement("tr");
-    tr.setAttribute("data-id", c.id);
-    var first = document.createElement("td");
-    var d2 = document.createElement("span"); d2.className = "dot"; d2.style.background = c.hex;
-    first.appendChild(d2); first.appendChild(document.createTextNode(c.name + " (" + c.type.toLowerCase() + ")"));
-    tr.appendChild(first);
-    c.prices.forEach(function (p) { tr.appendChild(cell("td", kr(p))); });
-    tr.addEventListener("click", function () { select(c.id); });
-    mBody.appendChild(tr);
-  });
-
-  function select(id) {
-    var c = COLOURS.filter(function (x) { return x.id === id; })[0];
-    if (!c) return;
-    stage.style.setProperty("--car", c.hex);
-    document.getElementById("price-title").textContent = c.name + ", " + c.type.toLowerCase();
-    rows.textContent = "";
-    JOBS.forEach(function (j, i) {
-      var r = document.createElement("div"); r.className = "row";
-      r.appendChild(cell("dt", j)); r.appendChild(cell("dd", "från " + kr(c.prices[i])));
-      rows.appendChild(r);
-    });
-    COLOURS.forEach(function (x) {
-      document.getElementById("swatch-" + x.id).setAttribute("aria-pressed", x.id === id ? "true" : "false");
-    });
-    mBody.querySelectorAll("tr").forEach(function (tr) { tr.classList.toggle("sel", tr.getAttribute("data-id") === id); });
-  }
-  select("morkbla");
-
-  /* ---------- Booking times ---------- */
-  /* A small repair takes about 3 hours, so the last drop-off is 3 hours before closing. */
+  /* =====================================================================
+     Booking times. A small repair takes about 3 hours, so the last
+     drop-off is 3 hours before closing.
+     ===================================================================== */
   var JOB_HOURS = 3;
-  var dateInput = document.getElementById("f-date");
-  var slots = document.getElementById("slots");
-  var slotNote = document.getElementById("slot-note");
-
+  var dateInput = $("f-date"), slots = $("slots"), slotNote = $("slot-note");
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parseIso(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-
   function renderSlots() {
     slots.textContent = "";
-    if (!dateInput.value) { slotNote.textContent = "Välj en dag för att se lediga klockslag."; return; }
-    var day = parseIso(dateInput.value).getDay();
-    var h = HOURS[day];
+    if (!dateInput.value) { slotNote.textContent = "Välj en dag för att se klockslag."; return; }
+    var day = parseIso(dateInput.value).getDay(), h = HOURS[day];
     if (!h) { slotNote.textContent = "Vi har stängt på söndagar. Välj en annan dag."; return; }
     for (var t = h[0]; t <= h[1] - JOB_HOURS; t++) {
-      var lab = document.createElement("label");
-      var inp = document.createElement("input");
+      var lab = el("label"), inp = el("input"), sp = el("span", pad(t) + ":00");
       inp.type = "radio"; inp.name = "slot"; inp.value = pad(t) + ":00"; inp.id = "slot-" + pad(t);
-      var sp = document.createElement("span"); sp.textContent = pad(t) + ":00";
       lab.appendChild(inp); lab.appendChild(sp); slots.appendChild(lab);
     }
     slotNote.textContent = "Öppet " + pad(h[0]) + "–" + pad(h[1]) + " på " + DAY_NAMES[day] + "ar. Sista inlämning " + pad(h[1] - JOB_HOURS) + ":00.";
   }
-
   var first = new Date();
   dateInput.min = iso(first);
   first.setDate(first.getDate() + 1);
@@ -675,27 +907,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   dateInput.addEventListener("change", renderSlots);
   renderSlots();
 
-  /* ---------- Photos ---------- */
-  var photos = document.getElementById("f-photos");
-  var thumbs = document.getElementById("thumbs");
+  var photos = $("f-photos"), thumbs = $("thumbs");
   photos.addEventListener("change", function () {
     thumbs.textContent = "";
     Array.prototype.slice.call(photos.files, 0, 8).forEach(function (f) {
       if (!/^image\//.test(f.type)) return;
-      var img = document.createElement("img");
-      img.alt = f.name;
-      img.src = URL.createObjectURL(f);
-      thumbs.appendChild(img);
+      var img = el("img"); img.alt = f.name; img.src = URL.createObjectURL(f); thumbs.appendChild(img);
     });
   });
 
-  /* ---------- Submit (preview only: nothing is sent) ---------- */
-  var form = document.getElementById("book-form");
-  var err = document.getElementById("form-error");
-  var result = document.getElementById("result");
-  var list = document.getElementById("result-list");
-  function val(id) { return document.getElementById(id).value.trim(); }
-
+  /* Submit: preview only, nothing is sent. */
+  var form = $("book-form"), err = $("form-error"), result = $("result"), list = $("result-list");
+  function val(id) { return $(id).value.trim(); }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var missing = [];
@@ -703,26 +926,18 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     if (!val("f-phone")) missing.push("telefon");
     var slot = form.querySelector('input[name="slot"]:checked');
     if (!slot) missing.push("klockslag");
-    if (missing.length) {
-      err.textContent = "Fyll i " + missing.join(", ") + " innan du skickar.";
-      err.hidden = false; result.hidden = true;
-      return;
-    }
+    if (missing.length) { err.textContent = "Fyll i " + missing.join(", ") + " innan du skickar."; err.hidden = false; result.hidden = true; return; }
     err.hidden = true;
-    var d = parseIso(dateInput.value);
+    var d = parseIso(dateInput.value), b = BODY_BY_ID[state.body], c = COLOUR_BY_ID[state.colour];
     var items = [
-      ["Namn", val("f-name")],
-      ["Telefon", val("f-phone")],
-      ["E-post", val("f-email") || "Ej angiven"],
-      ["Bil", [val("f-reg").toUpperCase(), val("f-model")].filter(Boolean).join(", ") || "Ej angiven"],
-      ["Skada", val("f-desc") || "Ej beskriven"],
-      ["Bilder", photos.files.length + " st"],
+      ["Namn", val("f-name")], ["Telefon", val("f-phone")], ["E-post", val("f-email") || "Ej angiven"],
+      ["Bil", [val("f-reg").toUpperCase(), val("f-model"), b.name, c.name.toLowerCase()].filter(Boolean).join(", ")],
+      ["Skada", val("f-desc") || "Ej beskriven"], ["Bilder", photos.files.length + " st"],
       ["Inlämning", DAY_NAMES[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " kl. " + slot.value]
     ];
     list.textContent = "";
-    items.forEach(function (it) { list.appendChild(cell("dt", it[0])); list.appendChild(cell("dd", it[1])); });
-    result.hidden = false;
-    result.focus();
+    items.forEach(function (it) { list.appendChild(el("dt", it[0])); list.appendChild(el("dd", it[1])); });
+    result.hidden = false; result.focus();
   });
 })();
 </script>
