@@ -4,6 +4,10 @@ emissive pulse (police strobes). Used by scenes.PaintingScene; snow/fog in depth
 build:  flock /tmp/heavy.lock python3 src/depthfx.py build [--model DIR_OR_HUB_ID] [--force KEY ...]
         -> assets/depth/<image path>.png (16-bit, near = bright, long side 1024) for every image registered
         in scenes.PAINTINGS that has none yet. Model: Depth Anything V2 Small (Apache-2.0), CPU, ~5 s per image.
+hd:     flock /tmp/heavy.lock python3 src/depthfx.py hd RealESRGAN_x2.pth [--cache DIR]
+        -> assets/images/hd/<name>: the supplied ~1 MP paintings enlarged 2x, 75 % Real-ESRGAN (BSD-3-Clause;
+        removes the JPEG blocks, crisp edges) + 25 % Lanczos (keeps some paint texture). scenes.painting() uses
+        them when present. ~2.5 min per image on 4 cores; --cache keeps / reuses the raw ESRGAN output.
 check:  python3 src/depthfx.py sheet OUT.jpg [KEY ...]      picture | depth | foreground matte | background plate
 """
 from functools import lru_cache
@@ -67,6 +71,31 @@ def build(model=None, force=()):
         out.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(out), (d * 65535 + 0.5).astype(np.uint16))
         print(f"{key:22s} {name:34s} net {nw}x{nh} -> {out.name} {d.shape[1]}x{d.shape[0]}", flush=True)
+
+
+# ---------------------------------------------------------------- build (sharper sources)
+def build_hd(weights, cache=None, mix=0.75):
+    import scenes
+    todo = [v for v in scenes.PAINTINGS.values() if not isinstance(v, tuple)
+            and not (ASSETS / "images" / "hd" / v).exists()]
+    net = None
+    for name in todo:
+        im = Image.open(ASSETS / "images" / name).convert("RGB")
+        raw = os.path.join(cache, os.path.splitext(name)[0] + ".png") if cache else None
+        if raw and os.path.exists(raw):
+            big = Image.open(raw).convert("RGB")
+        else:
+            import torch
+            import genimages
+            torch.set_num_threads(4)
+            net = net or genimages.upscaler(weights)
+            big = genimages.upscale(net, im)
+            if raw:
+                big.save(raw)
+        out = Image.blend(im.resize(big.size, Image.LANCZOS), big, mix)
+        (ASSETS / "images" / "hd").mkdir(exist_ok=True)
+        out.save(ASSETS / "images" / "hd" / name, quality=93, subsampling=0)
+        print("hd", name, out.size, flush=True)
 
 
 # ---------------------------------------------------------------- layers (once per image)
@@ -136,13 +165,16 @@ class Layers:
         # across continuous ground (there the plate keeps the original picture and no seam can show)
         step = cv2.dilate(d, _ell(11)) - cv2.erode(d, _ell(11))
         band = (cv2.dilate(M, _ell(5)) - cv2.erode(M, _ell(5))).astype(np.float32)
-        occ = cv2.GaussianBlur(cv2.dilate(np.clip((step - 0.05) / 0.07, 0, 1) * band, _ell(41)), (0, 0), 6)
+        occ = cv2.GaussianBlur(cv2.dilate(np.clip((step - 0.05) / 0.07, 0, 1) * band, _ell(61)), (0, 0), 6)
         # matte: the depth cut snapped to the picture's own edges (depth is only ~1/4 of the picture's size);
         # no erosion, or thin things (blades, pikes, rifles) would fade
         grey = cv2.cvtColor(cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY)
         alpha = np.clip(_guided(grey.astype(np.float32) / 255, M.astype(np.float32), 5, 2e-3) * 2 - 0.5, 0, 1)
         alpha = np.clip(cv2.GaussianBlur(alpha, (0, 0), 0.7), 0, 1)
-        grow = cv2.dilate((alpha > 0.02).astype(np.uint8), _ell(7))   # hides the foreground's fringe on the plate
+        # the plate loses the foreground only around solid matte (+ its soft fringe); faint, uncertain matte
+        # further out (the far end of a blade) is dropped, so such things stay whole on the plate
+        grow = cv2.dilate((alpha > 0.5).astype(np.uint8), _ell(9))
+        alpha = np.minimum(alpha, cv2.GaussianBlur(grow.astype(np.float32), (0, 0), 1.0))
         small = cv2.resize(img, (wd, hd), interpolation=cv2.INTER_AREA)
         gd = cv2.dilate(cv2.resize(grow, (wd, hd), interpolation=cv2.INTER_NEAREST), _ell(3))
         inp = cv2.inpaint(small, gd, 4, cv2.INPAINT_TELEA) if 0 < gd.mean() < 0.97 else small
@@ -289,18 +321,23 @@ _G = {}
 
 
 def glow_mask(key, mask, L):
-    """Greyscale mask aligned with the still -> (H,W,2) uint8 at image size, split into a left and a right
-    lamp group at the mask's centre of mass, plus whether it rides the foreground. None if the file is missing."""
+    """Greyscale mask aligned with the still -> (H,W,2) uint8 at picture size: every lamp cluster (light bar)
+    split at its own centre into a left and a right group, plus whether the lamps ride the foreground.
+    None if the file is missing or empty."""
     if (key, mask) not in _G:
         p = ASSETS / "images" / mask
         g = None
         if p.exists():
             m = np.asarray(Image.open(p).convert("L").resize(L.size, Image.BICUBIC), np.float32)
             if m.max() > 8:
-                xs = np.arange(m.shape[1], dtype=np.float32)
-                col = m.sum(0)
-                xc = float((col * xs).sum() / col.sum())
-                side = np.clip((xs - xc) / max(4.0, 0.004 * m.shape[1]) + 0.5, 0, 1)[None, :]
+                r = max(3, int(0.02 * m.shape[1])) | 1
+                n, lab, stats, cen = cv2.connectedComponentsWithStats(cv2.dilate((m > 8).astype(np.uint8), _ell(r)))
+                xs = np.arange(m.shape[1], dtype=np.float32)[None, :]
+                side = np.zeros_like(m)
+                for i in range(1, n):
+                    sel = lab == i
+                    xc = float((m * sel).sum(0) @ xs[0] / max((m * sel).sum(), 1e-6))
+                    side = np.where(sel, np.clip((xs - xc) / max(3.0, 0.003 * m.shape[1]) + 0.5, 0, 1), side)
                 lr = np.stack([m * (1 - side), m * side], -1)
                 on_fg = float((m * L.alpha).sum() / (m.sum() * 255)) > 0.5
                 g = (np.ascontiguousarray(lr.astype(np.uint8)), on_fg)
@@ -345,7 +382,8 @@ def sheet(out, keys):
             continue
         hh = 640
         ww = int(L.size[0] * hh / L.size[1])
-        d = cv2.resize(L.dfg * (cv2.resize(L.alpha, L.dfg.shape[::-1]) > 127) + L.dbg * (cv2.resize(L.alpha, L.dfg.shape[::-1]) <= 127), (ww, hh))
+        fg = cv2.resize(L.alpha, L.dfg.shape[::-1], interpolation=cv2.INTER_AREA) > 127
+        d = cv2.resize(np.where(fg, L.dfg, L.dbg), (ww, hh))
         cells = [cv2.resize(L.img, (ww, hh), interpolation=cv2.INTER_AREA),
                  np.repeat((d * 255).astype(np.uint8)[..., None], 3, 2),
                  np.repeat(cv2.resize(L.alpha, (ww, hh), interpolation=cv2.INTER_AREA)[..., None], 3, 2),
@@ -360,12 +398,15 @@ def sheet(out, keys):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "sheet"])
+    ap.add_argument("cmd", choices=["build", "hd", "sheet"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--model", default=None)
     ap.add_argument("--force", nargs="*", default=[])
+    ap.add_argument("--cache", default=None)
     a = ap.parse_args()
     if a.cmd == "build":
         build(a.model, a.force)
+    elif a.cmd == "hd":
+        build_hd(a.args[0], a.cache)
     else:
         sheet(a.args[0], a.args[1:])

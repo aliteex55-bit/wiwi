@@ -1,4 +1,5 @@
-"""Atmosphere: snow (with continuous wind), embers, fog, vignette, paintings."""
+"""Atmosphere: snow in depth (continuous wind; far flakes behind a still's foreground, near ones as bokeh),
+embers, fog, vignette, paintings."""
 from functools import lru_cache
 import math
 

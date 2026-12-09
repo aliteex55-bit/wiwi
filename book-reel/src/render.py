@@ -52,7 +52,8 @@ def scene_alpha(s, t):
 
 def render_frame(T):
     """T: output time. Scenes, titles and flashes run in design time t; captions, snow, fog and embers
-    run in output time so their motion stays even."""
+    run in output time so their motion stays even. Stills rendered by the depth camera (PaintingScene) hand
+    over a foreground matte and a depth map: fog thickens with distance and far snow falls behind the matte."""
     global TOP, MID
     t = V.warp.inv(T)
     if TOP is None:
