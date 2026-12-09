@@ -1,0 +1,42 @@
+# Hosting for friends over the internet, on a server with a public IP and two DNS names.
+# Used together with docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# See "Hosting it for friends" in README.md.
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - server
+      - livekit
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env, e.g. chat.example.com}
+      LIVEKIT_DOMAIN: ${LIVEKIT_DOMAIN:?Set LIVEKIT_DOMAIN in .env, e.g. livekit.example.com}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  server:
+    # Only reachable through Caddy.
+    ports: !reset []
+    environment:
+      PUBLIC_URL: https://${APP_DOMAIN}
+      LIVEKIT_PUBLIC_URL: wss://${LIVEKIT_DOMAIN}
+      TRUST_PROXY: 'true'
+
+  livekit:
+    # Signalling goes through Caddy; audio and video go straight to LiveKit.
+    ports: !override
+      - '7881:7881'
+      - '7882:7882/udp'
+
+volumes:
+  caddy_data:
+  caddy_config:

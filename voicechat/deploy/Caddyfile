@@ -1,0 +1,11 @@
+# HTTPS in front of the app and LiveKit's signalling. Caddy gets and renews the certificates itself
+# (Let's Encrypt), as long as both names point at this server and ports 80 and 443 are open.
+
+{$APP_DOMAIN} {
+	encode gzip
+	reverse_proxy server:3000
+}
+
+{$LIVEKIT_DOMAIN} {
+	reverse_proxy livekit:7880
+}

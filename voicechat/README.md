@@ -112,6 +112,39 @@ Screen-share audio depends on the platform: Chrome/Edge on **Windows** can send 
 on **macOS and Linux** only a browser tab's sound; Firefox and Safari send no audio. The share button's
 tooltip tells you which applies.
 
+## Hosting it for friends
+
+To let friends join from anywhere, run it on a machine with a public IP address, usually a small cloud
+server (Linux with Docker; 2 GB of memory is plenty). [Caddy](https://caddyserver.com) sits in front and gets
+free HTTPS certificates by itself. Browsers require HTTPS for the microphone and screen capture.
+
+Upload bandwidth matters more than CPU: everyone in voice receives everyone else's voice (about 50–75 kbit/s
+each), and every viewer of a screen share receives it separately, up to 5 Mbit/s each at 1080p.
+
+1. **Two DNS names** pointing at the server's IP (A records), e.g. `chat.example.com` for the app and
+   `livekit.example.com` for voice. Any DNS provider or free dynamic-DNS service will do.
+2. **Firewall**: open TCP 80 and 443 (web and certificates), TCP 7881 and UDP 7882 (voice and video).
+3. **On the server**, get this folder (e.g. `git clone`), then create `.env`. Without Node.js installed:
+   ```sh
+   cd voicechat
+   docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app node:24-slim node scripts/init-env.mjs
+   ```
+4. **Edit `.env`**: set `APP_DOMAIN` and `LIVEKIT_DOMAIN` to your two names, `LIVEKIT_NODE_IP` to the
+   server's public IP, and uncomment the `COMPOSE_FILE=` line.
+5. **Start it**: `docker compose up -d --build`. `docker compose logs server` shows the admin link, now
+   `https://chat.example.com/invite/…`. Caddy fetches the certificates in the first few seconds.
+
+Invite friends exactly as [above](#invite-a-friend). To update later: `git pull`, then
+`docker compose up -d --build`. In this mode the app is only reachable through HTTPS; port 8080 stays closed.
+
+Limits to know about:
+
+- Tested here on one machine with stand-in domain names and a locally trusted certificate (all four
+  milestones pass that way), not yet on a real server with real DNS.
+- Voice and video use UDP 7882, or TCP 7881 where UDP is blocked. A network that allows nothing but
+  web traffic on port 443 (some workplaces and schools) cannot connect. That would need LiveKit's
+  built-in TURN server on its own third domain, which is left out to keep the setup small.
+
 ## Development
 
 ```sh
@@ -141,6 +174,8 @@ All settings are in `.env` (see `.env.example`, which documents each one). The o
 | `LIVEKIT_NODE_IP`    | `127.0.0.1`             | Address browsers send audio/video to (LAN or public IP) |
 | `LIVEKIT_PUBLIC_URL` | derived                 | How browsers reach LiveKit (`wss://…` behind HTTPS)     |
 | `TRUST_PROXY`        | `false`                 | `true` behind a reverse proxy that sets `X-Forwarded-*` |
+| `APP_DOMAIN`         |                         | Hosting only: the app's domain name                     |
+| `LIVEKIT_DOMAIN`     |                         | Hosting only: LiveKit's domain name                     |
 
 ## How it is built
 
