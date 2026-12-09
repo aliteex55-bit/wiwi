@@ -4,10 +4,11 @@ import type { WebSocket } from 'ws';
 import type { Config } from '../config';
 import type { Db } from '../db/connection';
 import { insertMessage } from '../db/messages';
-import { isMember, memberIds } from '../db/rooms';
+import { isMember, listRoomsForUser, memberIds } from '../db/rooms';
 import { findSessionUser } from '../db/sessions';
 import { toPublicUser } from '../db/users';
 import { isSameOrigin } from '../http';
+import type { VoicePresence } from './voicePresence';
 
 interface Connection {
   socket: WebSocket;
@@ -30,8 +31,13 @@ const CHAT_PER_SECOND = 2;
 export class Hub {
   private readonly byUser = new Map<number, Set<Connection>>();
   private heartbeat: NodeJS.Timeout | undefined;
+  private voice: VoicePresence | undefined;
 
   constructor(private readonly ctx: { db: Db; config: Config }) {}
+
+  setVoicePresence(voice: VoicePresence) {
+    this.voice = voice;
+  }
 
   isOnline(userId: number): boolean {
     return this.byUser.has(userId);
@@ -114,8 +120,14 @@ export class Hub {
       }
     });
 
-    this.send(conn, { type: 'hello', user: toPublicUser(user), online: this.onlineUserIds() });
     if (firstConnection) this.broadcast({ type: 'presence', userId, online: true });
+    void this.sendHello(conn, user);
+  }
+
+  private async sendHello(conn: Connection, user: Parameters<typeof toPublicUser>[0]) {
+    const roomIds = (await listRoomsForUser(this.ctx.db, user.id)).map((r) => r.id);
+    const voice = (await this.voice?.snapshot(roomIds)) ?? [];
+    this.send(conn, { type: 'hello', user: toPublicUser(user), online: this.onlineUserIds(), voice });
   }
 
   private send(conn: Connection, message: ServerMessage) {

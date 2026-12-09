@@ -11,6 +11,7 @@ import type {
   LoginRequest,
   PublicUser,
   SignupRequest,
+  VoiceTokenResponse,
 } from '@voicechat/shared';
 import { http } from './http';
 
@@ -26,6 +27,7 @@ export const api = {
   members: (roomId: number) => http.get<{ members: RoomMember[] }>(`/api/rooms/${roomId}/members`),
   messages: (roomId: number, before?: number) =>
     http.get<MessagePage>(`/api/rooms/${roomId}/messages?limit=50${before ? `&before=${before}` : ''}`),
+  voiceToken: (roomId: number) => http.post<VoiceTokenResponse>(`/api/rooms/${roomId}/voice/token`),
 
   admin: {
     invites: () => http.get<{ invites: InviteSummary[] }>('/api/admin/invites'),

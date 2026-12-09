@@ -492,3 +492,177 @@ input[type='checkbox'] {
 .sidebar-header strong {
   margin: 0;
 }
+
+.main-scroll {
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Voice */
+.voice-section {
+  margin-bottom: 20px;
+}
+.voice-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.participant-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 4px;
+  text-align: left;
+  border-radius: 6px;
+}
+.participant-main:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.participant-main:hover:not(:disabled) {
+  background: var(--panel-3);
+}
+.avatar,
+.mini-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #3a4252;
+  color: var(--text);
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 0.08s;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+}
+.mini-avatar {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+.speaking .avatar,
+.speaking .mini-avatar {
+  box-shadow: 0 0 0 2px var(--speaking);
+}
+.state-icon {
+  color: var(--danger);
+  display: inline-flex;
+}
+.state-icon svg,
+.live-badge svg,
+.room-voice-person svg {
+  width: 15px;
+  height: 15px;
+}
+.live-badge {
+  color: var(--danger);
+  display: inline-flex;
+}
+.volume-popover {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 8px 42px;
+}
+.join-button {
+  width: 100%;
+}
+.room-voice-list {
+  padding: 0 0 4px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.room-voice-person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.room-voice-person svg {
+  color: var(--danger);
+}
+.voice-bar {
+  border-top: 1px solid var(--border);
+  padding: 10px;
+  background: var(--panel-2);
+}
+.voice-status {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ok);
+}
+.voice-status.connecting,
+.voice-status.reconnecting {
+  color: var(--warn);
+}
+.voice-controls {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 34px;
+}
+.icon-button.off {
+  color: var(--danger);
+  background: #3a1d22;
+  border-color: #5a2a31;
+}
+.audio-blocked {
+  width: 100%;
+  margin-top: 8px;
+  white-space: normal;
+  background: #3b3218;
+  border-color: #5c4d1f;
+}
+.dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  width: min(440px, 92vw);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.dialog h2 {
+  margin: 0;
+}
+.dialog p {
+  margin: 0;
+}
+.meter {
+  height: 6px;
+  background: var(--panel-3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: -6px;
+}
+.meter-fill {
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.05s linear;
+}

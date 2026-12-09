@@ -9,10 +9,13 @@ import type { Config } from './config';
 import type { Db } from './db/connection';
 import { findSessionUser } from './db/sessions';
 import { HttpError, SESSION_COOKIE, isSameOrigin } from './http';
+import { createLiveKitGateway, type LiveKitGateway } from './livekit/gateway';
 import { Hub } from './realtime/hub';
+import { VoicePresence } from './realtime/voicePresence';
 import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
 import { roomRoutes } from './routes/rooms';
+import { voiceRoutes } from './routes/voice';
 
 export interface RateLimit {
   max: number;
@@ -24,6 +27,12 @@ export interface AppDeps {
   db: Db;
   /** Limits for login, signup and invite checks (per IP). */
   authRateLimit?: RateLimit;
+  /** LiveKit's server API. Defaults to the real one from the config; tests pass a fake. */
+  livekit?: LiveKitGateway;
+  /** Poll LiveKit for voice presence in the background (off in tests). */
+  syncVoicePresence?: boolean;
+  /** Lets tests reach internals such as the voice presence tracker. */
+  onContext?: (ctx: AppContext) => void;
   logger?: boolean;
 }
 
@@ -32,19 +41,25 @@ export interface AppContext {
   db: Db;
   authRateLimit: RateLimit;
   hub: Hub;
+  voice: VoicePresence;
   /** Called after people lose access to a room (removed, or the room was deleted). */
-  onMembershipRevoked(roomId: number, userIds: number[]): Promise<void>;
+  onMembershipRevoked(roomId: number, userIds: number[], roomDeleted: boolean): Promise<void>;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config, db } = deps;
+  const hub = new Hub({ db, config });
+  const voice = new VoicePresence(db, hub, deps.livekit ?? createLiveKitGateway(config));
+  hub.setVoicePresence(voice);
   const ctx: AppContext = {
     config,
     db,
     authRateLimit: deps.authRateLimit ?? { max: 10, timeWindow: 60_000 },
-    hub: new Hub({ db, config }),
-    onMembershipRevoked: async () => {},
+    hub,
+    voice,
+    onMembershipRevoked: (roomId, userIds, roomDeleted) => voice.revoke(roomId, userIds, roomDeleted),
   };
+  deps.onContext?.(ctx);
 
   const app = Fastify({
     logger: deps.logger ? { level: 'info' } : false,
@@ -96,6 +111,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(authRoutes(ctx));
   await app.register(adminRoutes(ctx));
   await app.register(roomRoutes(ctx));
+  await app.register(voiceRoutes(ctx));
+  app.addHook('onClose', async () => voice.stop());
+  if (deps.syncVoicePresence) voice.start();
   await app.register(async (scope) => ctx.hub.register(scope));
 
   // In production the server also serves the built web app, with a fallback to index.html for app routes.

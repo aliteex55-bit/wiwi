@@ -1,8 +1,9 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { buildApp, type AppDeps } from '../src/app';
+import { buildApp, type AppContext, type AppDeps } from '../src/app';
 import { loadConfig } from '../src/config';
 import { openDatabase, type Db } from '../src/db/connection';
 import { createInvite } from '../src/db/invites';
+import type { LiveKitGateway, LiveKitParticipant } from '../src/livekit/gateway';
 
 export const testConfig = () =>
   loadConfig({
@@ -13,23 +14,53 @@ export const testConfig = () =>
     LIVEKIT_API_URL: 'http://livekit.invalid:7880',
   });
 
+/** Stands in for LiveKit's server API and records what the app asked it to do. */
+export class FakeLiveKit implements LiveKitGateway {
+  rooms = new Map<string, LiveKitParticipant[]>();
+  removed: { room: string; identity: string }[] = [];
+  deletedRooms: string[] = [];
+  async listRoomNames() {
+    return [...this.rooms.keys()];
+  }
+  async listParticipants(room: string) {
+    return this.rooms.get(room) ?? [];
+  }
+  async removeParticipant(room: string, identity: string) {
+    this.removed.push({ room, identity });
+  }
+  async deleteRoom(room: string) {
+    this.deletedRooms.push(room);
+  }
+}
+
 export interface TestApp {
   app: FastifyInstance;
   db: Db;
+  livekit: FakeLiveKit;
+  /** Runs the periodic sync with LiveKit once. */
+  syncVoice(): Promise<void>;
   close(): Promise<void>;
 }
 
 export async function createTestApp(overrides: Partial<AppDeps> = {}): Promise<TestApp> {
   const db = await openDatabase(':memory:');
+  const livekit = new FakeLiveKit();
+  let voice: AppContext['voice'] | undefined;
   const app = await buildApp({
     config: testConfig(),
     db,
     authRateLimit: { max: 1000, timeWindow: 60_000 },
+    livekit,
+    onContext: (ctx) => {
+      voice = ctx.voice;
+    },
     ...overrides,
   });
   return {
     app,
     db,
+    livekit,
+    syncVoice: () => voice!.sync(),
     async close() {
       await app.close();
       await db.destroy();

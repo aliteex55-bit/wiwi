@@ -90,7 +90,7 @@ export function roomRoutes(ctx: AppContext) {
       const roomId = parseId(request.params.roomId);
       const members = await memberIds(db, roomId);
       if (!(await deleteRoom(db, roomId))) throw notFound('Room not found.');
-      await ctx.onMembershipRevoked(roomId, members);
+      await ctx.onMembershipRevoked(roomId, members, true);
       hub.sendToUsers(members, { type: 'rooms.changed' });
       return reply.status(204).send();
     });
@@ -111,7 +111,7 @@ export function roomRoutes(ctx: AppContext) {
       const roomId = parseId(request.params.roomId);
       const userId = parseId(request.params.userId);
       if (!(await removeMember(db, roomId, userId))) throw notFound('Not a member.');
-      await ctx.onMembershipRevoked(roomId, [userId]);
+      await ctx.onMembershipRevoked(roomId, [userId], false);
       hub.sendToUsers([userId], { type: 'rooms.changed' });
       await hub.sendToRoom(roomId, { type: 'rooms.changed' });
       return reply.status(204).send();

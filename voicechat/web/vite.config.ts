@@ -13,5 +13,6 @@ export default defineConfig({
       '/ws': { target: 'ws://localhost:3000', ws: true },
     },
   },
-  build: { outDir: 'dist', sourcemap: true },
+  // livekit-client alone is ~450 kB; the app is used on desktops over a LAN or broadband.
+  build: { outDir: 'dist', sourcemap: true, chunkSizeWarningLimit: 1200 },
 });

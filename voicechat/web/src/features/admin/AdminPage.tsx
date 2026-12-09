@@ -21,6 +21,7 @@ export function AdminPage() {
         <h1>Admin</h1>
         <button onClick={() => navigate('/')}>Back to rooms</button>
       </header>
+      <p className="muted small">Rooms, who is in them, and invite links for new friends.</p>
       <RoomsPanel rooms={rooms} users={users} refresh={refresh} />
       <InvitesPanel rooms={rooms} />
       <section className="admin-section">

@@ -7,7 +7,7 @@ import { deleteExpiredSessions } from './db/sessions';
 async function main() {
   const config = loadConfig();
   const db = await openDatabase(config.DATABASE_PATH);
-  const app = await buildApp({ config, db, logger: true });
+  const app = await buildApp({ config, db, logger: true, syncVoicePresence: true });
 
   await app.listen({ host: config.HOST, port: config.PORT });
   await printFirstRunInvite(db, config);
