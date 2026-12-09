@@ -26,8 +26,21 @@ NEG = ("text, letters, words, caption, watermark, logo, signature, cartoon, anim
        "3d render, lowres, blurry, deformed, disfigured, face asymmetry, eyes asymmetry, deformed eyes, bad hands, "
        "extra fingers, extra limbs, oversaturated")
 
-# key: (narration line it illustrates, prompt[, extra negative prompt])
+# key: (narration line it illustrates, prompt[, extra negative prompt[, style replacing STYLE]])
+WAR_STYLE = ("documentary war photograph, 2000s photojournalism, harsh hazy sunlight, dusty warm tones, "
+             "film grain, highly detailed, realistic, vertical composition")
+WAR_NEG = "snow, winter, soldiers, weapons, guns, blood, wounded, corpses"
+
 SHOTS = {
+    "iraq_ruins": ("from the ruins of war in the Middle East,",
+                   "war-torn Baghdad street in the mid 2000s, bombed concrete buildings in ruins, rubble, burned-out "
+                   "car, black smoke rising, dust in the air, palm trees, a family carrying bags walking away seen "
+                   "from behind",
+                   WAR_NEG, WAR_STYLE),
+    "iraq_ruins_empty": ("from the ruins of war in the Middle East,",
+                         "war-torn Baghdad street in the mid 2000s, bombed concrete buildings in ruins, rubble, "
+                         "burned-out car, black smoke rising, dust in the air, palm trees, empty street",
+                         WAR_NEG + ", people", WAR_STYLE),
     "now_stockholm": ("This is a book about right now.",
                       "aerial view of Stockholm at blue hour in winter, old town church spires next to modern glass "
                       "office towers, city lights reflecting on dark icy water, light snowfall"),
@@ -84,8 +97,9 @@ def encode_all(model_dir, keys):
     embs = {}
     with torch.no_grad():
         for k in keys:
-            p = f"{SHOTS[k][1]}, {STYLE}"
-            n = f"{SHOTS[k][2]}, {NEG}" if len(SHOTS[k]) > 2 else NEG
+            shot = SHOTS[k]
+            p = f"{shot[1]}, {shot[3] if len(shot) > 3 else STYLE}"
+            n = f"{shot[2]}, {NEG}" if len(shot) > 2 and shot[2] else NEG
             embs[k] = pipe.encode_prompt(p, prompt_2=p, device="cpu", num_images_per_prompt=1,
                                          do_classifier_free_guidance=True, negative_prompt=n, negative_prompt_2=n)
     del pipe, te, te2
