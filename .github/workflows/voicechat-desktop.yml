@@ -87,6 +87,16 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      # One release per version, refreshed by each build. Updating a release does not move its
+      # tag, so point the tag at this build here.
+      - name: Point the release tag at this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: voicechat-desktop-v${{ steps.version.outputs.version }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: voicechat-desktop-v${{ steps.version.outputs.version }}

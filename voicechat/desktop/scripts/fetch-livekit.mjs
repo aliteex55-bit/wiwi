@@ -51,8 +51,15 @@ if (!expected || expected !== actual) throw new Error(`Checksum mismatch for ${n
 const work = mkdtempSync(join(tmpdir(), 'livekit-'));
 const file = join(work, name);
 writeFileSync(file, archive);
-if (name.endsWith('.zip') && process.platform === 'linux') execFileSync('unzip', ['-q', file, '-d', work]);
-else execFileSync('tar', ['-xf', file, '-C', work]); // tar on Windows and macOS also reads zip files
+if (name.endsWith('.zip') && process.platform === 'linux') {
+  execFileSync('unzip', ['-q', file, '-d', work]);
+} else {
+  // bsdtar, which macOS and Windows ship, also reads zip files. On Windows, name it by path:
+  // under Git Bash, plain "tar" is GNU tar, which takes C:\... for a remote host and cannot read zip.
+  const tar =
+    process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
+  execFileSync(tar, ['-xf', file, '-C', work]);
+}
 
 const exe = os === 'windows' ? 'livekit-server.exe' : 'livekit-server';
 const found = readdirSync(work, { recursive: true }).find((f) => String(f).endsWith(exe));

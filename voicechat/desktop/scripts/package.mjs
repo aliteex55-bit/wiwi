@@ -32,12 +32,15 @@ if (!nodePlatform || !['x64', 'arm64'].includes(args.arch)) {
   process.exit(1);
 }
 const exe = nodePlatform === 'win32' ? 'livekit-server.exe' : 'livekit-server';
-const run = (cmd, argv, cwd) => execFileSync(cmd, argv, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+// npm is a .cmd script on Windows, which only starts through the shell. Node itself starts directly,
+// so paths with spaces in them reach it intact.
+const npm = (argv, cwd) => execFileSync('npm', argv, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+const node = (argv, cwd) => execFileSync(process.execPath, argv, { cwd, stdio: 'inherit' });
 
 // 1. Build.
 if (!args['skip-build']) {
-  run('npm', ['run', 'build', '-w', 'web'], repo);
-  run('npm', ['run', 'build', '-w', 'desktop'], repo);
+  npm(['run', 'build', '-w', 'web'], repo);
+  npm(['run', 'build', '-w', 'desktop'], repo);
 }
 
 // 2. Stage.
@@ -65,8 +68,7 @@ writeFileSync(
   ),
 );
 // Only the native modules stay outside the bundle; install the target platform's builds of them.
-run(
-  'npm',
+npm(
   [
     'install',
     '--omit=dev',
@@ -93,8 +95,7 @@ if (args.livekit) {
   mkdirSync(livekitDir, { recursive: true });
   cpSync(resolve(args.livekit), join(livekitDir, exe));
 } else if (nodePlatform !== 'darwin') {
-  run(
-    'node',
+  node(
     [
       join(desktop, 'scripts', 'fetch-livekit.mjs'),
       `--platform=${nodePlatform}`,
@@ -111,8 +112,7 @@ if (!existsSync(join(livekitDir, exe))) throw new Error(`LiveKit missing: ${join
 
 // 3. Package.
 const builder = createRequire(join(desktop, 'package.json')).resolve('electron-builder/cli.js');
-run(
-  'node',
+node(
   [
     builder,
     '--projectDir',
