@@ -1,6 +1,7 @@
 """Background scenes. Each scene returns an RGB float32 array (H, W, 3) for time t."""
 from functools import lru_cache
 import math
+import zlib
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -8,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from common import (ASSETS, CRIMSON, GOLD, GOLD_LIGHT, H, ICE, NATO_BLUE, NAVY, NAVY_DEEP,
                     SWE_BLUE, SWE_YELLOW, W, clamp, ease_in_out, ease_out, lerp, paste,
                     progress, smooth, text_layer, window)
+import depthfx
 import fx
 import maps
 from maps import Camera, Route, draw_map, lerp_cam, project, route_layer
@@ -31,15 +33,30 @@ _P = {}
 
 
 def painting(key):
+    """Graded picture at render size (2x the key-frame pixels). A supplied painting comes from
+    assets/images/hd/ (Real-ESRGAN x2, see README) when that file exists, else it is enlarged with Lanczos."""
     if key not in _P:
         name, scale = PAINTINGS[key] if isinstance(PAINTINGS[key], tuple) else (PAINTINGS[key], 2.0)
+        if scale == 2.0 and (ASSETS / "images" / "hd" / name).exists():
+            name, scale = "hd/" + name, 1.0
         _P[key] = fx.load_painting(name, scale=scale)
     return _P[key]
 
 
+def depth_layers(key):
+    """Foreground / background layers of a still for the depth camera (None without a depth map)."""
+    v = PAINTINGS[key]
+    return depthfx.layers(key, v[0] if isinstance(v, tuple) else v, painting(key))
+
+
 def preload():
+    """Load everything before the render workers fork. Depth layers only for the stills the version uses."""
+    import render
+    used = {s.key for s in render.V.scenes if hasattr(s, "key")} if getattr(render, "V", None) else set(PAINTINGS)
     for k in PAINTINGS:
         painting(k)
+        if k in used:
+            depth_layers(k)
     maps.geodata()
     fx.fog_texture()
     fx.vignette_map()
@@ -53,11 +70,19 @@ class Scene:
     fog_color = (150, 170, 200)
     embers = 0.0
     band = True        # caption band allowed
+    last_matte = None  # after render(): float32 (H, W) matte of the frame's foreground (far snow falls behind it)
+    last_depth = None  # after render(): float32 (H/4, W/4) depth of the frame, 1 = near (fog thickens with distance)
 
     def __init__(self, t0, t1=None, **kw):
         self.t0, self.t1 = t0, t1
         for k, v in kw.items():
             setattr(self, k, v)
+
+    @staticmethod
+    def out_time(t):
+        """Output time of design time t, for free-running motion (falls back to t outside a render)."""
+        import render
+        return float(render.V.warp.fwd(t)) if getattr(render, "V", None) else t
 
     def render(self, t):
         raise NotImplementedError
@@ -93,7 +118,17 @@ class Dark(Scene):
 
 
 class PaintingScene(Scene):
-    """Ken Burns over a painting. k0/k1 = (cx, cy, view_height) in original image px."""
+    """Virtual camera over a still and its depth map. k0/k1 = (cx, cy, view_height) in original image px: the
+    2D framing, as before. On top of that move the camera travels a little and pushes in, so near things slide
+    against far ones (two layers: the foreground over a background plate with the foreground painted out).
+      parallax   strength; 0 = flat Ken Burns, exactly the old picture (also used when a still has no depth map)
+      drift      (dx, dy) camera travel across the scene as a fraction of the view; None follows the pan
+      push       how much more the nearest things grow than the farthest; None follows the zoom
+      pivot      depth (0 far .. 1 near) that keeps the 2D framing
+      dof        0..1 depth of field, sharp at focus = "near" / "far" / depth value
+      depth_fog  haze on far things (fog_color), graded with the picture
+      glow       dict(mask="modern/x_glow.png", color=(r, g, b), rate=Hz[, gain=, bloom=]): pulsing lamps from a
+                 greyscale mask aligned with the still (alternating double flashes; a missing file is ignored)"""
     fog = 0.10
     sat = 1.0
     bright = 1.0
@@ -102,10 +137,44 @@ class PaintingScene(Scene):
     motion = "linear"
     # optional grade animation: (t_a, t_b, sat_to, bright_to)
     regrade = None
+    parallax = 1.0
+    drift = None
+    push = None
+    pivot = 0.5
+    dof = 0.0
+    focus = "near"
+    soft_near = 1.0     # share of `blur` that the focus plane keeps (EmberScene: softness from depth)
+    depth_fog = 0.08
+    glow = None
 
     def __init__(self, t0, key, k0, k1, **kw):
         super().__init__(t0, None, **kw)
         self.key, self.k0, self.k1 = key, k0, k1
+        self._cam = None
+
+    def _camera(self, L, dur):
+        """Key-frame views kept inside the picture with room for the parallax, and the camera travel."""
+        if self._cam is None:
+            Wi, Hi = L.size
+            a, b = [depthfx.fit_view(k[0] * 2, k[1] * 2, k[2] * 2, Wi, Hi) for k in (self.k0, self.k1)]
+            vw, vh = max(a[2], b[2]), max(a[3], b[3])
+            amt = self.parallax * clamp(dur / 5.0, 0.45, 1.15)       # short cuts travel less, long holds more
+            if self.drift is None:
+                px, py = (b[0] - a[0]) / vw, (b[1] - a[1]) / vh
+                sgn = 1 if zlib.crc32(f"{self.key}{self.t0:.2f}".encode()) & 1 else -1
+                dx = (math.copysign(1, px) if abs(px) > 0.04 else sgn) * (0.026 + 0.018 * min(abs(px), 1)) * amt
+                dy = (math.copysign(1, py) if abs(py) > 0.04 else -sgn) * (0.007 + 0.014 * min(abs(py), 1)) * amt
+            else:
+                dx, dy = self.drift[0] * self.parallax, self.drift[1] * self.parallax
+            dz = self.push * self.parallax if self.push is not None else 0.32 * math.log(a[3] / b[3]) * amt
+            f = depthfx.travel((0, 0, vw, vh), (0.5 * dx * vw, 0.5 * dy * vh, 0.5 * dz)) * depthfx.SLOPE / 4
+            if f > 0.8:                                             # more travel than the layers can take cleanly
+                dx, dy, dz = dx * 0.8 / f, dy * 0.8 / f, dz * 0.8 / f
+            k = 2 * max(self.pivot, 1 - self.pivot) * 1.2           # overscan: the largest shift, plus a little
+            mx, my = (0.25 * abs(dx) + 0.13 * abs(dz)) * vw * k + 2, (0.25 * abs(dy) + 0.13 * abs(dz)) * vh * k + 2
+            a, b = [depthfx.fit_view(k[0] * 2, k[1] * 2, k[2] * 2, Wi, Hi, mx, my) for k in (self.k0, self.k1)]
+            self._cam = (a, b, dx, dy, dz)
+        return self._cam
 
     def render(self, t):
         img = painting(self.key)
@@ -114,27 +183,53 @@ class PaintingScene(Scene):
         u = progress(t, span_a, span_b)
         if self.motion == "ease":
             u = ease_in_out(u)
-        cx = lerp(self.k0[0], self.k1[0], u) * 2
-        cy = lerp(self.k0[1], self.k1[1], u) * 2
-        vh = lerp(self.k0[2], self.k1[2], u) * 2
-        im = fx.ken_burns(img, cx, cy, vh)
-        if self.blur:
-            im = im.filter(ImageFilter.GaussianBlur(self.blur))
-        a = np.asarray(im, dtype=np.float32)
+        L = depth_layers(self.key) if self.parallax > 0 else None
+        shot = None
+        if L is None:                                               # flat Ken Burns
+            self.last_matte = self.last_depth = None
+            cx = lerp(self.k0[0], self.k1[0], u) * 2
+            cy = lerp(self.k0[1], self.k1[1], u) * 2
+            vh = lerp(self.k0[2], self.k1[2], u) * 2
+            im = fx.ken_burns(img, cx, cy, vh)
+            if self.blur:
+                im = im.filter(ImageFilter.GaussianBlur(self.blur))
+            a = np.asarray(im, dtype=np.float32)
+        else:
+            v0, v1, dx, dy, dz = self._camera(L, span_b - span_a)
+            view = tuple(lerp(p, q, u) for p, q in zip(v0, v1))
+            c = u - 0.5                                             # the middle of the scene is the neutral pose
+            shot = depthfx.shoot(L, view, (dx * c * view[2], dy * c * view[3], dz * c), self.pivot)
+            self.last_matte, self.last_depth = shot.matte, shot.depth
+            sig = self.blur + 14.0 * self.dof
+            if sig > 0:
+                off = np.clip(np.abs(shot.depth - depthfx.focus_depth(shot.depth, self.focus)) / 0.5, 0, 1)
+                coc = (self.blur * (self.soft_near + (1 - self.soft_near) * off) + 14.0 * self.dof * off) / sig
+                a = depthfx.soften(shot.rgb, coc, sig)
+            else:
+                a = shot.rgb.astype(np.float32)
+            if self.depth_fog > 0:
+                depthfx.haze(a, shot.depth, self.depth_fog, self.fog_color)
         sat, bright = self.sat, self.bright
         if self.regrade:
             ta, tb, s2, b2 = self.regrade
             v = smooth(progress(t, ta, tb))
             sat, bright = lerp(sat, s2, v), lerp(bright, b2, v)
-        return fx.grade_array(a, sat=sat, bright=bright, tint=self.tint)
+        out = fx.grade_array(a, sat=sat, bright=bright, tint=self.tint)
+        if shot is not None and self.glow:
+            g = depthfx.glow_mask(self.key, self.glow["mask"], L)
+            if g is not None:
+                depthfx.add_glow(out, g, shot, self.out_time(t), **{k: v for k, v in self.glow.items() if k != "mask"})
+        return out
 
 
 class EmberScene(PaintingScene):
-    """Warm, smoky impression of war: a blurred painting region graded to fire."""
+    """Warm, smoky impression of war: a soft painting region graded to fire. With a depth map the softness
+    comes from depth: the nearest things keep some shape, the distance dissolves into smoke."""
     fog = 0.35
     fog_color = (120, 70, 40)
     embers = 1.0
     blur = 7
+    soft_near = 0.5
     sat = 0.7
     bright = 0.55
     tint = (1.25, 0.82, 0.55)

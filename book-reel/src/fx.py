@@ -127,9 +127,14 @@ SNOW = {
 }
 
 
-@lru_cache(maxsize=512)
-def flake_sprite(size_q, blur_q, alpha_q, length_q=0, angle_q=0):
-    """Soft snow flake; optionally motion-streaked along an angle."""
+SNOW_SPLIT = 0.42   # flakes with depth d below this are "far": they fall behind the foreground of a still
+SNOW_BOKEH = 0.88   # flakes nearer than this are out of focus: large soft discs
+
+
+@lru_cache(maxsize=4096)
+def flake_sprite(size_q, blur_q, alpha_q, length_q=0, angle_q=0, disc=False):
+    """Soft snow flake; optionally motion-streaked along an angle. disc: an out-of-focus flake close to the
+    lens, a flat disc of diameter size_q px with a soft rim instead of a Gaussian dot."""
     r = size_q / 2.0
     blur = blur_q / 2.0
     L = length_q * 2
@@ -147,7 +152,12 @@ def flake_sprite(size_q, blur_q, alpha_q, length_q=0, angle_q=0):
     else:
         dist = np.sqrt(xx * xx + yy * yy)
     sig = max(0.6, r * 0.55 + blur)
-    a = np.exp(-(dist ** 2) / (2 * sig * sig))
+    if disc:
+        edge = max(1.5, 0.3 * r)
+        a = np.clip((r - dist) / edge + 0.5, 0, 1)
+        a = a * a * (3 - 2 * a) * (0.82 + 0.18 * np.clip(dist / r, 0, 1) ** 2)    # slightly brighter rim
+    else:
+        a = np.exp(-(dist ** 2) / (2 * sig * sig))
     if L > 0:
         a *= 1.0 / (1 + L / (3 * max(r, 1)))  # streaks are fainter
     a = np.clip(a * alpha_q / 20.0, 0, 1)
@@ -159,7 +169,10 @@ def flake_sprite(size_q, blur_q, alpha_q, length_q=0, angle_q=0):
     return Image.fromarray(rgba, "RGBA")
 
 
-def draw_snow(frame, t, weather, extra_density=0.0):
+def draw_snow(frame, t, weather, extra_density=0.0, layer="all", matte=None):
+    """Snow in depth. layer "far": the distant flakes, hidden where matte (float32 (H, W), the foreground of the
+    still underneath) covers them; "near": the flakes in front of everything, the nearest ones as large soft
+    bokeh discs; "all": both."""
     dens, wind, speed, X, Y = weather.at(t)
     dens = clamp(dens + extra_density, 0, 1.0)
     if dens <= 0.005:
@@ -167,6 +180,10 @@ def draw_snow(frame, t, weather, extra_density=0.0):
     S = SNOW
     d = S["d"]
     vis = S["r"] < dens
+    if layer == "far":
+        vis = vis & (d < SNOW_SPLIT)
+    elif layer == "near":
+        vis = vis & (d >= SNOW_SPLIT)
     if not vis.any():
         return
     fall = (38 + 150 * d) * (0.6 + 0.4 * d)
@@ -181,10 +198,21 @@ def draw_snow(frame, t, weather, extra_density=0.0):
     size = 1.6 + 7.0 * d ** 2
     blur = np.where(d > 0.72, (d - 0.72) * 9, 0.0)
     alpha = (0.30 + 0.62 * d) * np.clip((dens - S["r"]) * 12, 0, 1)
+    bok = np.clip((d - SNOW_BOKEH) / (1 - SNOW_BOKEH), 0, 1)        # 0..1 over the few nearest flakes
+    alpha = alpha * (1 - 0.74 * np.minimum(bok * 4, 1))             # a defocused flake spreads its light
+    if matte is not None and layer != "near":                       # far flakes fall behind the foreground
+        hid = matte[np.clip(y, 0, H - 1).astype(int), np.clip(x, 0, W - 1).astype(int)]
+        alpha = np.where(d < SNOW_SPLIT, alpha * (1 - hid), alpha)
     for i in np.nonzero(vis)[0]:
         Lq = int(vlen[i] / 2) if vlen[i] > 3 else 0
-        spr = flake_sprite(int(size[i] * 2) / 1, int(blur[i] * 2), int(alpha[i] * 20),
-                           min(Lq, 18), int(ang[i] / 7.5) if Lq else 0)
+        if alpha[i] < 0.025:
+            continue
+        if bok[i] > 0:
+            spr = flake_sprite(int(7 + 15 * bok[i]) * 2, 0, int(alpha[i] * 40) / 2,
+                               min(Lq, 18), int(ang[i] / 7.5) if Lq else 0, True)
+        else:
+            spr = flake_sprite(int(size[i] * 2) / 1, int(blur[i] * 2), int(alpha[i] * 20),
+                               min(Lq, 18), int(ang[i] / 7.5) if Lq else 0)
         px = int(x[i] - spr.width / 2)
         py = int(y[i] - spr.height / 2)
         if px < -spr.width or py < -spr.height or px >= W or py >= H:

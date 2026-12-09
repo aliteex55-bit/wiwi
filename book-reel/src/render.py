@@ -10,10 +10,13 @@ import subprocess
 import sys
 import time
 
+import cv2
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
+if __name__ == "__main__":
+    sys.modules["render"] = sys.modules["__main__"]    # scenes / overlays read render.V: one module, not two
 from common import BUILD, FPS, H, OUT, W, clamp, smooth  # noqa: E402
 import fx  # noqa: E402
 import scenes  # noqa: E402
@@ -61,18 +64,24 @@ def render_frame(T):
     fog_n = None
     emb = 0.0
     band_ok = 0.0
+    matte = None        # foreground of the still(s) on screen: far snow falls behind it
     for s in active:
         a = scene_alpha(s, t) if acc is not None else 1.0
         img = s.render(t)
+        m = s.last_matte
         if s.fog > 0:
             if fog_n is None:
                 fog_n = fx.fog_layer(T)
             f = np.clip((fog_n - 0.35) * 1.8, 0, 1)
+            if s.last_depth is not None:                # fog thickens with distance, thins in front
+                f = f * cv2.resize(1.55 - 1.1 * s.last_depth, (W, H), interpolation=cv2.INTER_LINEAR)
             img = img + f[..., None] * np.array(s.fog_color, np.float32) * s.fog
         if acc is None:
-            acc = img
+            acc, matte = img, m
         else:
             acc = acc * (1 - a) + img * a
+            if matte is not None or m is not None:      # cross-fade the mattes with the pictures
+                matte = (0 if matte is None else matte * (1 - a)) + (0 if m is None else m * a)
         emb = emb * (1 - a) + s.embers * a if acc is not img else s.embers
         band_ok = band_ok * (1 - a) + (1.0 if s.band else 0.0) * a
     acc *= fx.vignette_map()
@@ -91,9 +100,10 @@ def render_frame(T):
             k = strength * math.exp(-(t - ft) / 0.16)
             acc = acc + (np.array(col, np.float32) - acc) * k
     frame = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    fx.draw_snow(frame, T, V.weather)
+    fx.draw_snow(frame, T, V.weather, layer="far", matte=matte)
     if emb > 0.01:
         fx.draw_embers(frame, T, emb)
+    fx.draw_snow(frame, T, V.weather, layer="near")
     for o in V.overlays:
         if o.active(t):
             o.draw(frame, t)
