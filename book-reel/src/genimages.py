@@ -1,8 +1,12 @@
-"""Generate the modern-day images (2022-2026 part of the narration) with RealVisXL V5 Lightning
-(SDXL, openrail++), then upscale 2x with Real-ESRGAN.
+"""Generate the film's AI stills with RealVisXL V5 Lightning (SDXL, openrail++), then upscale 2x with Real-ESRGAN:
+the modern-day images (2022-2026 part of the narration, assets/images/modern) and the Viking Age images
+(the eastward river journeys, assets/images/vikings).
 
 Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12]
-Writes assets/images/modern/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
+       python3 src/genimages.py MODEL_DIR - [key ...] --tokens      (only count CLIP tokens, nothing is generated)
+Writes assets/images/<folder>/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
+A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words come first.
+
 Seeds used for the committed images: police_lights 23 (its fake number plates blurred afterwards),
 fighter_jet 23, home_front 13, iraq_ruins 33, all others 11.
 The Iraq street shows a family walking away from the camera through rubble: no casualties.
@@ -19,7 +23,7 @@ from PIL import Image
 from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "images" / "modern"
+IMAGES = ROOT / "assets" / "images"
 
 STYLE = ("cinematic photograph, shot on 35mm film, natural light, cold winter atmosphere, muted steel blue and teal "
          "tones, subtle film grain, highly detailed, realistic, vertical composition")
@@ -28,6 +32,8 @@ NEG = ("text, letters, words, caption, watermark, logo, signature, cartoon, anim
        "extra fingers, extra limbs, oversaturated")
 
 # key: (narration line it illustrates, prompt[, extra negative prompt[, style replacing STYLE]])
+#  or: dict(line=, prompt=[, neg= extra negative][, style= replacing STYLE][, base_neg= replacing NEG]
+#           [, folder= sub-folder of assets/images, default "modern"])
 WAR_STYLE = ("documentary war photograph, 2000s photojournalism, harsh hazy sunlight, dusty warm tones, "
              "film grain, highly detailed, realistic, vertical composition")
 WAR_NEG = "snow, winter, soldiers, weapons, guns, blood, wounded, corpses"
@@ -84,7 +90,78 @@ SHOTS = {
                      "heavy snow, black clouds, dramatic"),
 }
 
+# Viking Age shots (the Rus on the eastern rivers, c. 800-1000). They must sit with the supplied history paintings,
+# so they get a painted look and their own negative prompt (the default one forbids paintings). The word "Viking"
+# pulls SDXL towards dragon-headed longships with shield rows; the prompts describe the boat and the men instead.
+VIKING_STYLE = ("historical oil painting, painterly realism, cold muted blue-grey palette, soft overcast light, "
+                "cinematic, highly detailed, vertical composition")
+VIKING_NEG = ("dragon head, carved figurehead, horned helmet, helmets, shields on the boat side, longship, big ship, "
+              "armour, fantasy, text, watermark, signature, frame, cartoon, anime, 3d render, blurry, deformed, "
+              "bad hands, extra fingers, extra limbs, oversaturated")
+
+
+def viking(line, prompt, neg=None, style=VIKING_STYLE):
+    return dict(line=line, prompt=prompt, neg=neg, style=style, base_neg=VIKING_NEG, folder="vikings")
+
+
+SHOTS.update({
+    "winter_calm": ("For most Swedes today, peace is taken for granted. A quiet background hum that has lasted "
+                    "for over two hundred years.",
+                    "red wooden Swedish houses with warmly lit windows by a frozen lake, calm winter evening at blue "
+                    "hour, deep snow, snowy spruce branches and old wooden fence in the near foreground, dark spruce "
+                    "forest behind, wide empty twilight sky",
+                    "people, cars, sun, city"),
+    "river_boat": viking("We start with the Vikings.",
+                         "small open wooden rowing boat with eight men rowing with long oars on a wide misty forest "
+                         "river at dawn, early medieval Norse traders in wool tunics and caps, clinker-built tarred "
+                         "hull with plain curved stem, low three-quarter view, spruce and birch banks",
+                         "sail, flag, modern clothes"),
+    "river_boat_b": viking("We start with the Vikings.",
+                           "small Viking Age river boat, eight bearded men in wool tunics and caps rowing with long "
+                           "oars, open clinker-built wooden boat with plain curved prow, bare mast, wide misty river "
+                           "at dawn between spruce and birch forest, seen from the water",
+                           "sail, flag"),
+    "portage": viking("their ships, their voyages eastward.",
+                      "early medieval Norse men dragging a small empty wooden boat overland on log rollers, hauling "
+                      "ropes over their shoulders, birch forest, muddy track, other men carrying fur bales and oars, "
+                      "wool tunics, cloaks, caps, clinker-built hull",
+                      "water, river, sea, sail, wheels, cart, horses"),
+    "portage_b": viking("their ships, their voyages eastward.",
+                        "ten bearded men in wool tunics hauling a small wooden rowing boat with ropes across a forest "
+                        "clearing on a row of round logs, boat on dry land, birch forest in autumn mist, men carrying "
+                        "bundles and oars behind, 9th century Norse traders",
+                        "water, river, sea, sail, wheels, cart, horses"),
+    "sword": viking("Their swords,",
+                    "close-up still life of a Viking Age sword lying on dark fur, one-handed double-edged blade with "
+                    "broad fuller, three-lobed pommel, short straight guard, beside small silver coins and a small "
+                    "bronze balance scale, dim side light, dark background",
+                    "hands, people, long crossguard, two-handed sword, ornate fantasy hilt, gold, jewels",
+                    "museum still life photograph, painterly chiaroscuro, cold muted tones, highly detailed, "
+                    "vertical composition"),
+})
+
 W, H = 768, 1344      # SDXL portrait bucket close to 9:16
+
+
+def spec(key):
+    """(prompt, negative prompt, output folder) of a shot; accepts the tuple and the dict form of SHOTS."""
+    shot = SHOTS[key]
+    if not isinstance(shot, dict):
+        shot = dict(zip(("line", "prompt", "neg", "style"), shot))
+    p = f"{shot['prompt']}, {shot.get('style') or STYLE}"
+    base = shot.get("base_neg") or NEG
+    n = f"{shot['neg']}, {base}" if shot.get("neg") else base
+    return p, n, IMAGES / shot.get("folder", "modern")
+
+
+def count_tokens(model_dir, keys):
+    """Print how many of the 75 usable CLIP tokens each prompt needs, and the words that fall off the end."""
+    tok = CLIPTokenizer.from_pretrained(model_dir, subfolder="tokenizer")
+    for k in keys:
+        for name, text in zip(("prompt", "negative"), spec(k)[:2]):
+            ids = tok(text).input_ids[1:-1]
+            lost = tok.decode(ids[75:]) if len(ids) > 75 else ""
+            print(f"{k:18s} {name:8s} {len(ids):3d} tokens" + (f"  CUT: {lost}" if lost else ""))
 
 
 def encode_all(model_dir, keys):
@@ -98,9 +175,7 @@ def encode_all(model_dir, keys):
     embs = {}
     with torch.no_grad():
         for k in keys:
-            shot = SHOTS[k]
-            p = f"{shot[1]}, {shot[3] if len(shot) > 3 else STYLE}"
-            n = f"{shot[2]}, {NEG}" if len(shot) > 2 and shot[2] else NEG
+            p, n, _ = spec(k)
             embs[k] = pipe.encode_prompt(p, prompt_2=p, device="cpu", num_images_per_prompt=1,
                                          do_classifier_free_guidance=True, negative_prompt=n, negative_prompt_2=n)
     del pipe, te, te2
@@ -139,9 +214,11 @@ def main(argv):
         i = rest.index("--seeds")
         seeds = [int(s) for s in rest[i + 1].split(",")]
         rest = rest[:i] + rest[i + 2:]
-    keys = rest or list(SHOTS)
+    tokens_only = "--tokens" in rest
+    keys = [k for k in rest if k != "--tokens"] or list(SHOTS)
+    if tokens_only:
+        return count_tokens(model_dir, keys)
     torch.set_num_threads(4)
-    OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     embs = encode_all(model_dir, keys)
     print(f"prompts encoded {time.time() - t0:.0f}s", flush=True)
@@ -153,6 +230,8 @@ def main(argv):
     up = upscaler(esr)
     for k in keys:
         pe, npe, ppe, nppe = embs[k]
+        out = spec(k)[2]
+        out.mkdir(parents=True, exist_ok=True)
         for seed in seeds:
             t = time.time()
             g = torch.Generator("cpu").manual_seed(seed)
@@ -163,7 +242,7 @@ def main(argv):
                 img = vae.decode(lat.float() / vae.config.scaling_factor).sample
             img = ((img[0].clamp(-1, 1) + 1) * 127.5).permute(1, 2, 0).round().to(torch.uint8).numpy()
             big = upscale(up, Image.fromarray(img))
-            big.save(OUT / f"{k}_{seed}.jpg", quality=92)
+            big.save(out / f"{k}_{seed}.jpg", quality=92)
             print(f"{k} seed {seed}: {time.time() - t:.0f}s", flush=True)
 
 
