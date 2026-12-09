@@ -3,7 +3,7 @@
 
 Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12]
 Writes assets/images/modern/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
-Seeds used for the committed images: police_lights and home_front 13, all others 11.
+Seeds used for the committed images: see CHOSEN below.
 The scenes for crime and suburbs show places and objects only, never people.
 """
 import sys
@@ -25,7 +25,7 @@ NEG = ("text, letters, words, caption, watermark, logo, signature, cartoon, anim
        "3d render, lowres, blurry, deformed, disfigured, face asymmetry, eyes asymmetry, deformed eyes, bad hands, "
        "extra fingers, extra limbs, oversaturated")
 
-# key: (narration line it illustrates, prompt)
+# key: (narration line it illustrates, prompt[, extra negative prompt])
 SHOTS = {
     "now_stockholm": ("This is a book about right now.",
                       "aerial view of Stockholm at blue hour in winter, old town church spires next to modern glass "
@@ -40,9 +40,10 @@ SHOTS = {
                       "1970s concrete high-rise apartment blocks in a Swedish suburb at dusk in winter, rows of lit "
                       "windows, empty snowy playground, lonely street lamps, overcast sky, no people"),
     "police_lights": ("Escalating gang crime.",
-                      "crime scene at night, striped police cordon tape stretched across the foreground, police car "
-                      "with flashing blue emergency lights parked across an empty wet street between apartment "
-                      "blocks, blue light reflections on wet asphalt, no people"),
+                      "Swedish police crime scene at night, two white Volvo V90 estate police cars with blue and yellow "
+                      "checkered side markings and flashing blue roof lights, wet street between apartment blocks, "
+                      "cordon tape, no people",
+                      "american police car, sedan, black and white police car, red lights"),
     "divided_square": ("Deep clashes of values.",
                        "high angle view of a snowy city square at night, two separate groups of people in dark coats "
                        "standing far apart and facing each other across an empty space of snow, anonymous silhouettes, "
@@ -57,8 +58,9 @@ SHOTS = {
                  "group of young Swedish people of different ethnic backgrounds standing together side by side on a "
                  "snowy street in Stockholm at dusk, winter coats and scarves, calm determined faces, warm street light"),
     "fighter_jet": ("Armies do not triumph through advanced weapons and foreign alliances alone,",
-                    "a grey delta-wing fighter jet taking off from a snowy road runway in a pine forest at dusk, "
-                    "afterburner glow, snow spray, military aviation photography"),
+                    "grey Saab Gripen fighter jet with delta wings and canards taking off from a snowy military "
+                    "airbase runway at dusk, hangars and control tower, afterburner glow, open flat airfield",
+                    "trees, forest, woods, road, twin tail"),
     "home_front": ("but through civic trust, social justice, and a united home front.",
                    "volunteers handing out hot drinks and wool blankets to neighbours in a snowy park at dusk, "
                    "people of different ages and backgrounds helping each other, warm lantern light, bare winter trees"),
@@ -82,8 +84,9 @@ def encode_all(model_dir, keys):
     with torch.no_grad():
         for k in keys:
             p = f"{SHOTS[k][1]}, {STYLE}"
+            n = f"{SHOTS[k][2]}, {NEG}" if len(SHOTS[k]) > 2 else NEG
             embs[k] = pipe.encode_prompt(p, prompt_2=p, device="cpu", num_images_per_prompt=1,
-                                         do_classifier_free_guidance=True, negative_prompt=NEG, negative_prompt_2=NEG)
+                                         do_classifier_free_guidance=True, negative_prompt=n, negative_prompt_2=n)
     del pipe, te, te2
     return embs
 
