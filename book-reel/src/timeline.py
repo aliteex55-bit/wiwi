@@ -50,6 +50,9 @@ REDF = (255, 90, 70)
 
 
 # ======================================================================= FULL
+FRACTURES = [142.4, 144.08, 144.96, 147.16, 149.36]
+
+
 def full():
     D = 227.5
     scenes = [
@@ -70,17 +73,27 @@ def full():
         PaintingScene(86.2, "poltava", (1560, 576, 1152), (1060, 640, 940), fin=0.7, sat=0.9),
         PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.8, regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
-        NatoMap(111.9, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
-        SwedenFracture(127.7, None, cracks=[142.4, 144.08, 144.96, 147.16, 149.36],
-                       dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
-        PaintingScene(165.2, "ice", (520, 560, 900), (560, 640, 760), fin=0.9, sat=0.35, bright=0.62, tint=(0.92, 1.0, 1.12)),
+        # ---- modern day: photographic images (src/genimages.py) from here on
+        PaintingScene(110.72, "m_now_stockholm", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
+        NatoMap(112.5, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
+        PaintingScene(127.9, "m_parliament_storm", (384, 700, 1344), (384, 830, 1000), fin=0.9, sat=0.75, bright=0.78),
+        SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
+        # each fracture of the list cuts to an image of it
+        PaintingScene(142.4, "m_metro_crowd", (384, 672, 1344), (384, 672, 1230), fin=0.1, sat=0.6, bright=0.55),
+        PaintingScene(144.08, "m_suburb_blocks", (384, 672, 1344), (384, 690, 1270), fin=0.1, sat=0.6, bright=0.55),
+        PaintingScene(144.96, "m_police_lights", (384, 620, 1344), (400, 580, 1150), fin=0.1, sat=0.7, bright=0.55),
+        PaintingScene(147.16, "m_divided_square", (384, 672, 1344), (384, 672, 1210), fin=0.1, sat=0.6, bright=0.55),
+        PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55),
+        SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),
+        PaintingScene(165.2, "m_arctic_soldiers", (384, 700, 1344), (400, 720, 1150), fin=0.9, sat=0.6, bright=0.72),
         CoverScene(172.5, fin=0.8, width=560, cy=820, sheen_at=173.4),
-        FlagScene(175.6, fin=0.8),
+        PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.8, sat=0.8, bright=0.8),
         Dark(179.4, fin=0.6),
-        PaintingScene(184.5, "women", (1000, 576, 1152), (1020, 610, 1000), fin=0.8, sat=0.22, bright=0.36, blur=3,
-                      regrade=(194.9, 196.8, 0.9, 0.72)),
+        PaintingScene(184.5, "m_fighter_jet", (384, 700, 1344), (400, 700, 1180), fin=0.8, sat=0.45, bright=0.45),
+        PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.9, sat=0.5, bright=0.42,
+                      regrade=(194.9, 196.8, 0.85, 0.62)),
         CoverScene(197.5, fin=0.8, width=560, cy=800, sheen_at=199.0),
-        PaintingScene(208.5, "charge", (1000, 480, 1152), (1150, 520, 960), fin=0.9, sat=0.4, bright=0.6, tint=(0.9, 1.0, 1.15)),
+        PaintingScene(208.5, "m_baltic_storm", (384, 672, 1344), (384, 760, 1100), fin=0.9, sat=0.55, bright=0.7),
         IcyEurope(213.4, fin=0.9),
         CoverScene(220.3, fin=0.9, width=600, cy=700, sheen_at=221.4),
     ]
@@ -101,7 +114,7 @@ def full():
         TitleCard(82.0, 86.0, "1905", "NORWAY", "A peaceful divorce", y=470),
         TitleCard(86.6, 92.8, "1709", "POLTAVA", "The fall of the Swedish Empire"),
         TitleCard(94.3, 100.6, "THE WOMEN OF SWEDEN", "THE INVISIBLE DEFENSE", "Both the sword and the bread"),
-        YearRoll(105.95, 112.1, past_t=106.1, roll=(108.9, 110.55), now_t=110.76),
+        YearRoll(105.95, 112.1, past_t=106.1, roll=(108.9, 110.55), now_t=110.76, band_mid=0.7),
         DateStamp(112.7, 116.3, "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
         DateStamp(116.6, 122.6, "24 FEBRUARY 2022", "RUSSIA INVADES UKRAINE"),
         DateStamp(124.7, 128.3, "7 MARCH 2024", "SWEDEN JOINS NATO"),
@@ -224,12 +237,12 @@ def reel():
         PaintingScene(49.1, "poltava", (1060, 640, 940), (1020, 630, 860), fin=0.2, regrade=desat),
         PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat),
         Dark(mD(108.75), fin=0.5),
-        NatoMap(mE(111.9) + 0.4, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
+        PaintingScene(mD(110.72), "m_now_stockholm", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85),
+        NatoMap(mE(111.9) + 0.7, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
         CoverScene(72.3, fin=0.7, width=560, cy=800, sheen_at=73.6),
-        PaintingScene(mG(208.5), "charge", (1000, 480, 1152), (1150, 520, 960), fin=0.9, sat=0.4, bright=0.6,
-                      tint=(0.9, 1.0, 1.15)),
+        PaintingScene(mG(208.5), "m_baltic_storm", (384, 672, 1344), (384, 760, 1100), fin=0.9, sat=0.55, bright=0.7),
         IcyEurope(mG(213.4), fin=0.9),
         CoverScene(mG(220.3), fin=0.9, width=600, cy=700, sheen_at=mG(221.4)),
     ]
@@ -244,7 +257,7 @@ def reel():
                                    dict(text="DREAMS", t=mC(45.6), y=820, size=140, gold=True, fin=0.3, sheen=mC(46.0)),
                                    dict(text="OF EMPIRE", t=mC(46.1), y=960, size=96, gold=True, fin=0.3)],
               band_mid=0.8),
-        YearRoll(48.7, mD(112.1), past_t=mD(106.55), roll=(mD(108.9), mD(110.55)), now_t=mD(110.76), band_mid=0.55),
+        YearRoll(48.7, mD(112.1), past_t=mD(106.55), roll=(mD(108.9), mD(110.55)), now_t=mD(110.76), band_mid=0.7),
         DateStamp(mE(112.7), mE(116.3), "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
         DateStamp(mE(116.6), mE(122.6), "24 FEBRUARY 2022", "RUSSIA INVADES UKRAINE"),
         DateStamp(mE(124.7), mE(126.3), "7 MARCH 2024", "SWEDEN JOINS NATO"),

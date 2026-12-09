@@ -16,6 +16,7 @@ No video editor is involved.
 ## Pipeline
 
 ```sh
+python3 src/genimages.py MODEL_DIR RealESRGAN_x2.pth   # modern-day images (already committed in assets/images/modern)
 python3 src/transcribe.py /path/to/whisper-small   # build/transcript.json (needs faster-whisper; already committed)
 python3 src/align.py                                # build/words.json: script words with word timings (committed)
 python3 src/audio.py reel                           # build/audio_reel.wav: edited voice, score, master at -14 LUFS
@@ -35,6 +36,7 @@ Requirements: Python 3 with numpy, scipy, Pillow, shapely; ffmpeg with libx264.
 - `src/timeline.py`: both cuts: voice segments, scenes, titles, weather, flashes and music cues
 - `src/scenes.py`, `src/maps.py`, `src/fx.py`, `src/overlays.py`, `src/captions.py`: the visual layers
 - `src/render.py`: frame compositor; it pipes raw frames into ffmpeg from parallel workers
+- `src/genimages.py`: one image per modern-day narration line (SDXL on CPU in bfloat16, then 2× upscale)
 - `src/audio.py`: voice edit, synthesized score (pads, drums, hits, wind, reverb), ducking, loudness and limiter
 
 ## Asset credits
@@ -42,3 +44,7 @@ Requirements: Python 3 with numpy, scipy, Pillow, shapely; ffmpeg with libx264.
 - Fonts: Cinzel, Cormorant and EB Garamond, all under the SIL Open Font License (`assets/fonts/OFL.txt`)
 - Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain. Crimea is drawn as part of Ukraine.
 - Paintings, book cover and narration: supplied by the author
+- Modern-day images (`assets/images/modern/`): generated for this video by `src/genimages.py` with
+  [RealVisXL V5.0 Lightning](https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning) (CreativeML Open RAIL++-M)
+  and upscaled with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause).
+  Each prompt in the script illustrates one line of the narration.

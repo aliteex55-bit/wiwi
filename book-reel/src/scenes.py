@@ -21,12 +21,19 @@ PAINTINGS = {
     "women": "women_home_front.jpg",
     "cover": "book_cover.jpg",
 }
+# Modern-day images (src/genimages.py): stored already upscaled 2x (1536x2688), so they load at scale 1
+# and PaintingScene key frames are given in their native 768x1344 pixels, like the paintings' originals.
+MODERN = ["now_stockholm", "parliament_storm", "metro_crowd", "suburb_blocks", "police_lights", "divided_square",
+          "cracked_street", "arctic_soldiers", "together", "fighter_jet", "home_front", "baltic_storm"]
+for _k in MODERN:
+    PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
 _P = {}
 
 
 def painting(key):
     if key not in _P:
-        _P[key] = fx.load_painting(PAINTINGS[key], scale=2.0)
+        name, scale = PAINTINGS[key] if isinstance(PAINTINGS[key], tuple) else (PAINTINGS[key], 2.0)
+        _P[key] = fx.load_painting(name, scale=scale)
     return _P[key]
 
 
