@@ -7,8 +7,8 @@ Two cuts are defined in `src/timeline.py`:
 
 | version | length | use |
 |---------|--------|-----|
-| `reel`  | 1:41   | Instagram Reel (stays under the 3-minute limit for recommendations to non-followers) |
-| `full`  | 3:48   | the whole narration (Instagram for followers, YouTube, Facebook) |
+| `full`  | 3:48   | the whole narration, uncut: the main video |
+| `reel`  | 1:41   | optional short cut, under the 3-minute limit for recommendations to non-followers |
 
 Everything is generated in code: the Ken Burns moves, maps, snow, captions and the music score.
 No video editor is involved.

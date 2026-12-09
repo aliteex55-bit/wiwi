@@ -2,21 +2,18 @@
 
 ## Filerna
 
-| fil | längd | används till |
-|-----|-------|--------------|
-| `reel.mp4` | 1:41 | **Instagram Reel** (den här ska du lägga upp) |
-| `full.mp4` | 3:48 | hela berättelsen: YouTube, Facebook, eller Instagram |
+| fil | längd | innehåll |
+|-----|-------|----------|
+| `full.mp4` | 3:47 | **hela ljudfilen**, från början till slut. Det här är huvudvideon. |
 | `reel_cover.jpg` | bild | omslagsbild för Reelen |
+| `reel.mp4` | 1:41 | extra: en kortad version (frivillig, se nedan) |
 
-Varför två versioner? Instagram visar bara Reels på högst 3 minuter för personer som inte redan följer dig.
-Den korta versionen kan därför nå nya läsare. Den långa når bara dina följare på Instagram.
+## Lägg upp videon som Reel
 
-## Lägg upp Reelen
-
-1. Få över `reel.mp4` och `reel_cover.jpg` till telefonen. Skickar du dem på WhatsApp, välj **Dokument**
+1. Få över `full.mp4` och `reel_cover.jpg` till telefonen. Skickar du dem på WhatsApp, välj **Dokument**
    och inte Galleri, annars blir kvaliteten sämre.
 2. Spara dem i telefonens galleri.
-3. Öppna Instagram, tryck på **+** och välj **Reel**. Välj `reel.mp4`.
+3. Öppna Instagram, tryck på **+** och välj **Reel**. Välj `full.mp4`.
 4. **Lägg inte till någon musik eller något ljud.** Berättarrösten och musiken finns redan i videon.
    Texten finns också redan i bild.
 5. Tryck **Nästa**. Tryck på omslaget (**Redigera omslag**), välj **Lägg till från kamerarullen**
@@ -32,3 +29,8 @@ Den korta versionen kan därför nå nya läsare. Den långa når bara dina föl
 7. Tryck **Dela**.
 
 Tips: skriv "Länk i bio" bara om profilen har en länk till boken.
+
+## Bra att veta
+
+Instagram visar Reels som är längre än 3 minuter bara för dem som redan följer dig. Vill du även nå nya läsare
+kan du senare lägga upp `reel.mp4` (1:41), som en andra Reel eller som en Story.
