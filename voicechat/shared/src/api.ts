@@ -62,6 +62,8 @@ export interface InviteSummary {
 export interface CreateInviteResponse {
   /** Shown once; the server stores only a hash. */
   code: string;
+  /** The link to send, built from the server's PUBLIC_URL (the address friends use, not necessarily this page's). */
+  link: string;
   invite: InviteSummary;
 }
 

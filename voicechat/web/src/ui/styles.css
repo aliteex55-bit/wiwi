@@ -160,6 +160,14 @@ label.inline select {
   color: var(--danger);
   margin: 0;
 }
+.notice {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  color: var(--warn);
+}
 .pad {
   padding: 8px 12px;
 }

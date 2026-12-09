@@ -1,23 +1,14 @@
-import { buildApp } from './app';
 import { printFirstRunInvite } from './bootstrap';
 import { loadConfig } from './config';
-import { openDatabase } from './db/connection';
-import { deleteExpiredSessions } from './db/sessions';
+import { startServer } from './start';
 
 async function main() {
   const config = loadConfig();
-  const db = await openDatabase(config.DATABASE_PATH);
-  const app = await buildApp({ config, db, logger: true, syncVoicePresence: true });
-
-  await app.listen({ host: config.HOST, port: config.PORT });
-  await printFirstRunInvite(db, config);
-
-  const cleanup = setInterval(() => void deleteExpiredSessions(db), 60 * 60 * 1000);
+  const server = await startServer(config);
+  if (server.firstRunInvite) printFirstRunInvite(server.firstRunInvite.link);
 
   const shutdown = async () => {
-    clearInterval(cleanup);
-    await app.close();
-    await db.destroy();
+    await server.close();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);

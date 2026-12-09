@@ -72,6 +72,12 @@ export function SignupPage({ code }: { code: string }) {
     <div className="center-screen">
       <form className="card auth-card" onSubmit={submit}>
         <h1>{grantsAdmin ? 'Create the admin account' : 'Create your account'}</h1>
+        {!window.isSecureContext && (
+          <p className="notice small">
+            Voice and screen sharing will not work in a browser at this address. Paste this link into the Voicechat app
+            instead (under "Join friends").
+          </p>
+        )}
         <label>
           Username
           <input value={form.username} onChange={update('username')} autoComplete="username" autoFocus required />

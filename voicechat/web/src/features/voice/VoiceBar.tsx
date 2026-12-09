@@ -20,9 +20,11 @@ export function VoiceBar() {
   const roomName = useRooms((s) => s.rooms.find((r) => r.id === roomId)?.name);
   const [settings, setSettings] = useState(false);
   const inCall = status !== 'idle';
-  const audioNote = { system: 'with system audio', tab: 'audio: browser tabs only', none: 'no audio in this browser' }[
-    platform.screenShareAudio()
-  ];
+  const audioNote = {
+    system: 'with system audio',
+    tab: 'audio: browser tabs only',
+    none: platform.name === 'electron' ? 'without sound on this system' : 'no audio in this browser',
+  }[platform.screenShareAudio()];
 
   return (
     <>

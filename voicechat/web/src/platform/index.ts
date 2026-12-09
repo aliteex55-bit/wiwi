@@ -3,7 +3,7 @@ import type { Platform } from './types';
 
 export type { Platform } from './types';
 
-// The desktop app will expose its implementation through its preload script; until then, browser only.
+// The desktop app exposes its implementation through its preload script (desktop/src/preload/index.ts).
 declare global {
   interface Window {
     voicechatDesktop?: { platform: Platform };

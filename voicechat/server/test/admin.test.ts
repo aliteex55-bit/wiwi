@@ -31,7 +31,8 @@ describe('invite management', () => {
       payload: { expiresInHours: 2, maxUses: 3 },
     });
     expect(created.statusCode).toBe(201);
-    const { code, invite } = created.json();
+    const { code, link, invite } = created.json();
+    expect(link).toBe(`http://localhost:8080/invite/${code}`); // built from PUBLIC_URL, the address friends use
     expect(invite).toMatchObject({ maxUses: 3, useCount: 0, revoked: false, grantsAdmin: false });
     expect(invite.expiresAt - invite.createdAt).toBe(2 * 3600_000);
 

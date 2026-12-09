@@ -1,0 +1,32 @@
+{
+  "name": "@voicechat/desktop",
+  "productName": "Voicechat",
+  "version": "0.1.0",
+  "description": "Voicechat desktop app: join friends or host on this PC",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "tsup",
+    "start": "npm run build && electron .",
+    "dist": "node scripts/package.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@voicechat/server": "*",
+    "@voicechat/shared": "*",
+    "electron": "45.6.2",
+    "electron-builder": "^26.18.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "config": {
+    "livekitVersion": "1.13.11"
+  }
+}

@@ -3,10 +3,62 @@
 A private voice, chat and screen-share app for a small group of friends: invite-only accounts, rooms with a
 text channel and a voice channel, and screen sharing with audio where the platform allows it.
 
-Web app (React + Vite) and server (Node + Fastify, SQLite) in TypeScript. Voice, video and screen sharing run
-on a self-hosted [LiveKit](https://livekit.io) server.
+A desktop app for Windows and macOS (Electron), a web app (React + Vite) and a server (Node + Fastify,
+SQLite), all in TypeScript. Voice, video and screen sharing run on a self-hosted [LiveKit](https://livekit.io)
+server.
 
-## Run it
+## Desktop app (start here)
+
+No terminal needed. One person **hosts** (the server runs inside their Voicechat app); everyone else
+**joins** with an invite link.
+
+**1. Get the installers.** On this repository's GitHub page, open **Releases** (right-hand side) and download:
+
+| Computer                     | File                                |
+| ---------------------------- | ----------------------------------- |
+| Windows 10 or 11             | `Voicechat-Setup-<version>.exe`     |
+| Mac with Apple Silicon (M1+) | `Voicechat-<version>-mac-arm64.dmg` |
+| Mac with Intel               | `Voicechat-<version>-mac-x64.dmg`   |
+
+The repository is private, so friends can't download from it: send them the file (for example through a
+cloud drive link). The installers are built automatically by GitHub Actions on every change (see
+`.github/workflows/voicechat-desktop.yml`).
+
+**2. Install.** The app is not signed with paid Microsoft or Apple certificates, so each system warns once:
+
+- **Windows:** "Windows protected your PC" → **More info** → **Run anyway**. It installs and opens.
+- **Mac:** open the .dmg, drag Voicechat into Applications and open it. macOS says it can't check the app:
+  open **System Settings → Privacy & Security**, scroll down, click **Open Anyway**.
+
+**3. Host (one person).** Click **Start hosting**. The first time, Voicechat opens a page to create your
+admin account. Then **Admin → Rooms** to make a room and **Admin → Invites → Create invite link**.
+
+- Windows asks whether Voicechat and livekit-server may use the network: click **Allow**.
+- Voicechat asks your router to let friends in (UPnP). The hosting screen (menu **Voicechat → Hosting on
+  this PC**) says whether that worked. If not, it lists the ports to forward in your router's settings:
+  TCP 8080, 7880, 7881 and UDP 7882 to your PC. Until then, only people on your Wi-Fi can join.
+- Keep Voicechat open while friends are talking; closing it stops the server. Next time you open it, it
+  starts hosting again by itself.
+
+**4. Join (everyone else).** Open Voicechat, paste the invite link under **Join friends**, click **Join**.
+The app restarts once (to allow the microphone for that address) and opens the sign-up page.
+
+**Screen sharing** in the app opens Voicechat's own picker (screens and windows). On Windows you can tick
+_Also share my computer's sound_; the voice chat is part of that sound, so use headphones. Macs share
+picture only. The first share on a Mac asks for **Screen Recording** permission in System Settings; turn it
+on, then quit and reopen Voicechat.
+
+**Where things are stored.** Accounts, rooms and messages of a hosted server live on the host's PC:
+`%APPDATA%\Voicechat\host` on Windows, `~/Library/Application Support/Voicechat/host` on a Mac
+(`voicechat.db` plus logs). Back up `voicechat.db` to keep your history.
+
+**Limits.** Friends can talk only while the host's Voicechat is open. Hosting from home needs an internet
+connection with its own public IPv4 address (the hosting screen tells you if your provider shares one).
+Each person watching a screen share receives it from the host's connection, so a slow upload limits
+quality. For an always-on server, see [Hosting it for friends](#hosting-it-for-friends) (Docker on a rented
+server); the desktop app can join that too (paste its address).
+
+## Run it with Docker
 
 You need **Docker** (Docker Desktop on Windows and macOS) and **Node.js 22 or newer** (only for the one-time
 setup script).
@@ -155,12 +207,24 @@ npm run dev                 # LiveKit in Docker, server and web app with hot rel
 
 Open <http://localhost:5173>. The admin link is printed in the `[server]` lines. Other commands:
 
-| Command             | Does                                              |
-| ------------------- | ------------------------------------------------- |
-| `npm test`          | server tests (auth, invites, permissions, voice)  |
-| `npm run typecheck` | TypeScript across all three packages              |
-| `npm run format`    | Prettier                                          |
-| `npm run build`     | production build of the web app and server bundle |
+| Command             | Does                                                                |
+| ------------------- | ------------------------------------------------------------------- |
+| `npm test`          | server tests (auth, invites, permissions, voice) and desktop tests  |
+| `npm run typecheck` | TypeScript across all packages                                      |
+| `npm run format`    | Prettier                                                            |
+| `npm run build`     | production build of the web app and server bundle                   |
+| `npm run desktop`   | builds the web app and runs the desktop app from source (see below) |
+
+**Desktop app from source.** Electron's binary is not downloaded by `npm install` (install scripts are
+off): run `node node_modules/electron/install.js` once. Hosting needs LiveKit's server program:
+`node desktop/scripts/fetch-livekit.mjs` on Windows or Linux; on a Mac, `brew install livekit` and set
+`VOICECHAT_LIVEKIT_BIN=$(which livekit-server)`. To try hosting and joining on one PC, start a second copy
+with its own profile: `VOICECHAT_USER_DATA=/tmp/vc-friend npm start -w desktop`.
+
+**Installers** are built by GitHub Actions (`.github/workflows/voicechat-desktop.yml`) on Windows and macOS
+runners and published as a release. Locally: `node desktop/scripts/package.mjs --platform win|mac|linux
+--arch x64|arm64` on that platform (macOS also needs `--livekit` from `desktop/scripts/build-livekit-mac.sh`,
+since LiveKit publishes no macOS download).
 
 ## Configuration
 
@@ -185,6 +249,14 @@ voicechat/
 ├─ Dockerfile             builds web app + server bundle into one small image
 ├─ scripts/               init-env.mjs (secrets), dev.mjs (hot-reload dev mode)
 ├─ shared/                types and zod schemas shared by server and web: API, WebSocket messages, voice
+├─ desktop/               the Electron app (see below)
+│  ├─ src/main/           window, start and hosting screens, permissions, screen picker
+│  │  └─ host/            hosting: runs LiveKit and the server, UPnP router client, LAN/public addresses
+│  ├─ src/worker/         the server, run as an Electron utility process when hosting
+│  ├─ src/preload/        the bridge pages get: the launcher API for the app's own screens, the
+│  │                      platform layer for the web app
+│  ├─ src/renderer/       the app's own screens (start, hosting status, screen picker)
+│  └─ scripts/            fetch/build LiveKit, package installers (electron-builder)
 ├─ server/src/
 │  ├─ config.ts           reads .env; refuses to start with a missing or short secret
 │  ├─ db/                 Kysely + SQLite: migrations and one module per table group
@@ -251,15 +323,33 @@ await bus.call(2, 'ping');
 The voice token already grants data publishing. A future "data only" join (no microphone) is one more
 grant shape in `livekit/tokens.ts`.
 
-**Desktop app (Electron).** The web app has no browser-only code outside `web/src/platform/`.
-The interface there (`types.ts`) describes what the desktop app will provide:
-its own screen/window picker built from `desktopCapturer`, and the main process answering the
-same `getDisplayMedia` call through `session.setDisplayMediaRequestHandler` (with `audio: 'loopback'`
-for system audio on Windows; as of Electron 45 loopback capture is Windows-only). Remote control of
-each other's PCs, with per-session consent, would use the data bus's request/response calls for the
-consent step.
+**Desktop app.** The window shows the same web app, loaded from the server (a friend's or the one this
+PC hosts), so there is one UI. The web app's only desktop-specific code is `web/src/platform/`; the desktop
+side answers the web app's ordinary `getDisplayMedia` call with its own picker
+(`session.setDisplayMediaRequestHandler`, `audio: 'loopback'` on Windows; as of Electron 45 loopback is
+Windows-only). Hosted servers are plain `http://` on a home IP, where Chromium normally refuses the
+microphone; the app trusts exactly the servers the person chose to join
+(`--unsafely-treat-insecure-origin-as-secure`, set at launch, hence the one restart). Permissions are
+granted only to the server currently shown. Remote control of each other's PCs, with per-session consent,
+would use the data bus's request/response calls for the consent step and Electron for input.
 
 ## Troubleshooting
+
+Desktop app:
+
+- **Friends can't connect to my hosted server.** Open **Voicechat → Hosting on this PC**. If the router
+  didn't open the ports, forward them by hand (the screen lists them). If it says your provider shares
+  your internet address, hosting from home can't work for friends outside; use a rented server instead.
+  Also check that Windows' firewall allowed Voicechat and livekit-server (Windows Security → Firewall →
+  Allow an app through firewall; tick Private and Public).
+- **"Couldn't reach …" when joining.** The host's Voicechat must be open and hosting. Ask for a fresh
+  invite link if the host's address changed (home internet addresses change now and then).
+- **Screen share shows nothing on a Mac.** Allow Voicechat under System Settings → Privacy & Security →
+  Screen Recording, then quit and reopen it.
+- **Logs** for a hosted server: `livekit.log` and `server.log` next to `voicechat.db` (see _Where things
+  are stored_ above).
+
+Docker and browser:
 
 - **Joined voice but can't hear anyone / "Lost the connection to voice."** LiveKit is telling browsers
   the wrong address. On one computer `LIVEKIT_NODE_IP=127.0.0.1` is right; across devices it must be

@@ -5,16 +5,18 @@
   "workspaces": [
     "shared",
     "server",
-    "web"
+    "web",
+    "desktop"
   ],
   "scripts": {
     "init-env": "node scripts/init-env.mjs",
     "dev": "node scripts/dev.mjs",
     "build": "npm run build -w web && npm run build -w server",
-    "test": "npm test -w server && npm test -w web",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
+    "test": "npm test -w server && npm test -w web && npm test -w desktop",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web && npm run typecheck -w desktop",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "desktop": "npm run build -w web && npm start -w desktop"
   },
   "engines": {
     "node": ">=22"

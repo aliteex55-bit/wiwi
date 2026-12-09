@@ -105,7 +105,7 @@ function micError(error: unknown): string {
 function shareError(error: unknown): string | null {
   const name = (error as { name?: string })?.name;
   // Closing the picker without choosing is not an error worth showing.
-  if (name === 'NotAllowedError' || name === 'AbortError') return null;
+  if (name === 'NotAllowedError') return null;
   if (name === 'NotSupportedError') return 'This browser cannot share the screen.';
   return `Could not share the screen: ${(error as Error)?.message ?? error}`;
 }
@@ -435,7 +435,10 @@ class VoiceController {
       .on(RoomEvent.ActiveDeviceChanged, () => void this.refreshDevices())
       .on(RoomEvent.MediaDevicesChanged, () => void this.refreshDevices())
       .on(RoomEvent.AudioPlaybackStatusChanged, emit)
-      .on(RoomEvent.MediaDevicesError, (error) => useVoice.setState({ error: micError(error) }))
+      // Screen-share failures arrive here too (without a kind); toggleScreenShare reports those itself.
+      .on(RoomEvent.MediaDevicesError, (error, kind) => {
+        if (kind === 'audioinput') useVoice.setState({ error: micError(error) });
+      })
       .on(RoomEvent.ConnectionStateChanged, (state) => {
         if (this.room !== room) return;
         if (state === ConnectionState.Reconnecting || state === ConnectionState.SignalReconnecting) {

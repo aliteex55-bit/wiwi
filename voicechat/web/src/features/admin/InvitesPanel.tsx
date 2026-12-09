@@ -34,8 +34,8 @@ export function InvitesPanel({ rooms }: { rooms: AdminRoom[] }) {
     setError(null);
     try {
       const roomIds = rooms.filter((r) => !skipped.has(r.id)).map((r) => r.id);
-      const { code } = await api.admin.createInvite({ expiresInHours: hours, maxUses: uses, roomIds });
-      setLink(`${location.origin}/invite/${code}`);
+      const created = await api.admin.createInvite({ expiresInHours: hours, maxUses: uses, roomIds });
+      setLink(created.link);
       setCopied(false);
       refresh();
     } catch (err) {
@@ -107,7 +107,10 @@ export function InvitesPanel({ rooms }: { rooms: AdminRoom[] }) {
 
       {link && (
         <div className="invite-link">
-          <p className="small muted">Send this link to your friend. It is shown only once.</p>
+          <p className="small muted">
+            Send this link to your friend. It is shown only once.
+            {window.voicechatDesktop && ' They paste it into their Voicechat app under "Join friends".'}
+          </p>
           <div className="row gap">
             <input readOnly value={link} onFocus={(e) => e.target.select()} data-testid="invite-link" />
             <button onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>

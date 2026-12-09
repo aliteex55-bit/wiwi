@@ -1,11 +1,12 @@
 import { createInviteRequest } from '@voicechat/shared';
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../app';
+import { inviteLink } from '../bootstrap';
 import { createInvite, listInvites, revokeInvite, toInviteSummary } from '../db/invites';
 import { listUsers, toPublicUser } from '../db/users';
 import { notFound, parse, parseId, requireAdmin } from '../http';
 
-export function adminRoutes({ db }: AppContext) {
+export function adminRoutes({ db, config }: AppContext) {
   return async function (app: FastifyInstance) {
     app.get('/api/admin/invites', async (request) => {
       requireAdmin(request);
@@ -17,7 +18,7 @@ export function adminRoutes({ db }: AppContext) {
       const body = parse(createInviteRequest, request.body);
       const { code, row, roomIds } = await createInvite(db, { createdBy: admin.id, ...body });
       reply.status(201);
-      return { code, invite: toInviteSummary(row, admin.display_name, roomIds) };
+      return { code, link: inviteLink(config, code), invite: toInviteSummary(row, admin.display_name, roomIds) };
     });
 
     app.delete<{ Params: { id: string } }>('/api/admin/invites/:id', async (request, reply) => {
