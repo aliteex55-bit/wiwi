@@ -4,7 +4,8 @@
 Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12]
 Writes assets/images/modern/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
 Seeds used for the committed images: police_lights 23 (its fake number plates blurred afterwards),
-fighter_jet 23, home_front 13, all others 11.
+fighter_jet 23, home_front 13, iraq_ruins 33, all others 11.
+The Iraq street shows a family walking away from the camera through rubble: no casualties.
 The scenes for crime and suburbs show places and objects only, never people.
 """
 import sys

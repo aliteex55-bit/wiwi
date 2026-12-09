@@ -189,7 +189,8 @@ def full():
     D = 227.5
     scenes = [
         Night(0.0, fin=0.0, aurora=0.7),
-        EmberScene(11.6, key="charge", k0=(1800, 350, 430), k1=(1760, 370, 360), fin=0.10),
+        EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
+                   tint=(1.12, 0.95, 0.8), fog=0.22),
         FlagScene(17.3, fin=0.9),
         CoverScene(23.2, fin=0.9, sheen_at=24.7, width=600, cy=810),
         EmberScene(33.6, key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
@@ -355,7 +356,8 @@ def reel():
     desat = (47.3, 50.6, 0.0, 0.45)
     scenes = [
         Night(0.0, fin=0.0, aurora=0.7),
-        EmberScene(mB(11.6), key="charge", k0=(1800, 350, 430), k1=(1760, 370, 360), fin=0.10),
+        EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
+                   tint=(1.12, 0.95, 0.8), fog=0.22),
         FlagScene(mB(17.3), fin=0.9),
         CoverScene(mC(23.2), fin=0.9, sheen_at=mC(24.7), width=600, cy=810),
         EmberScene(mC(33.6), key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
