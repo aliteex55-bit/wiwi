@@ -46,8 +46,21 @@ export function VoicePanel({ roomId }: { roomId: number }) {
         </button>
       )}
       {here && status === 'connecting' && <p className="muted small">Connecting…</p>}
+      {!here && rows.some((p) => p.screenSharing) && <p className="muted small">Join voice to watch screen shares.</p>}
       {error && (connectedRoom === roomId || connectedRoom === null) && <p className="error small">{error}</p>}
     </div>
+  );
+}
+
+function WatchButton({ identity }: { identity: string }) {
+  const watching = useVoice((s) => s.shares.find((x) => x.identity === identity)?.watching ?? false);
+  return (
+    <button
+      className={`watch-button small ${watching ? '' : 'primary'}`}
+      onClick={() => (watching ? voice.stopWatching(identity) : voice.watch(identity))}
+    >
+      {watching ? 'Stop watching' : 'Watch screen'}
+    </button>
   );
 }
 
@@ -94,6 +107,7 @@ function ParticipantRow({ p, name, live }: { p: ParticipantView; name: string; l
           </span>
         )}
       </button>
+      {live && p.screenSharing && !p.isLocal && <WatchButton identity={p.identity} />}
       {open && adjustable && (
         <div className="volume-popover">
           <input

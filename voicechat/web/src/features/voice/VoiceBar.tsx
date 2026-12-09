@@ -1,15 +1,28 @@
 import { useState } from 'react';
+import { platform } from '../../platform';
 import { useVoice, voice } from '../../voice/controller';
 import { useRooms } from '../../stores/rooms';
-import { HeadphonesIcon, HeadphonesOffIcon, LeaveIcon, MicIcon, MicOffIcon, SettingsIcon } from '../../ui/Icons';
+import {
+  HeadphonesIcon,
+  HeadphonesOffIcon,
+  LeaveIcon,
+  MicIcon,
+  MicOffIcon,
+  ScreenIcon,
+  ScreenOffIcon,
+  SettingsIcon,
+} from '../../ui/Icons';
 import { VoiceSettings } from './VoiceSettings';
 
 /** The always-visible controls for the call you are in, at the bottom of the room list. */
 export function VoiceBar() {
-  const { status, roomId, micEnabled, deafened, audioBlocked } = useVoice();
+  const { status, roomId, micEnabled, deafened, audioBlocked, sharing } = useVoice();
   const roomName = useRooms((s) => s.rooms.find((r) => r.id === roomId)?.name);
   const [settings, setSettings] = useState(false);
   const inCall = status !== 'idle';
+  const audioNote = { system: 'with system audio', tab: 'audio: browser tabs only', none: 'no audio in this browser' }[
+    platform.screenShareAudio()
+  ];
 
   return (
     <>
@@ -35,6 +48,11 @@ export function VoiceBar() {
               <LeaveIcon />
             </button>
           </div>
+          {sharing && (
+            <div className="sharing-note small">
+              <ScreenIcon /> You are sharing your screen
+            </div>
+          )}
           {audioBlocked && (
             <button className="small audio-blocked" onClick={() => void voice.unblockAudio()}>
               The browser paused audio. Click to hear the call.
@@ -62,6 +80,16 @@ export function VoiceBar() {
           aria-pressed={deafened}
         >
           {deafened ? <HeadphonesOffIcon /> : <HeadphonesIcon />}
+        </button>
+        <button
+          className={`icon-button ${sharing ? 'live' : ''}`}
+          onClick={() => void voice.toggleScreenShare()}
+          disabled={status !== 'connected' || !platform.canShareScreen()}
+          title={sharing ? 'Stop sharing' : `Share your screen (${audioNote})`}
+          aria-label={sharing ? 'Stop sharing' : 'Share screen'}
+          aria-pressed={sharing}
+        >
+          {sharing ? <ScreenOffIcon /> : <ScreenIcon />}
         </button>
         <button
           className="icon-button"

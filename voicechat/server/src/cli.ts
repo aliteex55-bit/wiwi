@@ -7,7 +7,7 @@ import { createInvite } from './db/invites';
 const usage = `Usage:
   create-invite [--hours 72] [--uses 1] [--admin]   Print a new invite link.
 
-In Docker:  docker compose exec server node dist/cli.js create-invite --admin
+In Docker:  docker compose exec server node server/dist/cli.js create-invite --admin
 Locally:    npm run cli -w server -- create-invite`;
 
 async function main() {

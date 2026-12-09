@@ -65,6 +65,17 @@ export function VoiceSettings({ onClose }: { onClose: () => void }) {
         />
       </label>
 
+      <label>
+        When I share my screen, favour
+        <select
+          value={prefs.shareMode}
+          onChange={(e) => usePreferences.setState({ shareMode: e.target.value as 'motion' | 'detail' })}
+        >
+          <option value="motion">Smooth motion: games and video (1080p, 30 fps)</option>
+          <option value="detail">Sharp detail: text and code (1080p, 15 fps)</option>
+        </select>
+      </label>
+
       <p className="muted small">
         Echo cancellation and noise suppression are on. Use headphones when testing two windows on one computer.
       </p>

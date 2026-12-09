@@ -116,6 +116,31 @@ describe('WebSocket chat', () => {
     ws.close();
   });
 
+  it('tells room members when a newcomer joins their room through an invite', async () => {
+    const admin = await signUp(t, { admin: true });
+    const room = await createRoomAs(t, admin.cookie, 'Lobby');
+    const ws = await connectWs(host, admin.cookie);
+    await ws.next((m) => m.type === 'hello');
+    const invite = await t.app.inject({
+      method: 'POST',
+      url: '/api/admin/invites',
+      headers: { cookie: admin.cookie },
+      payload: { roomIds: [room.id] },
+    });
+    await t.app.inject({
+      method: 'POST',
+      url: '/api/auth/signup',
+      payload: {
+        inviteCode: invite.json().code,
+        username: 'newbie',
+        displayName: 'Newbie',
+        password: 'correct horse battery',
+      },
+    });
+    await ws.next((m) => m.type === 'rooms.changed');
+    ws.close();
+  });
+
   it('tells everyone when someone comes online and goes offline', async () => {
     const alice = await signUp(t);
     const bob = await signUp(t);

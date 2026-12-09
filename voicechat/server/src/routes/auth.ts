@@ -4,6 +4,7 @@ import type { AppContext } from '../app';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '../auth/passwords';
 import { consumeInvite, findUsableInvite, joinInviteRooms } from '../db/invites';
 import { createSession, deleteSession } from '../db/sessions';
+import { listRoomsForUser } from '../db/rooms';
 import { findUserByUsername, insertUser, toPublicUser } from '../db/users';
 import { HttpError, clearSessionCookie, parse, requireUser, setSessionCookie } from '../http';
 
@@ -52,6 +53,9 @@ export function authRoutes({ db, config, authRateLimit, hub }: AppContext) {
           throw error;
         }
       });
+
+      // People already in the rooms the invite named should see the newcomer in their member lists.
+      for (const room of await listRoomsForUser(db, user.id)) await hub.sendToRoom(room.id, { type: 'rooms.changed' });
 
       const token = await createSession(db, user.id, config.SESSION_TTL_DAYS);
       setSessionCookie(reply, request, token, config.SESSION_TTL_DAYS);

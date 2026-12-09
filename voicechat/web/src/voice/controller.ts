@@ -7,13 +7,16 @@ import {
   type RemoteParticipant,
   type RemoteTrack,
   type RemoteTrackPublication,
+  type RemoteVideoTrack,
   Room,
   RoomEvent,
+  ScreenSharePresets,
   Track,
   supportsAudioOutputSelection,
 } from 'livekit-client';
 import { create } from 'zustand';
 import { api } from '../api/client';
+import { platform } from '../platform';
 import { RoomDataBus } from './dataBus';
 import { usePreferences, volumeFor } from './preferences';
 
@@ -31,6 +34,16 @@ export interface ParticipantView {
   quality: 'excellent' | 'good' | 'poor' | 'lost' | 'unknown';
 }
 
+export interface ScreenShareView {
+  identity: string;
+  userId: number | null;
+  name: string;
+  hasAudio: boolean;
+  watching: boolean;
+  /** Present once the video is being received (only while watching). */
+  track: RemoteVideoTrack | null;
+}
+
 export interface DeviceList {
   audioinput: MediaDeviceInfo[];
   audiooutput: MediaDeviceInfo[];
@@ -45,6 +58,10 @@ export interface VoiceState {
   /** The browser blocked audio playback until the user clicks something. */
   audioBlocked: boolean;
   participants: ParticipantView[];
+  /** Other people's screen shares in this call. */
+  shares: ScreenShareView[];
+  /** Whether you are sharing your own screen. */
+  sharing: boolean;
   devices: DeviceList;
   /** The device each kind is actually using right now, when connected. */
   activeDevices: { audioinput?: string; audiooutput?: string };
@@ -59,6 +76,8 @@ export const useVoice = create<VoiceState>(() => ({
   deafened: false,
   audioBlocked: false,
   participants: [],
+  shares: [],
+  sharing: false,
   devices: { audioinput: [], audiooutput: [] },
   activeDevices: {},
   canSelectOutput: supportsAudioOutputSelection(),
@@ -81,6 +100,14 @@ function micError(error: unknown): string {
     return 'No microphone found. Plug one in or pick another in voice settings.';
   if (name === 'NotReadableError') return 'The microphone is in use by another app or could not be opened.';
   return `Could not start the microphone: ${(error as Error)?.message ?? error}`;
+}
+
+function shareError(error: unknown): string | null {
+  const name = (error as { name?: string })?.name;
+  // Closing the picker without choosing is not an error worth showing.
+  if (name === 'NotAllowedError' || name === 'AbortError') return null;
+  if (name === 'NotSupportedError') return 'This browser cannot share the screen.';
+  return `Could not share the screen: ${(error as Error)?.message ?? error}`;
 }
 
 /**
@@ -156,10 +183,61 @@ class VoiceController {
       status: 'idle',
       roomId: null,
       participants: [],
+      shares: [],
+      sharing: false,
       micEnabled: false,
       deafened: false,
       audioBlocked: false,
     });
+  }
+
+  async toggleScreenShare() {
+    const room = this.room;
+    if (!room) return;
+    if (room.localParticipant.isScreenShareEnabled) {
+      await room.localParticipant.setScreenShareEnabled(false);
+      return this.emit();
+    }
+    if (!platform.canShareScreen()) {
+      useVoice.setState({ error: 'This browser cannot share the screen.' });
+      return;
+    }
+    if (!(await platform.prepareScreenShare())) return;
+
+    const { shareMode } = usePreferences.getState();
+    const preset = shareMode === 'detail' ? ScreenSharePresets.h1080fps15 : ScreenSharePresets.h1080fps30;
+    try {
+      await room.localParticipant.setScreenShareEnabled(
+        true,
+        {
+          audio: platform.screenShareAudio() !== 'none',
+          systemAudio: 'include',
+          selfBrowserSurface: 'exclude',
+          surfaceSwitching: 'include',
+          // Keep your own copy of a shared tab audible to you while others hear it too.
+          suppressLocalAudioPlayback: false,
+          contentHint: shareMode === 'detail' ? 'detail' : 'motion',
+          resolution: preset.resolution,
+        },
+        { screenShareEncoding: preset.encoding },
+      );
+      useVoice.setState({ error: null });
+    } catch (error) {
+      const message = shareError(error);
+      if (message) useVoice.setState({ error: message });
+    }
+    this.emit();
+  }
+
+  /** Starts receiving someone's screen share (video and its audio). */
+  watch(identity: string) {
+    this.watching.add(identity);
+    this.refreshSubscriptions();
+  }
+
+  stopWatching(identity: string) {
+    this.watching.delete(identity);
+    this.refreshSubscriptions();
   }
 
   async toggleMic() {
@@ -337,7 +415,11 @@ class VoiceController {
         track.detach().forEach((el) => el.remove());
         emit();
       })
-      .on(RoomEvent.TrackUnpublished, emit)
+      .on(RoomEvent.TrackUnpublished, (pub, participant) => {
+        // A share that ends is no longer being watched; a new one starts unwatched again.
+        if (pub.source === Track.Source.ScreenShare) this.watching.delete(participant.identity);
+        emit();
+      })
       .on(RoomEvent.TrackMuted, emit)
       .on(RoomEvent.TrackUnmuted, emit)
       .on(RoomEvent.LocalTrackPublished, emit)
@@ -398,8 +480,23 @@ class VoiceController {
       view(room.localParticipant, true),
       ...[...room.remoteParticipants.values()].map((p) => view(p, false)),
     ];
+    const shares: ScreenShareView[] = [];
+    for (const p of room.remoteParticipants.values()) {
+      const video = p.getTrackPublication(Track.Source.ScreenShare);
+      if (!video) continue;
+      shares.push({
+        identity: p.identity,
+        userId: userIdFromIdentity(p.identity),
+        name: p.name || p.identity,
+        hasAudio: !!p.getTrackPublication(Track.Source.ScreenShareAudio),
+        watching: this.watching.has(p.identity),
+        track: video.isSubscribed ? ((video.videoTrack as RemoteVideoTrack | undefined) ?? null) : null,
+      });
+    }
     useVoice.setState({
       participants,
+      shares,
+      sharing: room.localParticipant.isScreenShareEnabled,
       micEnabled: room.localParticipant.isMicrophoneEnabled,
       audioBlocked: !room.canPlaybackAudio,
     });

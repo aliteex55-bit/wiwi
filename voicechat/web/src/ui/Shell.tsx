@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AdminPage } from '../features/admin/AdminPage';
 import { ChatView } from '../features/chat/ChatView';
+import { Stage } from '../features/screenshare/Stage';
 import { MembersList } from '../features/members/MembersList';
 import { RoomList } from '../features/rooms/RoomList';
 import { RoomVoiceList } from '../features/voice/RoomVoiceList';
@@ -61,7 +62,10 @@ export function Shell() {
             <AdminPage />
           </div>
         ) : room ? (
-          <ChatView key={room.id} room={room} />
+          <>
+            <Stage roomId={room.id} />
+            <ChatView key={room.id} room={room} />
+          </>
         ) : (
           <div className="empty-state">
             <h2>Welcome, {user?.displayName}</h2>

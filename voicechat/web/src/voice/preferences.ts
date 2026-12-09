@@ -8,6 +8,8 @@ export interface VoicePreferences {
   volumes: Record<number, number>;
   /** Volume for screen-share audio you are watching, 0–2. */
   streamVolume: number;
+  /** What your own screen shares favour: smooth motion (games, video) or sharp detail (text, code). */
+  shareMode: 'motion' | 'detail';
 }
 
 const KEY = 'voicechat.voice-preferences';
@@ -15,9 +17,9 @@ const KEY = 'voicechat.voice-preferences';
 function load(): VoicePreferences {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    return { volumes: {}, streamVolume: 1, ...saved };
+    return { volumes: {}, streamVolume: 1, shareMode: 'motion', ...saved };
   } catch {
-    return { volumes: {}, streamVolume: 1 };
+    return { volumes: {}, streamVolume: 1, shareMode: 'motion' };
   }
 }
 
