@@ -8,6 +8,8 @@ from common import BUILD
 from captions import Captions
 from fx import Weather
 from overlays import DateStamp, Lines, OpeningCounter, TitleCard, YearRoll
+from flag3d import ClothFlagScene
+from lower3 import Labels
 from scenes import (CoverScene, Dark, EmberScene, FlagScene, IcyEurope, NatoMap, Night, NorwayMap,
                     PaintingScene, SwedenFracture, VikingMap)
 
@@ -154,6 +156,7 @@ class Version:
                 s.t1 = scenes[i + 1].t0 + scenes[i + 1].fin
             else:
                 s.t1 = duration + 1
+            s.clock = f                   # design time -> output time, for motion that must stay even
 
 
 def retime_music(m, f):
@@ -191,7 +194,7 @@ def full():
         Night(0.0, fin=0.0, aurora=0.7),
         EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22),
-        FlagScene(17.3, fin=0.9),
+        ClothFlagScene(17.3, fin=0.9),
         CoverScene(23.2, fin=0.9, sheen_at=24.7, width=600, cy=810),
         EmberScene(33.6, key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
         PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
@@ -255,11 +258,9 @@ def full():
         Lines(138.8, 152.4, [dict(text="FOLKHEMMET", t=139.0, y=330, size=96, gold=True, sheen=139.4),
                              dict(text="The People's Home", t=140.4, y=425, font="cormi", size=54, tracking=0)],
               band_top=0.7),
-        Lines(142.0, 152.4, [dict(text="RAPID DEMOGRAPHIC SHIFTS", t=142.4, y=700, size=56, font="cinzel"),
-                             dict(text="SEGREGATED SUBURBS", t=144.08, y=810, size=56),
-                             dict(text="ESCALATING GANG CRIME", t=144.96, y=920, size=56),
-                             dict(text="DEEP CLASHES OF VALUES", t=147.16, y=1030, size=56),
-                             dict(text="GROWING POLARIZATION", t=149.36, y=1140, size=56)], band_mid=0.55),
+        Labels(142.3, 152.4, [(FRACTURES[0], "RAPID DEMOGRAPHIC SHIFTS"), (FRACTURES[1], "SEGREGATED SUBURBS"),
+                              (FRACTURES[2], "ESCALATING GANG CRIME"), (FRACTURES[3], "DEEP CLASHES OF VALUES"),
+                              (FRACTURES[4], "GROWING POLARIZATION")]),
         Lines(153.9, 165.9, [dict(text="ONE DECISIVE QUESTION", t=154.1, y=330, size=58, font="cinzel", color=(236, 240, 246)),
                              dict(text="INTERNAL COHESION?", t=159.2, y=640, size=66, gold=True),
                              dict(text="INSPIRING LEADERSHIP?", t=161.5, y=760, size=66, gold=True),
@@ -358,7 +359,7 @@ def reel():
         Night(0.0, fin=0.0, aurora=0.7),
         EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22),
-        FlagScene(mB(17.3), fin=0.9),
+        ClothFlagScene(mB(17.3), fin=0.9),
         CoverScene(mC(23.2), fin=0.9, sheen_at=mC(24.7), width=600, cy=810),
         EmberScene(mC(33.6), key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
         PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
