@@ -217,7 +217,8 @@ def full():
         # each fracture of the list cuts to an image of it
         PaintingScene(142.4, "m_metro_crowd", (384, 672, 1344), (384, 672, 1230), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(144.08, "m_suburb_blocks", (384, 672, 1344), (384, 690, 1270), fin=0.1, sat=0.6, bright=0.55),
-        PaintingScene(144.96, "m_police_lights", (384, 620, 1344), (400, 580, 1150), fin=0.1, sat=0.7, bright=0.55),
+        PaintingScene(144.96, "m_police_lights", (384, 672, 1344), (390, 690, 1240), fin=0.1, sat=0.85, bright=0.7,
+                      glow=dict(mask="modern/police_lights_glow.png", color=(70, 120, 255), rate=1.4)),
         PaintingScene(147.16, "m_divided_square", (384, 672, 1344), (384, 672, 1210), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55),
         SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),

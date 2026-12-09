@@ -5,7 +5,7 @@ white and the livery is painted on in code, panel by panel, like vinyl on a real
 
     python3 src/police_car.py base MODEL_DIR [--seeds 41,42,43,44]   # plain white V90 (RealVisXL V5 Lightning)
     python3 src/police_car.py extend MODEL_DIR         # move the frame by SHIFT, outpaint the top and right strips
-    python3 src/police_car.py upscale ESRGAN_X2_PTH    # 2x Real-ESRGAN of the plain frame
+    python3 src/police_car.py upscale ESRGAN_X2_PTH    # 2x Real-ESRGAN -> assets/images/modern/police_lights_43.jpg
     python3 src/police_car.py final                    # decals, plate, light bar and its light at 2x -> the assets
     python3 src/police_car.py livery                   # optional quick look at base resolution
 
@@ -18,7 +18,9 @@ it as strobes, so the picture itself carries the lamps only at a steady medium l
 The livery follows photographs of a 2017 police V90 (front three-quarter view): white car, a few LARGE blocks of
 blue (#0A3A9E) and fluorescent yellow-green (#CDEB10), POLIS on the front door and bonnet, the police arms on the
 rear door, call sign on the front wing, full-width low LED bar. The photographs were reference only; no pixel
-of them is used. The number plate and the call sign are invented.
+of them is used. The number plate and the call sign are invented. Lettering: Liberation Sans Bold (SIL OFL).
+The panel coordinates below belong to seed 43 and its SHIFT; another seed needs them read off again.
+After a rebuild refresh the depth map:  python3 src/depthfx.py build --force m_police_lights
 """
 import sys
 import time
@@ -306,22 +308,20 @@ def quad_pt(q, u, v):
     return tuple(top + (bot - top) * v)
 
 
-def decals(shape, scale, crisp_only=False):
+def decals(shape, scale):
     """The film sheet (multiplied onto the paint), the solid sheet (own shading) and the emission of the lit lenses."""
     film, solid, emit = Sheet(BOX, scale), Sheet(BOX, scale), Sheet(BOX, scale)
-    if not crisp_only:
-        for colour, pts, cut in FILMS:
-            film.poly(pts, colour, cut)
-        for pts in TRIM:
-            solid.poly(pts, tuple(int(c * 0.62) for c in LIME))
+    for colour, pts, cut in FILMS:
+        film.poly(pts, colour, cut)
+    for pts in TRIM:
+        solid.poly(pts, tuple(int(c * 0.62) for c in LIME))
     film.stamp(lettering("POLIS", BLUE, track=0.06), Q_POLIS)
     film.stamp(lettering("POLIS", BLUE, track=0.16), Q_BONNET)
     film.stamp(lettering(CALL_SIGN, BLUE, track=0.03), Q_CALL)
     film.stamp(emblem_art(), Q_ARMS)
     plate = np.asarray(plate_art(), dtype=np.float32) * np.array([0.80, 0.83, 0.86, 1.0], dtype=np.float32)
     solid.stamp(Image.fromarray(plate.astype(np.uint8), "RGBA"), Q_PLATE)
-    if not crisp_only:
-        light_bar(solid, emit)
+    light_bar(solid, emit)
     return film.result(shape), solid.result(shape, soft=0.35), emit.result(shape, soft=0.3)[..., 0]
 
 
@@ -373,17 +373,15 @@ def lights(img, emit, scale):
     streak = blur(13, 120, road) * wet * (0.10 + 1.25 * lum ** 0.75)
     blue = np.array(LED, dtype=np.float32) * LIT
     out = img + (bloom + spill + streak)[..., None] * blue + core[..., None] * np.array([150, 170, 190], np.float32) * LIT
-    glow = np.clip(core + 0.5 * tight / max(tight.max(), 1e-6) + 0.9 * streak, 0, 1)    # lamps and road reflection only
+    # strobe mask: the lamps at full level, the road reflection kept low (the renderer burns high values to white)
+    glow = np.clip(core + 0.5 * tight / max(tight.max(), 1e-6) + np.minimum(0.45 * streak, 0.38), 0, 1)
     return out, glow
 
 
-def paint(img, scale=1, crisp_only=False):
-    """Base photograph (float RGB at scale x 768x1344) -> police car. Returns (image, glow map)."""
-    film, solid, emit = decals(img.shape, scale, crisp_only)
-    out = lay_solid(lay_film(img, film), solid)
-    glow = None
-    if not crisp_only:
-        out, glow = lights(out, emit, scale)
+def paint(img, scale=1):
+    """Plain frame (float RGB, scale x 768x1344) -> police car. Returns (image, strobe mask)."""
+    film, solid, emit = decals(img.shape, scale)
+    out, glow = lights(lay_solid(lay_film(img, film), solid), emit, scale)
     return np.clip(out, 0, 255), glow
 
 
@@ -397,10 +395,12 @@ def cmd_livery(src=None, scale=1, name="livery"):
     print("wrote", WORK / f"{name}.png", flush=True)
 
 
-def cmd_final(name="ext"):
-    """Livery at 2x on the upscaled frame -> assets/images/modern/police_lights.jpg and police_lights_glow.png."""
+def cmd_final():
+    """Livery at 2x on the upscaled plain frame -> assets/images/modern/police_lights.jpg and police_lights_glow.png.
+    Painting after the upscale keeps every edge and letter crisp; a little grain and soft film edges are all the
+    blending the decals need (a low-strength img2img pass would only smear the lettering)."""
     import cv2
-    img = np.asarray(Image.open(WORK / f"{name}_x2.png").convert("RGB"), dtype=np.float32)
+    img = np.asarray(Image.open(OUT / f"police_lights_{SEED}.jpg").convert("RGB"), dtype=np.float32)
     yy = np.arange(img.shape[0], dtype=np.float32)[:, None, None] / 2
     img *= 0.42 + 0.58 * np.clip(yy / 250, 0, 1) ** 0.8          # the outpainted top of the facade falls into the night
     out, glow = paint(img, 2)
@@ -411,11 +411,13 @@ def cmd_final(name="ext"):
     print("wrote", OUT / "police_lights.jpg", "and police_lights_glow.png", flush=True)
 
 
-def cmd_upscale(esr, name):
-    """2x Real-ESRGAN of WORK/<name>.png -> WORK/<name>_x2.png (loader shared with src/genimages.py)."""
+def cmd_upscale(esr):
+    """2x Real-ESRGAN of the plain frame WORK/ext.png -> assets/images/modern/police_lights_<SEED>.jpg (git-ignored
+    variant, the input of `final`; loader shared with src/genimages.py)."""
     from genimages import upscale, upscaler
-    upscale(upscaler(esr), Image.open(WORK / f"{name}.png").convert("RGB")).save(WORK / f"{name}_x2.png")
-    print("wrote", WORK / f"{name}_x2.png", flush=True)
+    out = OUT / f"police_lights_{SEED}.jpg"
+    upscale(upscaler(esr), Image.open(WORK / "ext.png").convert("RGB")).save(out, quality=96, subsampling=0)
+    print("wrote", out, flush=True)
 
 
 def cmd_extend(model_dir, seed=SEED):
@@ -450,34 +452,6 @@ def cmd_extend(model_dir, seed=SEED):
     print("wrote", WORK / "ext.png", flush=True)
 
 
-HARM_PROMPT = ("Swedish police car, white Volvo V90 estate with blue and fluorescent yellow-green reflective "
-               "markings, lit blue light bar on the roof, parked on a wet street at night, apartment blocks, "
-               "cinematic photograph, 35mm film, film grain, realistic")
-HARM_NEG = "people, person, cartoon, painting, illustration, 3d render, lowres, blurry, deformed, oversaturated"
-
-
-def cmd_harmonise(model_dir, strength=0.25, steps=8, name="livery"):
-    """Experiment (not used for the committed image): low-strength SDXL img2img over the painted frame so that
-    film, paint and light share grain and reflections. It softens the lettering, which `final` would redraw."""
-    import torch
-    from diffusers import StableDiffusionXLImg2ImgPipeline
-    torch.set_num_threads(4)
-    pe, npe, ppe, nppe = encode(model_dir, HARM_PROMPT, HARM_NEG)
-    unet, vae, sched = load_unet_vae(model_dir)
-    g = torch.Generator("cpu").manual_seed(SEED)
-    x = torch.from_numpy(np.asarray(Image.open(WORK / f"{name}.png").convert("RGB"), dtype=np.float32) / 127.5 - 1)
-    with torch.no_grad():
-        lat0 = vae.encode(x.permute(2, 0, 1)[None]).latent_dist.sample(g) * vae.config.scaling_factor
-    pipe = StableDiffusionXLImg2ImgPipeline(vae=vae, text_encoder=None, text_encoder_2=None, tokenizer=None,
-                                            tokenizer_2=None, unet=unet, scheduler=sched)
-    with torch.no_grad():
-        lat = pipe(prompt_embeds=pe, negative_prompt_embeds=npe, pooled_prompt_embeds=ppe,
-                   negative_pooled_prompt_embeds=nppe, image=lat0.to(torch.bfloat16), strength=strength,
-                   num_inference_steps=steps, guidance_scale=1.6, generator=g, output_type="latent").images
-    Image.fromarray(decode(vae, lat)).save(WORK / f"{name}_harm.png")
-    print("wrote", WORK / f"{name}_harm.png", flush=True)
-
-
 def main(argv):
     global WORK
     if "--work" in argv:
@@ -497,12 +471,10 @@ def main(argv):
         cmd_extend(argv[1])
     elif cmd == "livery":
         cmd_livery()
-    elif cmd == "harmonise":
-        cmd_harmonise(argv[1], float(argv[2]) if len(argv) > 2 else 0.25)
     elif cmd == "final":
         cmd_final()
     elif cmd == "upscale":
-        cmd_upscale(argv[1], argv[2] if len(argv) > 2 else "ext")
+        cmd_upscale(argv[1])
     else:
         raise SystemExit(__doc__)
 
