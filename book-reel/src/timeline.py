@@ -1,6 +1,9 @@
 """Edit decisions for each version: audio edit, scenes, overlays, weather, captions."""
 import json
 
+import numpy as np
+from scipy.ndimage import gaussian_filter1d
+
 from common import BUILD
 from captions import Captions
 from fx import Weather
@@ -9,29 +12,158 @@ from scenes import (CoverScene, Dark, EmberScene, FlagScene, IcyEurope, NatoMap,
                     PaintingScene, SwedenFracture, VikingMap)
 
 
-def load_words():
-    return json.load(open(BUILD / "words.json"))
+def load_words(name="words.json"):
+    return json.load(open(BUILD / name))
+
+
+# The edit (scenes, titles, cues, music) was authored against the first narration take, whose word
+# timings are kept in build/words_v1.json ("design time"). The current take (build/words.json) reads
+# the same script, so word i of one is word i of the other: a map anchored on every word turns design
+# time into output time, and the whole edit follows the new voice.
+class Warp:
+    """Monotone map from design time to output time through (design, output) anchor pairs, smoothed
+    so that motion speeds change gently; slope 1 outside the anchors."""
+
+    def __init__(self, pairs, smooth=0.25, step=0.01):
+        pairs = sorted(pairs)
+        xs, ys = [], []
+        for x, y in pairs:
+            if not xs or (x > xs[-1] + 1e-6 and y > ys[-1] + 1e-6):
+                xs.append(x)
+                ys.append(y)
+        xs = [xs[0] - 1000] + xs + [xs[-1] + 1000]
+        ys = [ys[0] - 1000] + ys + [ys[-1] + 1000]
+        self.gx = np.arange(xs[1] - 30, xs[-2] + 90, step)
+        gy = np.interp(self.gx, xs, ys)
+        self.gy = gaussian_filter1d(gy, smooth / step, mode="nearest") if smooth > 0 else gy
+
+    def fwd(self, t):
+        return self._map(t, self.gx, self.gy)
+
+    def inv(self, t):
+        return self._map(t, self.gy, self.gx)
+
+    @staticmethod
+    def _map(t, a, b):
+        t = float(t)
+        if t < a[0]:
+            return float(b[0] - (a[0] - t))
+        if t > a[-1]:
+            return float(b[-1] + (t - a[-1]))
+        return float(np.interp(t, a, b))
+
+
+def word_pairs(old, new):
+    assert len(old) == len(new) and all(o["t"] == n["t"] for o, n in zip(old, new)), "takes differ"
+    return [(o["s"], n["s"]) for o, n in zip(old, new)] + [(o["e"], n["e"]) for o, n in zip(old, new)]
+
+
+_LEVEL = None
+
+
+def speech_level(t):
+    """Loudest 300-4000 Hz level (dB) of the current take within 40 ms of t."""
+    global _LEVEL
+    if _LEVEL is None:
+        from align import speech_band_db
+        _LEVEL = speech_band_db()[0]
+    i = int(round(t * 100))
+    w = _LEVEL[max(0, i - 4):i + 5]
+    return float(w.max()) if len(w) else -120.0
+
+
+def quiet_point(target, lo, hi, quiet=-45.0):
+    """The point of [lo, hi] nearest target where the voice is quiet (else the quietest one)."""
+    if hi <= lo:
+        return (lo + hi) / 2
+    ts = np.arange(lo, hi + 1e-9, 0.01)
+    lv = np.array([speech_level(t) for t in ts])
+    ok = lv <= quiet
+    cost = np.abs(ts - np.clip(target, lo, hi)) + np.where(ok, 0.0, 100.0 + lv)
+    return float(ts[int(np.argmin(cost))])
+
+
+def cut_points(seg, v1, cur, take_end):
+    """A cut of the first take -> the same cut in the current one: the same words, with the old lead-in
+    and tail where the new pauses allow, never reaching into a neighbouring word, and snapped to silence."""
+    a, b = seg[:2]
+    ids = [i for i, w in enumerate(v1) if w["s"] >= a - 0.02 and w["e"] <= b + 0.35 and w["s"] < b]
+    f, l = ids[0], ids[-1]
+    if a <= 0:
+        a2 = 0.0 if cur[f]["s"] < 0.15 else quiet_point(cur[f]["s"] - 0.12, 0.0, cur[f]["s"] - 0.03)
+    else:
+        prev = cur[f - 1]["e"] if f else 0.0
+        gap = cur[f]["s"] - prev
+        a2 = quiet_point(cur[f]["s"] - (v1[f]["s"] - a), prev + 0.4 * gap, cur[f]["s"] - 0.03)
+    if l + 1 >= len(cur):
+        b2 = min(take_end, cur[l]["e"] + (b - v1[l]["e"]))
+    else:
+        nxt = cur[l + 1]["s"]
+        gap = nxt - cur[l]["e"]
+        b2 = quiet_point(cur[l]["e"] + (b - v1[l]["e"]), cur[l]["e"] + 0.05, nxt - max(0.12, 0.5 * gap))
+    return a2, b2
+
+
+def take_length():
+    import subprocess
+    from common import ROOT
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(ROOT / "assets" / "narration.mp3")], capture_output=True, text=True,
+                                check=True).stdout)
+
+
+def retime(segments):
+    """Design-time segments -> (Warp for output time, segments cut from the current take)."""
+    v1, cur = load_words("words_v1.json"), load_words()
+    end = take_length()
+    out, pairs = [], []
+    for k, seg in enumerate(segments):
+        a, b, o = seg[:3]
+        a2, b2 = cut_points(seg, v1, cur, end)
+        if k == 0:
+            o2 = o
+        else:
+            pa, pb, po = segments[k - 1][:3]
+            qa, qb, qo = out[-1][:3]
+            o2 = qo + (qb - qa) + (o - (po + pb - pa))     # keep the gap between pieces
+        out.append((a2, b2, o2) + tuple(seg[3:]))
+        pairs += [(o, o2), (o + b - a, o2 + b2 - a2)]
+    pairs += word_pairs(map_words(v1, segments), map_words(cur, out))
+    return Warp(pairs), out
 
 
 class Version:
     def __init__(self, name, duration, segments, scenes, overlays, weather, flashes, suppress, music):
+        # scenes, overlays, flashes, weather, suppress and music are given in design time
         self.name = name
-        self.duration = duration
-        self.segments = segments          # [(src_a, src_b, out_t)] narration pieces
+        self.design_duration = duration
+        self.design_segments = segments
         self.scenes = scenes
         self.overlays = overlays
-        self.weather = weather
         self.flashes = flashes            # [(t, strength, (r,g,b))]
-        self.music = music                # cue list for the score
-        words = map_words(load_words(), segments)
-        self.words = words
-        self.captions = Captions(words, suppress)
+        self.warp, self.segments = retime(segments)   # segments: [(src_a, src_b, out_t)] of the current take
+        self.duration = self.warp.fwd(duration)
+        f = self.warp.fwd
+        self.weather = Weather([(f(k[0]),) + tuple(k[1:]) for k in weather.keys], self.duration + 1)
+        self.music = retime_music(music, f)
+        self.words = map_words(load_words(), self.segments)    # output time
+        self.captions = Captions(self.words, [(f(a), f(b)) for a, b in suppress])
         # each scene lasts until the next one has fully faded in
         for i, s in enumerate(scenes):
             if i + 1 < len(scenes):
                 s.t1 = scenes[i + 1].t0 + scenes[i + 1].fin
             else:
                 s.t1 = duration + 1
+
+
+def retime_music(m, f):
+    return dict(chords=[(f(t), c, v) for t, c, v in m["chords"]],
+                hits=[(f(t), k, g) for t, k, g in m["hits"]],
+                risers=[(f(t), d) for t, d in m["risers"]],
+                pulse=[(f(a), f(b), v) for a, b, v in m["pulse"]],
+                wind=[(f(t), v) for t, v in m["wind"]],
+                dips=[(f(a), f(b), v) for a, b, v in m.get("dips", [])],
+                end=f(m["end"]))
 
 
 def map_words(words, segments):

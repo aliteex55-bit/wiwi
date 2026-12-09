@@ -7,7 +7,7 @@ import audio, timeline
 from audio import SR
 ver = sys.argv[1]
 V = timeline.VERSIONS[ver](); dur = V.duration
-voice = audio.edit_voice(audio.load_voice(), V.segments, dur)
+voice = audio.voice_track(V)
 mix = np.frombuffer(open(f'build/audio_{ver}.wav', 'rb').read()[44:], dtype='<i2').reshape(-1, 2).astype(np.float64) / 32767
 n = min(len(mix), len(voice)); mix, voice = mix[:n], voice[:n]
 g = (mix * voice).sum() / (voice * voice).sum(); music = mix - g * voice

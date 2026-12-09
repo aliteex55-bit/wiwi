@@ -349,6 +349,43 @@ def voice_envelope(v):
     return out
 
 
+def compress(x, thr_db, ratio, attack, release, knee=6.0, block=32):
+    """Feed-forward stereo-linked compressor. Returns the gain-reduced signal and the reduction (dB)."""
+    n = len(x) // block * block
+    pk = np.abs(x[:n]).max(1).reshape(-1, block).max(1)
+    lvl = 20 * np.log10(pk + 1e-9)
+    over = lvl - thr_db
+    gr = np.where(over <= -knee / 2, 0.0,
+                  np.where(over >= knee / 2, over * (1 - 1 / ratio),
+                           (1 - 1 / ratio) * (over + knee / 2) ** 2 / (2 * knee)))
+    a_c = np.exp(-block / (attack * SR))
+    r_c = np.exp(-block / (release * SR))
+    sm = np.empty_like(gr)
+    cur = 0.0
+    for i, g in enumerate(gr):          # one-pole, faster when reduction grows
+        c = a_c if g > cur else r_c
+        cur = c * cur + (1 - c) * g
+        sm[i] = cur
+    g_s = np.interp(np.arange(len(x)), np.arange(len(sm)) * block + block / 2, sm)
+    return x * 10 ** (-g_s / 20)[:, None], g_s
+
+
+def parallel_compress(v, blend_db=-4.0):
+    """New York compression: the dry voice plus a hard-squeezed copy underneath it. The copy lifts word
+    tails and soft syllables so the read sits evenly over the score on phone speakers, while the dry
+    path keeps the transients and the natural attack of the delivery."""
+    active = np.abs(v).max(1) > 10 ** (-50 / 20)
+    ref = 20 * np.log10(np.sqrt(np.mean(v[active] ** 2)) + 1e-9)        # average speaking level
+    wet = sosfilt(butter(2, 110, "high", fs=SR, output="sos"), v, axis=0)  # keep chest boom out of the squeeze
+    wet, gr = compress(wet, ref - 10, ratio=8.0, attack=0.003, release=0.09)
+    wet = sosfilt(butter(1, 3200, "high", fs=SR, output="sos"), wet, axis=0) * 0.18 + wet  # a touch of air
+    wet *= 10 ** ((lufs(v) - lufs(wet)) / 20)                           # match loudness, then tuck under
+    print(f"parallel comp: speech ref {ref:.1f} dBFS, wet GR median {np.median(gr[gr > 0.5]):.1f} dB, "
+          f"p95 {np.percentile(gr, 95):.1f} dB", flush=True)
+    out = v + wet * 10 ** (blend_db / 20)
+    return out * 10 ** ((lufs(v) - lufs(out)) / 20)
+
+
 def limit(x, ceiling, look=0.004, smooth=0.012):
     """Gain only where peaks exceed the ceiling; smooth, look-ahead, never above required gain."""
     from scipy.ndimage import minimum_filter1d
@@ -363,14 +400,19 @@ def limit(x, ceiling, look=0.004, smooth=0.012):
     return np.clip(y, -ceiling, ceiling)
 
 
+def voice_track(V):
+    """The narration as it sits in the mix: cut to the version's edit, rumble removed, parallel-compressed."""
+    voice = edit_voice(load_voice(), V.segments, V.duration)
+    voice = sosfilt(butter(2, 60, "high", fs=SR, output="sos"), voice, axis=0)
+    return parallel_compress(voice)
+
+
 def build(version):
     import timeline
     V = timeline.VERSIONS[version]()
     M = V.music
     dur = V.duration
-    src = load_voice()
-    voice = edit_voice(src, V.segments, dur)
-    voice = sosfilt(butter(2, 60, "high", fs=SR, output="sos"), voice, axis=0)
+    voice = voice_track(V)
     print("synth pad...", flush=True)
     pad = pad_layer(M["chords"], dur)
     print("synth pulse/hits/wind...", flush=True)

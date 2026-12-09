@@ -47,8 +47,11 @@ def scene_alpha(s, t):
     return smooth((t - s.t0) / s.fin)
 
 
-def render_frame(t):
+def render_frame(T):
+    """T: output time. Scenes, titles and flashes run in design time t; captions, snow, fog and embers
+    run in output time so their motion stays even."""
     global TOP, MID
+    t = V.warp.inv(T)
     if TOP is None:
         TOP, MID = top_band(), mid_band()
     active = [s for s in V.scenes if s.t0 <= t < s.t1]
@@ -63,7 +66,7 @@ def render_frame(t):
         img = s.render(t)
         if s.fog > 0:
             if fog_n is None:
-                fog_n = fx.fog_layer(t)
+                fog_n = fx.fog_layer(T)
             f = np.clip((fog_n - 0.35) * 1.8, 0, 1)
             img = img + f[..., None] * np.array(s.fog_color, np.float32) * s.fog
         if acc is None:
@@ -74,7 +77,7 @@ def render_frame(t):
         band_ok = band_ok * (1 - a) + (1.0 if s.band else 0.0) * a
     acc *= fx.vignette_map()
     # legibility bands
-    cap = V.captions.visibility(t) * band_ok
+    cap = V.captions.visibility(T) * band_ok
     if cap > 0:
         acc *= 1 - (1 - fx.caption_band()) * cap
     btop = max([o.band_top * o.env(t) for o in V.overlays if o.band_top and o.active(t)] + [0])
@@ -88,13 +91,13 @@ def render_frame(t):
             k = strength * math.exp(-(t - ft) / 0.16)
             acc = acc + (np.array(col, np.float32) - acc) * k
     frame = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    fx.draw_snow(frame, t, V.weather)
+    fx.draw_snow(frame, T, V.weather)
     if emb > 0.01:
-        fx.draw_embers(frame, t, emb)
+        fx.draw_embers(frame, T, emb)
     for o in V.overlays:
         if o.active(t):
             o.draw(frame, t)
-    V.captions.draw(frame, t)
+    V.captions.draw(frame, T)
     return frame.convert("RGB")
 
 

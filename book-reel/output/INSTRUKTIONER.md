@@ -4,9 +4,9 @@
 
 | fil | längd | innehåll |
 |-----|-------|----------|
-| `full.mp4` | 3:47 | **hela ljudfilen**, från början till slut. Det här är huvudvideon. |
+| `full.mp4` | 3:26 | **hela ljudfilen**, från början till slut. Det här är huvudvideon. |
 | `reel_cover.jpg` | bild | omslagsbild för Reelen |
-| `reel.mp4` | 1:41 | extra: en kortad version (frivillig, se nedan) |
+| `reel.mp4` | 1:27 | extra: en kortad version (frivillig, se nedan) |
 
 ## Lägg upp videon som Reel
 
@@ -33,4 +33,4 @@ Tips: skriv "Länk i bio" bara om profilen har en länk till boken.
 ## Bra att veta
 
 Instagram visar Reels som är längre än 3 minuter bara för dem som redan följer dig. Vill du även nå nya läsare
-kan du senare lägga upp `reel.mp4` (1:41), som en andra Reel eller som en Story.
+kan du senare lägga upp `reel.mp4` (1:27), som en andra Reel eller som en Story.
