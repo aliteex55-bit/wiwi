@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 if __name__ == "__main__":
     sys.modules["render"] = sys.modules["__main__"]    # scenes / overlays read render.V: one module, not two
 from common import BUILD, FPS, H, OUT, W, clamp, smooth  # noqa: E402
+import finish  # noqa: E402
 import fx  # noqa: E402
 import scenes  # noqa: E402
 import timeline  # noqa: E402
@@ -50,6 +51,18 @@ def scene_alpha(s, t):
     return smooth((t - s.t0) / s.fin)
 
 
+def scene_mix(s, t):
+    """(keep, add): how much of the picture so far stays and how much of scene s is laid on.
+    trans="mix" is a cross-dissolve; "dip" fades the old picture to black before the new one comes up."""
+    if s.fin <= 0:
+        return 0.0, 1.0
+    p = (t - s.t0) / s.fin
+    if getattr(s, "trans", "mix") == "dip":
+        return 1 - smooth(p / 0.45), smooth((p - 0.55) / 0.45)
+    a = smooth(p)
+    return 1 - a, a
+
+
 def render_frame(T):
     """T: output time. Scenes, titles and flashes run in design time t; captions, snow, fog and embers
     run in output time so their motion stays even. Stills rendered by the depth camera (PaintingScene) hand
@@ -67,7 +80,7 @@ def render_frame(T):
     band_ok = 0.0
     matte = None        # foreground of the still(s) on screen: far snow falls behind it
     for s in active:
-        a = scene_alpha(s, t) if acc is not None else 1.0
+        keep, a = scene_mix(s, t) if acc is not None else (0.0, 1.0)
         img = s.render(t)
         m = s.last_matte
         if s.fog > 0:
@@ -80,11 +93,11 @@ def render_frame(T):
         if acc is None:
             acc, matte = img, m
         else:
-            acc = acc * (1 - a) + img * a
+            acc = acc * keep + img * a
             if matte is not None or m is not None:      # cross-fade the mattes with the pictures
-                matte = (0 if matte is None else matte * (1 - a)) + (0 if m is None else m * a)
-        emb = emb * (1 - a) + s.embers * a if acc is not img else s.embers
-        band_ok = band_ok * (1 - a) + (1.0 if s.band else 0.0) * a
+                matte = (0 if matte is None else matte * keep) + (0 if m is None else m * a)
+        emb = emb * keep + s.embers * a if acc is not img else s.embers
+        band_ok = band_ok * keep + (1.0 if s.band else 0.0) * a
     acc *= fx.vignette_map()
     # legibility bands
     cap = V.captions.visibility(T) * band_ok
@@ -100,7 +113,7 @@ def render_frame(T):
         if 0 <= t - ft < 0.6:
             k = strength * math.exp(-(t - ft) / 0.16)
             acc = acc + (np.array(col, np.float32) - acc) * k
-    frame = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    frame = Image.fromarray(finish.dither8(acc, T), "RGB").convert("RGBA")
     fx.draw_snow(frame, T, V.weather, layer="far", matte=matte)
     if emb > 0.01:
         fx.draw_embers(frame, T, emb)
@@ -109,7 +122,7 @@ def render_frame(T):
         if o.active(t):
             o.draw(frame, t)
     V.captions.draw(frame, T)
-    return frame.convert("RGB")
+    return finish.grade(frame.convert("RGB"), T)
 
 
 def encode_range(args):
@@ -144,6 +157,7 @@ def main():
     args = ap.parse_args()
     V = timeline.VERSIONS[args.version]()
     scenes.preload()
+    finish.preload()
     if args.stills:
         d = BUILD / "stills"
         d.mkdir(exist_ok=True, parents=True)

@@ -467,6 +467,16 @@ class VikingMap(Scene):
 
 
 # ---------------------------------------------------------------- Norway 1905
+def not_norway_1905(ring):
+    """Svalbard, Bear Island and Jan Mayen became Norwegian in the 1920s: they are not part of the 1905 map."""
+    c = ring.mean(0)
+    for lon, lat, r in ((18.0, 78.5, 0.085), (-8.3, 71.0, 0.02)):
+        x, y = project(lon, lat)
+        if (c[0] - float(x)) ** 2 + (c[1] - float(y)) ** 2 < r * r:
+            return True
+    return False
+
+
 class NorwayMap(Scene):
     """Sweden-Norway shown united, then Norway separates (1905)."""
     fog = 0.10
@@ -488,6 +498,8 @@ class NorwayMap(Scene):
         def extra(d, cam_, ss):
             for code, col, dx in (("SWE", union, 0.0), ("NOR", nor_col, off)):
                 for ring in gd["countries"].get(code, []):
+                    if code == "NOR" and not_norway_1905(ring):
+                        continue
                     sp = cam_.to_screen(ring, ss)
                     sp[:, 0] += dx * ss
                     if len(sp) >= 3:

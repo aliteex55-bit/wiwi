@@ -1,15 +1,15 @@
 """Finishing pass: the last thing done to every frame, so paintings, photos, maps and type sit in one grade.
 
-  dither8(acc, T)  quantises the float background to 8 bits with triangular dither. The dark navy skies span
-                   only about two dozen code values; without dither they band after H.264 and Instagram's
-                   recompression.
+  dither8(acc, T)  sharpens the float picture a little and quantises it to 8 bits with triangular dither.
+                   The dark navy skies span only about two dozen code values; without dither they band
+                   after H.264 and Instagram's recompression.
   grade(img, T)    on the finished frame (titles and captions included): a gentle filmic curve that lifts the
                    mid-tones (the film measured a median luma of 39/255, muddy on a phone outdoors) while
                    keeping deep navy blacks; halation, a soft warm bloom around the brightest areas; fine film
                    grain, strongest in the mid-tones; then dithered quantisation.
 
 Both are deterministic per frame (noise is chosen from the frame number), so parallel workers agree.
-Cost: about 0.06 s per 1080x1920 frame on one core.
+Cost: about 0.15 s per 1080x1920 frame on one core.
 """
 from functools import lru_cache
 
@@ -25,6 +25,7 @@ LIFT = 0.10                 # mid-tone lift (0 = none)
 BLOOM = 0.16                # halation strength
 GRAIN = 2.3                 # grain amplitude in 8-bit code values at mid-grey
 TILES = 12
+SHARP = 0.45                # unsharp mask on the picture under the titles
 
 
 @lru_cache(maxsize=1)
@@ -74,8 +75,12 @@ def preload():
     _tone_lut(), _grain_tiles(), _tpdf()
 
 
-def dither8(acc, T):
-    """Float (H, W, 3) 0..255 -> uint8 with triangular dither of one code value."""
+def dither8(acc, T, sharp=None):
+    """Float picture (H, W, 3) 0..255, before titles -> uint8.  A light unsharp mask gives the stills some
+    bite (titles are laid on afterwards and stay untouched), then triangular dither of one code value."""
+    sharp = SHARP if sharp is None else sharp
+    if sharp > 0:
+        acc = acc + (acc - cv2.GaussianBlur(acc, (0, 0), 1.3)) * sharp
     _, oy, ox = _offsets(T, 1)
     d = _tpdf()[oy:oy + H, ox:ox + W]
     return np.clip(acc + d + 0.5, 0, 255).astype(np.uint8)
