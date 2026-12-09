@@ -91,10 +91,9 @@ SHOTS = {
 }
 
 # Viking Age shots (the Rus on the eastern rivers, c. 800-1000). They must sit with the supplied history paintings,
-# so they get a painted look and their own negative prompt (the default one forbids paintings). The word "Viking"
+# so they get a painted look and their own negative prompt (the default one forbids paintings). "Viking ship"
 # pulls SDXL towards dragon-headed longships with shield rows; the prompts describe the boat and the men instead.
-VIKING_STYLE = ("historical oil painting, painterly realism, cold muted blue-grey palette, soft overcast light, "
-                "cinematic, highly detailed, vertical composition")
+VIKING_STYLE = "painterly realism, cold muted blue-grey palette, soft overcast light, cinematic, highly detailed"
 VIKING_NEG = ("dragon head, carved figurehead, horned helmet, helmets, shields on the boat side, longship, big ship, "
               "armour, fantasy, text, watermark, signature, frame, cartoon, anime, 3d render, blurry, deformed, "
               "bad hands, extra fingers, extra limbs, oversaturated")
@@ -107,37 +106,36 @@ def viking(line, prompt, neg=None, style=VIKING_STYLE):
 SHOTS.update({
     "winter_calm": ("For most Swedes today, peace is taken for granted. A quiet background hum that has lasted "
                     "for over two hundred years.",
-                    "red wooden Swedish houses with warmly lit windows by a frozen lake, calm winter evening at blue "
-                    "hour, deep snow, snowy spruce branches and old wooden fence in the near foreground, dark spruce "
-                    "forest behind, wide empty twilight sky",
-                    "people, cars, sun, city"),
+                    "Swedish red wooden cottages with glowing warm yellow windows at blue hour dusk, snow-covered "
+                    "frozen lake, deep snow, snowy spruce branch and old fence in near foreground, dark spruce forest, "
+                    "wide empty deep blue twilight sky",
+                    "people, cars, sun, daylight, open water, reflection"),
     "river_boat": viking("We start with the Vikings.",
-                         "small open wooden rowing boat with eight men rowing with long oars on a wide misty forest "
-                         "river at dawn, early medieval Norse traders in wool tunics and caps, clinker-built tarred "
-                         "hull with plain curved stem, low three-quarter view, spruce and birch banks",
-                         "sail, flag, modern clothes"),
+                         "oil painting, side view of a long open clinker-built wooden boat with pointed curved prow "
+                         "and stern, ten bearded oarsmen in wool tunics and hoods rowing, short bare mast, wide misty "
+                         "river at dawn, spruce and birch forest, Viking Age traders",
+                         "sail, flag, flat caps, modern clothes"),
     "river_boat_b": viking("We start with the Vikings.",
-                           "small Viking Age river boat, eight bearded men in wool tunics and caps rowing with long "
-                           "oars, open clinker-built wooden boat with plain curved prow, bare mast, wide misty river "
-                           "at dawn between spruce and birch forest, seen from the water",
-                           "sail, flag"),
+                           "oil painting of a long open clinker-built wooden boat, ten oarsmen in wool cloaks and "
+                           "hoods rowing away into the mist, seen from behind, curved stern post, helmsman with "
+                           "steering oar, wide misty forest river at dawn, spruce and birch banks, Viking Age",
+                           "sail, flag, flat caps, modern clothes"),
     "portage": viking("their ships, their voyages eastward.",
-                      "early medieval Norse men dragging a small empty wooden boat overland on log rollers, hauling "
-                      "ropes over their shoulders, birch forest, muddy track, other men carrying fur bales and oars, "
-                      "wool tunics, cloaks, caps, clinker-built hull",
-                      "water, river, sea, sail, wheels, cart, horses"),
+                      "oil painting of bearded men in wool tunics and hoods hauling a heavy clinker-built wooden boat "
+                      "over land on round logs, pulling ropes and pushing the hull, like fishermen dragging a boat "
+                      "ashore, muddy track through birch forest, Viking Age",
+                      "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses"),
     "portage_b": viking("their ships, their voyages eastward.",
-                        "ten bearded men in wool tunics hauling a small wooden rowing boat with ropes across a forest "
-                        "clearing on a row of round logs, boat on dry land, birch forest in autumn mist, men carrying "
-                        "bundles and oars behind, 9th century Norse traders",
-                        "water, river, sea, sail, wheels, cart, horses"),
+                        "oil painting, a line of bearded men in wool tunics pulling long ropes like barge haulers, "
+                        "dragging an empty clinker-built wooden boat with curved prow across dry land on log rollers, "
+                        "misty birch forest, Viking Age, side view",
+                        "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses"),
     "sword": viking("Their swords,",
-                    "close-up still life of a Viking Age sword lying on dark fur, one-handed double-edged blade with "
-                    "broad fuller, three-lobed pommel, short straight guard, beside small silver coins and a small "
-                    "bronze balance scale, dim side light, dark background",
-                    "hands, people, long crossguard, two-handed sword, ornate fantasy hilt, gold, jewels",
-                    "museum still life photograph, painterly chiaroscuro, cold muted tones, highly detailed, "
-                    "vertical composition"),
+                    "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, broad "
+                    "double-edged blade with wide central fuller, short thick straight iron guard, large three-lobed "
+                    "iron pommel, a few small thin silver coins and a tiny bronze balance scale beside it",
+                    "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
+                    "dim side light, painterly chiaroscuro, cold muted tones, highly detailed"),
 })
 
 W, H = 768, 1344      # SDXL portrait bucket close to 9:16

@@ -3,19 +3,22 @@
 A diffusion model cannot draw the Swedish markings (it invents chequerboards), so the car is generated plain
 white and the livery is painted on in code, panel by panel, like vinyl on a real car:
 
-    python3 src/police_car.py base MODEL_DIR [--seeds 41,42]   # plain white V90, RealVisXL V5 Lightning (as genimages.py)
-    python3 src/police_car.py livery                           # decals, light bar, plate -> WORK/livery.png
-    python3 src/police_car.py harmonise MODEL_DIR              # low-strength img2img so the decals sit in the photo
-    python3 src/police_car.py final ESRGAN_X2_PTH              # crisp text again, 2x Real-ESRGAN, write the assets
+    python3 src/police_car.py base MODEL_DIR [--seeds 41,42,43,44]   # plain white V90 (RealVisXL V5 Lightning)
+    python3 src/police_car.py extend MODEL_DIR         # move the frame by SHIFT, outpaint the top and right strips
+    python3 src/police_car.py upscale ESRGAN_X2_PTH    # 2x Real-ESRGAN of the plain frame
+    python3 src/police_car.py final                    # decals, plate, light bar and its light at 2x -> the assets
+    python3 src/police_car.py livery                   # optional quick look at base resolution
 
-WORK defaults to build/police_car (git-ignored); override with --work DIR on any sub-command.
+MODEL_DIR and ESRGAN_X2_PTH are those of src/genimages.py; run the first three under `flock /tmp/heavy.lock`.
+Intermediate files go to WORK = build/police_car (git-ignored); override with --work DIR on any sub-command.
 Outputs: assets/images/modern/police_lights.jpg (1536x2688) and police_lights_glow.png (768x1344, 8-bit grey:
-white where the blue emergency lights and their reflections are; the renderer pulses it additively as strobes).
+white on the lit blue lenses, grey on their reflection in the wet road; scenes.PaintingScene(glow=...) pulses
+it as strobes, so the picture itself carries the lamps only at a steady medium level).
 
 The livery follows photographs of a 2017 police V90 (front three-quarter view): white car, a few LARGE blocks of
 blue (#0A3A9E) and fluorescent yellow-green (#CDEB10), POLIS on the front door and bonnet, the police arms on the
 rear door, call sign on the front wing, full-width low LED bar. The photographs were reference only; no pixel
-of them is used. The number plate and call sign are invented.
+of them is used. The number plate and the call sign are invented.
 """
 import sys
 import time
@@ -107,7 +110,8 @@ SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"   # Arial 
 LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
 SS = 4                                            # oversampling of the decal sheets
 CALL_SIGN, PLATE = "34-5120", "RXK 47B"           # both invented
-FILM_GAIN, REFLEX = 1.0, 0.15                    # films are retro-reflective: a little brighter than paint in the light
+FILM_GAIN, REFLEX = 1.0, 0.15
+LIT = 0.7                                         # steady level of the lamps in the picture; the strobe adds the rest                    # films are retro-reflective: a little brighter than paint in the light
 
 
 def lettering(text, colour, size=200, track=0.05, squeeze=1.0, font=SANS):
@@ -255,10 +259,10 @@ FILMS = [  # (colour, polygon, arches to cut): the few LARGE blocks, front of th
     (BLUE, [(203, row(203)), (262, row(262)), (262, clad(262) - .5), (217, clad(217) - .5), (212.8, 446.5),
             (205.5, 430)], []),
     # rear quarter: yellow-green behind the rear door, then blue next to the tail lamp, yellow-green corner below
-    (LIME, [(170, 364.5), (199.2, 369.2), (198.3, 381), (195.3, 393.5), (197.3, 413), (204.3, 429), (211.8, 446),
-            (216, 453), (170, 453)], [ARCH_R]),
-    (BLUE, [(170, 364.5), (152.5, 365.8), (146.5, 375), (139.5, 389), (133.5, 399), (133, 403), (152, 424),
-            (170, 424)], [ARCH_R]),
+    (LIME, [(164, 364.6), (199.2, 369.2), (198.3, 381), (195.3, 393.5), (197.3, 413), (204.3, 429), (211.8, 446),
+            (216, 453), (155, 453), (158, 424)], [ARCH_R]),
+    (BLUE, [(164, 364.6), (152.5, 365.8), (146.5, 375), (139.5, 389), (133.5, 399), (133, 403), (152, 424),
+            (158, 424)], [ARCH_R]),
     (LIME, [(131.5, 405), (150.5, 426), (158, 440), (158, 458), (137, 456.5), (131.5, 446)], [ARCH_R]),
     # fluorescent film around the glasshouse: roof edge, A- and D-pillar, mirror housing
     (LIME, [(186, 325.5), (200, 322.5), (240, 315.8), (287, 310.2), (327, 307.2), (348, 310.5), (350.5, 316.5),
@@ -272,7 +276,7 @@ FILMS = [  # (colour, polygon, arches to cut): the few LARGE blocks, front of th
     (BLUE, [(446, 371.3), (458, 371.3), (549, 392.5), (541, 393.3)], []),
     (BLUE, [(556, 366.5), (572, 367.3), (664, 387.5), (684, 399.5), (672, 398), (652, 387.8)], []),
     # front bumper: yellow-green corner under the headlamp, small blue block beside the plate
-    (LIME, [(523, 420.3), (566, 423), (583, 417), (586, 438), (571, 443), (526, 445)], []),
+    (LIME, [(523, 420.3), (565, 423), (584, 420.5), (586, 437.5), (571, 442.5), (526, 445)], []),
     (BLUE, [(590, 441), (612.5, 442), (613, 458.5), (592, 457)], []),
     (BLUE, [(671.5, 441.5), (683, 441), (682, 455), (671, 456.8)], []),
 ]
@@ -282,7 +286,7 @@ TRIM = [   # film on black pillars (no white paint to shade it): two strips on t
     [(239.3, 322.5), (242.8, 322), (231.3, 366), (227.8, 366)],
 ]
 # lettering and badges: quads TL, TR, BR, BL
-Q_POLIS = [(302, 395.2), (366, 397), (366, 424.6), (302, 422.2)]          # front door, between handle line and row
+Q_POLIS = [(299, 393.4), (369, 395.4), (369, 425.6), (299, 423)]            # front door, between handle line and row
 Q_BONNET = [(544, 386.5), (626, 383.5), (648, 389.5), (566, 392.5)]       # base of the letters towards the grille
 Q_ARMS = [(240.5, 385.5), (260, 386), (260, 423), (240.5, 422.2)]         # rear door
 Q_CALL = [(388, 384), (418, 385.5), (418, 393), (388, 391.3)]             # top of the wing block near the A-pillar
@@ -290,7 +294,8 @@ Q_PLATE = [(615, 442), (669.2, 441.3), (668.2, 457), (615.3, 459.2)]
 # light bar above the B-pillar, on the roof rails: face towards the front of the car, and the near end
 BAR_FRONT = [(323, 290), (429, 298.4), (429, 308.4), (323, 301.5)]
 BAR_END = [(297, 292.6), (323, 290), (323, 301.5), (297, 303.8)]
-FEET = [[(303, 302.8), (315, 302), (315, 309.2), (303, 309.6)], [(331, 301.8), (342, 302.6), (342, 309.6), (331, 309.2)]]
+FEET = [[(303, 302.8), (315, 302), (315, 309.2), (303, 309.6)], [(331, 301.8), (342, 302.6), (342, 309.6), (331, 309.2)],
+        [(411, 306.5), (421, 307.3), (421, 311.5), (411, 311)]]
 GROUND_Y = 510                                                             # where the tyres meet the road
 
 
@@ -345,7 +350,7 @@ def light_bar(solid, emit):
 
 def lights(img, emit, scale):
     """Bloom round the lit lenses, blue spill on whatever is bright enough to catch it (roof, facade), and the
-    long reflection on the wet road. Returns the lit image and the glow map (0..1) used for the strobe mask."""
+    long reflection on the wet road. Returns the lit image and the strobe mask (0..1): lamps and road reflection."""
     import cv2
     h, w = emit.shape
     small = cv2.resize(emit, (w // (4 * scale), h // (4 * scale)), interpolation=cv2.INTER_AREA)   # 192 x 336
@@ -359,16 +364,16 @@ def lights(img, emit, scale):
     tight = cv2.GaussianBlur(emit, (0, 0), 3.2 * scale)
     bloom = 0.55 * tight / max(tight.max(), 1e-6) + 0.42 * blur(9) + 0.30 * blur(26) + 0.17 * blur(70)
     lum = np.clip(img @ LUMA / 255, 0, 1)
-    spill = blur(170) * (0.06 + 0.5 * lum ** 0.9)
+    spill = blur(170) * (0.06 + 0.8 * lum ** 0.9)
     drop = int(round((2 * GROUND_Y - (BAR_FRONT[0][1] + BAR_FRONT[2][1])) / 4))        # mirror image in the road
     road = np.roll(small, drop, axis=0)
     road[:drop] = 0
     yy = np.arange(h, dtype=np.float32)[:, None] / scale
     wet = np.clip((yy - GROUND_Y - SHIFT[1] + 8) / 40, 0, 1)
     streak = blur(13, 120, road) * wet * (0.10 + 1.25 * lum ** 0.75)
-    blue = np.array(LED, dtype=np.float32)
-    out = img + (bloom + spill + streak)[..., None] * blue * 0.95 + core[..., None] * np.array([150, 170, 190], np.float32)
-    glow = np.clip(core + 0.85 * bloom + 1.5 * spill + 1.3 * streak, 0, 1)
+    blue = np.array(LED, dtype=np.float32) * LIT
+    out = img + (bloom + spill + streak)[..., None] * blue + core[..., None] * np.array([150, 170, 190], np.float32) * LIT
+    glow = np.clip(core + 0.5 * tight / max(tight.max(), 1e-6) + 0.9 * streak, 0, 1)    # lamps and road reflection only
     return out, glow
 
 
@@ -390,6 +395,20 @@ def cmd_livery(src=None, scale=1, name="livery"):
     Image.fromarray(out.round().astype(np.uint8)).save(WORK / f"{name}.png")
     Image.fromarray((glow * 255).round().astype(np.uint8)).save(WORK / f"{name}_glow.png")
     print("wrote", WORK / f"{name}.png", flush=True)
+
+
+def cmd_final(name="ext"):
+    """Livery at 2x on the upscaled frame -> assets/images/modern/police_lights.jpg and police_lights_glow.png."""
+    import cv2
+    img = np.asarray(Image.open(WORK / f"{name}_x2.png").convert("RGB"), dtype=np.float32)
+    yy = np.arange(img.shape[0], dtype=np.float32)[:, None, None] / 2
+    img *= 0.42 + 0.58 * np.clip(yy / 250, 0, 1) ** 0.8          # the outpainted top of the facade falls into the night
+    out, glow = paint(img, 2)
+    out += np.random.default_rng(SEED).normal(0, 1.5, out.shape[:2]).astype(np.float32)[..., None]   # grain binds film to photo
+    Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8)).save(OUT / "police_lights.jpg", quality=92)
+    g = cv2.resize(glow, (W, H), interpolation=cv2.INTER_AREA)
+    Image.fromarray((np.clip(g, 0, 1) * 255).round().astype(np.uint8)).save(OUT / "police_lights_glow.png")
+    print("wrote", OUT / "police_lights.jpg", "and police_lights_glow.png", flush=True)
 
 
 def cmd_upscale(esr, name):
@@ -431,6 +450,34 @@ def cmd_extend(model_dir, seed=SEED):
     print("wrote", WORK / "ext.png", flush=True)
 
 
+HARM_PROMPT = ("Swedish police car, white Volvo V90 estate with blue and fluorescent yellow-green reflective "
+               "markings, lit blue light bar on the roof, parked on a wet street at night, apartment blocks, "
+               "cinematic photograph, 35mm film, film grain, realistic")
+HARM_NEG = "people, person, cartoon, painting, illustration, 3d render, lowres, blurry, deformed, oversaturated"
+
+
+def cmd_harmonise(model_dir, strength=0.25, steps=8, name="livery"):
+    """Experiment (not used for the committed image): low-strength SDXL img2img over the painted frame so that
+    film, paint and light share grain and reflections. It softens the lettering, which `final` would redraw."""
+    import torch
+    from diffusers import StableDiffusionXLImg2ImgPipeline
+    torch.set_num_threads(4)
+    pe, npe, ppe, nppe = encode(model_dir, HARM_PROMPT, HARM_NEG)
+    unet, vae, sched = load_unet_vae(model_dir)
+    g = torch.Generator("cpu").manual_seed(SEED)
+    x = torch.from_numpy(np.asarray(Image.open(WORK / f"{name}.png").convert("RGB"), dtype=np.float32) / 127.5 - 1)
+    with torch.no_grad():
+        lat0 = vae.encode(x.permute(2, 0, 1)[None]).latent_dist.sample(g) * vae.config.scaling_factor
+    pipe = StableDiffusionXLImg2ImgPipeline(vae=vae, text_encoder=None, text_encoder_2=None, tokenizer=None,
+                                            tokenizer_2=None, unet=unet, scheduler=sched)
+    with torch.no_grad():
+        lat = pipe(prompt_embeds=pe, negative_prompt_embeds=npe, pooled_prompt_embeds=ppe,
+                   negative_pooled_prompt_embeds=nppe, image=lat0.to(torch.bfloat16), strength=strength,
+                   num_inference_steps=steps, guidance_scale=1.6, generator=g, output_type="latent").images
+    Image.fromarray(decode(vae, lat)).save(WORK / f"{name}_harm.png")
+    print("wrote", WORK / f"{name}_harm.png", flush=True)
+
+
 def main(argv):
     global WORK
     if "--work" in argv:
@@ -450,6 +497,10 @@ def main(argv):
         cmd_extend(argv[1])
     elif cmd == "livery":
         cmd_livery()
+    elif cmd == "harmonise":
+        cmd_harmonise(argv[1], float(argv[2]) if len(argv) > 2 else 0.25)
+    elif cmd == "final":
+        cmd_final()
     elif cmd == "upscale":
         cmd_upscale(argv[1], argv[2] if len(argv) > 2 else "ext")
     else:
