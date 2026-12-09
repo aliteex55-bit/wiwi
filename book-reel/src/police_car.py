@@ -29,7 +29,12 @@ OUT = ROOT / "assets" / "images" / "modern"
 WORK = ROOT / "build" / "police_car"
 W, H = 768, 1344                  # SDXL portrait bucket close to 9:16
 
-SEED = 41                         # the seed whose panel coordinates are recorded below
+SEED = 43                         # the seed whose panel coordinates are recorded below
+SHIFT = (-40, 128)                # the generated frame is moved left and down (top and right edge outpainted) so
+#                                   that the car sits inside the Reel's safe band, clear of the right-hand icons
+EXT_PROMPT = ("pale plastered apartment block facade at night, rows of windows, balconies, drainpipe, red brick "
+              "wall on the right, street lamp light, cinematic photograph, 35mm film, cold tones, film grain, realistic")
+EXT_NEG = "car, people, person, text, letters, watermark, cartoon, painting, illustration, lowres, blurry"
 PROMPT = ("car photography, front three-quarter view of a white 2018 Volvo V90 estate car parked on a wet asphalt "
           "street at night, eye level, side of the car and all four doors visible, whole car in frame, plain glossy "
           "white paint, lit by street lamps, Swedish concrete apartment blocks with lit windows behind, puddles, "
@@ -102,7 +107,7 @@ SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"   # Arial 
 LUMA = np.array([0.299, 0.587, 0.114], dtype=np.float32)
 SS = 4                                            # oversampling of the decal sheets
 CALL_SIGN, PLATE = "34-5120", "RXK 47B"           # both invented
-FILM_GAIN, REFLEX = 1.12, 0.22                    # films are retro-reflective: a little brighter than paint in the light
+FILM_GAIN, REFLEX = 1.0, 0.15                    # films are retro-reflective: a little brighter than paint in the light
 
 
 def lettering(text, colour, size=200, track=0.05, squeeze=1.0, font=SANS):
@@ -166,7 +171,8 @@ def plate_art(text=PLATE, h=220):
 
 
 class Sheet:
-    """Decal sheet over a box of the image (base px), flat colours with alpha, drawn SS times oversampled."""
+    """Decal sheet over a box of the generated image (its own px; SHIFT is applied when the sheet is laid on the
+    moved frame), flat colours with alpha, drawn SS times oversampled."""
 
     def __init__(self, box, scale):
         self.box, self.scale, self.k = box, scale, scale * SS
@@ -208,7 +214,7 @@ class Sheet:
         a = a[:h * SS, :w * SS].reshape(h, SS, w, SS, 4).mean((1, 3))
         a = cv2.GaussianBlur(a, (0, 0), soft * self.scale)
         out = np.zeros(tuple(shape[:2]) + (4,), np.float32)
-        x0, y0 = int(self.box[0] * self.scale), int(self.box[1] * self.scale)
+        x0, y0 = int((self.box[0] + SHIFT[0]) * self.scale), int((self.box[1] + SHIFT[1]) * self.scale)
         out[y0:y0 + h, x0:x0 + w] = a
         return out
 
@@ -223,6 +229,206 @@ def lay_film(img, film):
 def lay_solid(img, solid):
     """Opaque parts that bring their own shading (light bar, plate)."""
     return img * (1 - solid[..., 3:]) + solid[..., :3] * 255
+
+
+# ---------------------------------------------------------------- panel geometry of base seed 43 (768x1344 px)
+# Read off the generated image with an enlarged pixel grid. The car is seen from its front right at about 42 degrees,
+# camera at grille height: horizon y 402, about 135 px per metre at the B-pillar.
+def belt(x): return 366.5 + 0.0296 * (x - 230)        # bottom edge of the side windows
+def sill(x): return 468.5 + 0.0526 * (x - 228)        # bottom edge of the doors
+def clad(x): return 452.5 + 0.045 * (x - 218)         # top of the lower door cladding = bottom of the block row
+def row(x): return clad(x) - 0.29 * (sill(x) - belt(x))   # top of the block row
+
+
+ARCH_F, ARCH_R = (453, 463, 47, 63), (187, 464, 34, 52)        # wheel-arch flares (cx, cy, rx, ry), left bare
+BOX = (120, 270, 704, 480)                                     # part of the image the decal sheets cover
+FILMS = [  # (colour, polygon, arches to cut): the few LARGE blocks, front of the car on the right
+    # front wing: yellow-green from the door edge to above the wheel, full height
+    (LIME, [(385, 373), (403, 370), (411, 378.8), (445, 381.8), (453, 382.3), (446, 402), (447, 462),
+            (386.3, 460.5), (383.9, 463), (382, 438), (380.6, 413), (381, 388)], [ARCH_F]),
+    # the bonnet stripe comes down over the wing in front of the wheel: blue, to under the headlamp
+    (BLUE, [(453, 382.3), (480, 388.3), (491, 391.3), (487, 400.5), (500.5, 418), (523, 420.3), (526, 446),
+            (499, 449), (447, 449), (446, 402)], [ARCH_F]),
+    # one lower row on the doors: blue, yellow-green across the B-pillar gap, blue
+    (BLUE, [(325, row(325)), (381.3, row(381.3)), (383.6, clad(383.6) - .5), (325, clad(325) - .5)], []),
+    (LIME, [(262, row(262)), (325, row(325)), (325, clad(325) - .5), (262, clad(262) - .5)], []),
+    (BLUE, [(203, row(203)), (262, row(262)), (262, clad(262) - .5), (217, clad(217) - .5), (212.8, 446.5),
+            (205.5, 430)], []),
+    # rear quarter: yellow-green behind the rear door, then blue next to the tail lamp, yellow-green corner below
+    (LIME, [(170, 364.5), (199.2, 369.2), (198.3, 381), (195.3, 393.5), (197.3, 413), (204.3, 429), (211.8, 446),
+            (216, 453), (170, 453)], [ARCH_R]),
+    (BLUE, [(170, 364.5), (152.5, 365.8), (146.5, 375), (139.5, 389), (133.5, 399), (133, 403), (152, 424),
+            (170, 424)], [ARCH_R]),
+    (LIME, [(131.5, 405), (150.5, 426), (158, 440), (158, 458), (137, 456.5), (131.5, 446)], [ARCH_R]),
+    # fluorescent film around the glasshouse: roof edge, A- and D-pillar, mirror housing
+    (LIME, [(186, 325.5), (200, 322.5), (240, 315.8), (287, 310.2), (327, 307.2), (348, 310.5), (350.5, 316.5),
+            (327, 312.8), (287, 315.8), (240, 321.5), (200, 328.3), (186, 331.5)], []),
+    (LIME, [(349, 317.5), (356, 314.5), (398.5, 363.5), (382.5, 367.5)], []),
+    (LIME, [(184, 328), (187.5, 330.5), (171, 362), (161, 359)], []),
+    (LIME, [(326.5, 353), (359, 352.5), (360, 362.5), (346, 366), (329, 365)], []),
+    # bonnet: a wide and a narrow blue stripe along the near edge, one along the far edge
+    (BLUE, [(416, 373.5), (436, 373.2), (508, 388.5), (541, 395.5), (512, 395.5), (480, 387.6), (445, 381),
+            (412, 378)], []),
+    (BLUE, [(446, 371.3), (458, 371.3), (549, 392.5), (541, 393.3)], []),
+    (BLUE, [(556, 366.5), (572, 367.3), (664, 387.5), (684, 399.5), (672, 398), (652, 387.8)], []),
+    # front bumper: yellow-green corner under the headlamp, small blue block beside the plate
+    (LIME, [(523, 420.3), (566, 423), (583, 417), (586, 438), (571, 443), (526, 445)], []),
+    (BLUE, [(590, 441), (612.5, 442), (613, 458.5), (592, 457)], []),
+    (BLUE, [(671.5, 441.5), (683, 441), (682, 455), (671, 456.8)], []),
+]
+TRIM = [   # film on black pillars (no white paint to shade it): two strips on the B-pillar, one on the C-pillar
+    [(294.6, 316.3), (298.4, 316), (298.9, 366.3), (295.1, 366.5)],
+    [(301.2, 315.8), (305, 315.5), (305.5, 366.8), (301.7, 367)],
+    [(239.3, 322.5), (242.8, 322), (231.3, 366), (227.8, 366)],
+]
+# lettering and badges: quads TL, TR, BR, BL
+Q_POLIS = [(302, 395.2), (366, 397), (366, 424.6), (302, 422.2)]          # front door, between handle line and row
+Q_BONNET = [(544, 386.5), (626, 383.5), (648, 389.5), (566, 392.5)]       # base of the letters towards the grille
+Q_ARMS = [(240.5, 385.5), (260, 386), (260, 423), (240.5, 422.2)]         # rear door
+Q_CALL = [(388, 384), (418, 385.5), (418, 393), (388, 391.3)]             # top of the wing block near the A-pillar
+Q_PLATE = [(615, 442), (669.2, 441.3), (668.2, 457), (615.3, 459.2)]
+# light bar above the B-pillar, on the roof rails: face towards the front of the car, and the near end
+BAR_FRONT = [(323, 290), (429, 298.4), (429, 308.4), (323, 301.5)]
+BAR_END = [(297, 292.6), (323, 290), (323, 301.5), (297, 303.8)]
+FEET = [[(303, 302.8), (315, 302), (315, 309.2), (303, 309.6)], [(331, 301.8), (342, 302.6), (342, 309.6), (331, 309.2)]]
+GROUND_Y = 510                                                             # where the tyres meet the road
+
+
+def quad_pt(q, u, v):
+    """Point at (u, v) in 0..1 of a quad TL, TR, BR, BL (bilinear: fine for these small, nearly affine faces)."""
+    q = np.float32(q)
+    top, bot = q[0] + (q[1] - q[0]) * u, q[3] + (q[2] - q[3]) * u
+    return tuple(top + (bot - top) * v)
+
+
+def decals(shape, scale, crisp_only=False):
+    """The film sheet (multiplied onto the paint), the solid sheet (own shading) and the emission of the lit lenses."""
+    film, solid, emit = Sheet(BOX, scale), Sheet(BOX, scale), Sheet(BOX, scale)
+    if not crisp_only:
+        for colour, pts, cut in FILMS:
+            film.poly(pts, colour, cut)
+        for pts in TRIM:
+            solid.poly(pts, tuple(int(c * 0.62) for c in LIME))
+    film.stamp(lettering("POLIS", BLUE, track=0.06), Q_POLIS)
+    film.stamp(lettering("POLIS", BLUE, track=0.16), Q_BONNET)
+    film.stamp(lettering(CALL_SIGN, BLUE, track=0.03), Q_CALL)
+    film.stamp(emblem_art(), Q_ARMS)
+    plate = np.asarray(plate_art(), dtype=np.float32) * np.array([0.80, 0.83, 0.86, 1.0], dtype=np.float32)
+    solid.stamp(Image.fromarray(plate.astype(np.uint8), "RGBA"), Q_PLATE)
+    if not crisp_only:
+        light_bar(solid, emit)
+    return film.result(shape), solid.result(shape, soft=0.35), emit.result(shape, soft=0.3)[..., 0]
+
+
+def light_bar(solid, emit):
+    """Low full-width LED bar: black base, blue lenses lit at the outer thirds and round the near end, clear
+    centre. Only the face towards the front and the near end are seen from this low camera."""
+    black, clear = (12, 13, 17), (46, 52, 66)
+    for f in FEET:
+        solid.poly(f, black)
+    for q in (BAR_FRONT, BAR_END):
+        solid.poly(q, black)
+    P = lambda q, a, b, c, d: [quad_pt(q, a, c), quad_pt(q, b, c), quad_pt(q, b, d), quad_pt(q, a, d)]
+    solid.poly(P(BAR_FRONT, 0.345, 0.655, 0.10, 0.70), clear)
+    solid.poly(P(BAR_FRONT, 0.345, 0.655, 0.10, 0.22), (96, 106, 128))                  # sheen on the clear lens
+    lit = [(BAR_END, 0.06, 0.97), (BAR_FRONT, 0.015, 0.335), (BAR_FRONT, 0.665, 0.985)]
+    for q, a, b in lit:
+        solid.poly(P(q, a, b, 0.08, 0.72), (22, 70, 235))
+        emit.poly(P(q, a, b, 0.08, 0.72), (150, 150, 150))
+        n = max(2, round((b - a) * (8 if q is BAR_FRONT else 3) / 0.32))
+        for k in range(n):                                                              # the LED modules themselves
+            u0 = a + (b - a) * (k + 0.16) / n
+            u1 = a + (b - a) * (k + 0.84) / n
+            solid.poly(P(q, u0, u1, 0.22, 0.58), (188, 214, 255))
+            emit.poly(P(q, u0, u1, 0.22, 0.58), (255, 255, 255))
+
+
+def lights(img, emit, scale):
+    """Bloom round the lit lenses, blue spill on whatever is bright enough to catch it (roof, facade), and the
+    long reflection on the wet road. Returns the lit image and the glow map (0..1) used for the strobe mask."""
+    import cv2
+    h, w = emit.shape
+    small = cv2.resize(emit, (w // (4 * scale), h // (4 * scale)), interpolation=cv2.INTER_AREA)   # 192 x 336
+
+    def blur(sig, sig_y=None, src=small):
+        b = cv2.GaussianBlur(src, (0, 0), sig / 4, sigmaY=(sig_y or sig) / 4)
+        return cv2.resize(b / max(b.max(), 1e-6), (w, h), interpolation=cv2.INTER_CUBIC)
+
+    core = cv2.GaussianBlur(emit, (0, 0), 1.1 * scale)
+    core /= max(core.max(), 1e-6)
+    tight = cv2.GaussianBlur(emit, (0, 0), 3.2 * scale)
+    bloom = 0.55 * tight / max(tight.max(), 1e-6) + 0.42 * blur(9) + 0.30 * blur(26) + 0.17 * blur(70)
+    lum = np.clip(img @ LUMA / 255, 0, 1)
+    spill = blur(170) * (0.06 + 0.5 * lum ** 0.9)
+    drop = int(round((2 * GROUND_Y - (BAR_FRONT[0][1] + BAR_FRONT[2][1])) / 4))        # mirror image in the road
+    road = np.roll(small, drop, axis=0)
+    road[:drop] = 0
+    yy = np.arange(h, dtype=np.float32)[:, None] / scale
+    wet = np.clip((yy - GROUND_Y - SHIFT[1] + 8) / 40, 0, 1)
+    streak = blur(13, 120, road) * wet * (0.10 + 1.25 * lum ** 0.75)
+    blue = np.array(LED, dtype=np.float32)
+    out = img + (bloom + spill + streak)[..., None] * blue * 0.95 + core[..., None] * np.array([150, 170, 190], np.float32)
+    glow = np.clip(core + 0.85 * bloom + 1.5 * spill + 1.3 * streak, 0, 1)
+    return out, glow
+
+
+def paint(img, scale=1, crisp_only=False):
+    """Base photograph (float RGB at scale x 768x1344) -> police car. Returns (image, glow map)."""
+    film, solid, emit = decals(img.shape, scale, crisp_only)
+    out = lay_solid(lay_film(img, film), solid)
+    glow = None
+    if not crisp_only:
+        out, glow = lights(out, emit, scale)
+    return np.clip(out, 0, 255), glow
+
+
+def cmd_livery(src=None, scale=1, name="livery"):
+    """Quick look at base resolution (the final image is painted at 2x by `final`)."""
+    src = src or WORK / "ext.png"
+    img = np.asarray(Image.open(src).convert("RGB"), dtype=np.float32)
+    out, glow = paint(img, scale)
+    Image.fromarray(out.round().astype(np.uint8)).save(WORK / f"{name}.png")
+    Image.fromarray((glow * 255).round().astype(np.uint8)).save(WORK / f"{name}_glow.png")
+    print("wrote", WORK / f"{name}.png", flush=True)
+
+
+def cmd_upscale(esr, name):
+    """2x Real-ESRGAN of WORK/<name>.png -> WORK/<name>_x2.png (loader shared with src/genimages.py)."""
+    from genimages import upscale, upscaler
+    upscale(upscaler(esr), Image.open(WORK / f"{name}.png").convert("RGB")).save(WORK / f"{name}_x2.png")
+    print("wrote", WORK / f"{name}_x2.png", flush=True)
+
+
+def cmd_extend(model_dir, seed=SEED):
+    """Move the frame by SHIFT and outpaint the uncovered top and right strips (SDXL inpainting by latent
+    blending: the known part is re-imposed at every step, so the new facade continues the old one)."""
+    import cv2
+    import torch
+    from diffusers import StableDiffusionXLInpaintPipeline
+    torch.set_num_threads(4)
+    base = np.asarray(Image.open(WORK / f"base_{seed}.png").convert("RGB"))
+    dx, dy = -SHIFT[0], SHIFT[1]
+    moved = cv2.copyMakeBorder(base[:H - dy, dx:], dy, 0, 0, dx, cv2.BORDER_REFLECT)
+    mask = np.zeros((H, W), np.float32)
+    mask[:dy + 8] = 1
+    mask[:, W - dx - 8:] = 1
+    pe, npe, ppe, nppe = encode(model_dir, EXT_PROMPT, EXT_NEG)
+    unet, vae, sched = load_unet_vae(model_dir)
+    g = torch.Generator("cpu").manual_seed(seed)
+    x = torch.from_numpy(moved.astype(np.float32) / 127.5 - 1).permute(2, 0, 1)[None]
+    with torch.no_grad():
+        lat0 = vae.encode(x).latent_dist.sample(g) * vae.config.scaling_factor
+    pipe = StableDiffusionXLInpaintPipeline(vae=vae, text_encoder=None, text_encoder_2=None, tokenizer=None,
+                                            tokenizer_2=None, unet=unet, scheduler=sched)
+    with torch.no_grad():
+        lat = pipe(prompt_embeds=pe, negative_prompt_embeds=npe, pooled_prompt_embeds=ppe,
+                   negative_pooled_prompt_embeds=nppe, image=lat0.to(torch.bfloat16),
+                   mask_image=Image.fromarray((mask * 255).astype(np.uint8)), width=W, height=H, strength=1.0,
+                   num_inference_steps=8, guidance_scale=1.6, generator=g, output_type="latent").images
+    new = decode(vae, lat).astype(np.float32)
+    a = cv2.GaussianBlur(mask, (0, 0), 3)[..., None]                    # keep every known pixel, feather the seam
+    Image.fromarray((new * a + moved * (1 - a)).round().astype(np.uint8)).save(WORK / "ext.png")
+    print("wrote", WORK / "ext.png", flush=True)
 
 
 def main(argv):
@@ -240,6 +446,12 @@ def main(argv):
     cmd = argv[0]
     if cmd == "base":
         cmd_base(argv[1], seeds)
+    elif cmd == "extend":
+        cmd_extend(argv[1])
+    elif cmd == "livery":
+        cmd_livery()
+    elif cmd == "upscale":
+        cmd_upscale(argv[1], argv[2] if len(argv) > 2 else "ext")
     else:
         raise SystemExit(__doc__)
 
