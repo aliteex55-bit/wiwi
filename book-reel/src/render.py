@@ -1,0 +1,163 @@
+"""Frame compositor and parallel H.264 encoder.
+
+usage: python3 src/render.py VERSION [--stills t1,t2,...] [--range a b] [--workers 4]
+"""
+import argparse
+import math
+import multiprocessing as mp
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(__file__))
+from common import BUILD, FPS, H, OUT, W, clamp, smooth  # noqa: E402
+import fx  # noqa: E402
+import scenes  # noqa: E402
+import timeline  # noqa: E402
+
+V = None
+
+
+@np.errstate(all="ignore")
+def top_band():
+    y = np.arange(H, dtype=np.float32)
+    g = np.clip(1 - (y - 160) / 640, 0, 1) ** 1.3 * 0.7
+    g[y < 160] = 0.7
+    return (1 - g)[:, None, None]
+
+
+@np.errstate(all="ignore")
+def mid_band():
+    y = np.arange(H, dtype=np.float32)
+    g = np.exp(-((y - 900) / 420) ** 2) * 0.75
+    return (1 - g)[:, None, None]
+
+
+TOP = None
+MID = None
+
+
+def scene_alpha(s, t):
+    if s.fin <= 0:
+        return 1.0
+    return smooth((t - s.t0) / s.fin)
+
+
+def render_frame(t):
+    global TOP, MID
+    if TOP is None:
+        TOP, MID = top_band(), mid_band()
+    active = [s for s in V.scenes if s.t0 <= t < s.t1]
+    if not active:
+        active = [V.scenes[-1]]
+    acc = None
+    fog_n = None
+    emb = 0.0
+    band_ok = 0.0
+    for s in active:
+        a = scene_alpha(s, t) if acc is not None else 1.0
+        img = s.render(t)
+        if s.fog > 0:
+            if fog_n is None:
+                fog_n = fx.fog_layer(t)
+            f = np.clip((fog_n - 0.35) * 1.8, 0, 1)
+            img = img + f[..., None] * np.array(s.fog_color, np.float32) * s.fog
+        if acc is None:
+            acc = img
+        else:
+            acc = acc * (1 - a) + img * a
+        emb = emb * (1 - a) + s.embers * a if acc is not img else s.embers
+        band_ok = band_ok * (1 - a) + (1.0 if s.band else 0.0) * a
+    acc *= fx.vignette_map()
+    # legibility bands
+    cap = V.captions.visibility(t) * band_ok
+    if cap > 0:
+        acc *= 1 - (1 - fx.caption_band()) * cap
+    btop = max([o.band_top * o.env(t) for o in V.overlays if o.band_top and o.active(t)] + [0])
+    if btop > 0:
+        acc *= 1 - (1 - TOP) * btop
+    bmid = max([o.band_mid * o.env(t) for o in V.overlays if o.band_mid and o.active(t)] + [0])
+    if bmid > 0:
+        acc *= 1 - (1 - MID) * bmid
+    for ft, strength, col in V.flashes:
+        if 0 <= t - ft < 0.6:
+            k = strength * math.exp(-(t - ft) / 0.16)
+            acc = acc + (np.array(col, np.float32) - acc) * k
+    frame = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    fx.draw_snow(frame, t, V.weather)
+    if emb > 0.01:
+        fx.draw_embers(frame, t, emb)
+    for o in V.overlays:
+        if o.active(t):
+            o.draw(frame, t)
+    V.captions.draw(frame, t)
+    return frame.convert("RGB")
+
+
+def encode_range(args):
+    k, f0, f1, path = args
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+           "-tune", "film", "-profile:v", "high", "-level", "4.2", "-g", str(FPS * 2), "-bf", "2",
+           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+           "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+           "-threads", "2", path]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    t0 = time.time()
+    for f in range(f0, f1):
+        im = render_frame(f / FPS)
+        p.stdin.write(im.tobytes())
+        if (f - f0) % 150 == 0:
+            el = time.time() - t0
+            print(f"[w{k}] frame {f - f0}/{f1 - f0}  {el / max(1, f - f0 + 1):.3f}s/f", flush=True)
+    p.stdin.close()
+    p.wait()
+    return path
+
+
+def main():
+    global V
+    ap = argparse.ArgumentParser()
+    ap.add_argument("version")
+    ap.add_argument("--stills", default=None)
+    ap.add_argument("--range", nargs=2, type=float, default=None)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+    V = timeline.VERSIONS[args.version]()
+    scenes.preload()
+    if args.stills:
+        d = BUILD / "stills"
+        d.mkdir(exist_ok=True, parents=True)
+        for ts in args.stills.split(","):
+            t = float(ts)
+            t1 = time.time()
+            im = render_frame(t)
+            im.save(d / f"{args.version}_{t:07.2f}.jpg", quality=90)
+            print(f"still {t:.2f}  {time.time() - t1:.2f}s")
+        return
+    a, b = args.range if args.range else (0, V.duration)
+    f0, f1 = int(round(a * FPS)), int(round(b * FPS))
+    n = args.workers
+    seg = BUILD / f"seg_{args.version}"
+    seg.mkdir(exist_ok=True, parents=True)
+    bounds = np.linspace(f0, f1, n + 1).astype(int)
+    jobs = [(k, int(bounds[k]), int(bounds[k + 1]), str(seg / f"part{k:02d}.mp4")) for k in range(n)]
+    t0 = time.time()
+    ctx = mp.get_context("fork")
+    with ctx.Pool(n) as pool:
+        parts = pool.map(encode_range, jobs)
+    lst = seg / "list.txt"
+    lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    out = args.out or str(BUILD / f"video_{args.version}.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
+                    out], check=True)
+    print(f"video done in {time.time() - t0:.0f}s -> {out}")
+
+
+if __name__ == "__main__":
+    main()

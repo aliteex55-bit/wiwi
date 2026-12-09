@@ -1,0 +1,298 @@
+"""Edit decisions for each version: audio edit, scenes, overlays, weather, captions."""
+import json
+
+from common import BUILD
+from captions import Captions
+from fx import Weather
+from overlays import DateStamp, Lines, OpeningCounter, TitleCard, YearRoll
+from scenes import (CoverScene, Dark, EmberScene, FlagScene, IcyEurope, NatoMap, Night, NorwayMap,
+                    PaintingScene, SwedenFracture, VikingMap)
+
+
+def load_words():
+    return json.load(open(BUILD / "words.json"))
+
+
+class Version:
+    def __init__(self, name, duration, segments, scenes, overlays, weather, flashes, suppress, music):
+        self.name = name
+        self.duration = duration
+        self.segments = segments          # [(src_a, src_b, out_t)] narration pieces
+        self.scenes = scenes
+        self.overlays = overlays
+        self.weather = weather
+        self.flashes = flashes            # [(t, strength, (r,g,b))]
+        self.music = music                # cue list for the score
+        words = map_words(load_words(), segments)
+        self.words = words
+        self.captions = Captions(words, suppress)
+        # each scene lasts until the next one has fully faded in
+        for i, s in enumerate(scenes):
+            if i + 1 < len(scenes):
+                s.t1 = scenes[i + 1].t0 + scenes[i + 1].fin
+            else:
+                s.t1 = duration + 1
+
+
+def map_words(words, segments):
+    out = []
+    for seg in segments:
+        a, b, o = seg[:3]
+        for w in words:
+            if w["s"] >= a - 0.02 and w["e"] <= b + 0.35 and w["s"] < b:
+                out.append(dict(w, s=w["s"] - a + o, e=min(w["e"], b) - a + o))
+    return out
+
+
+GOLDF = (255, 214, 140)
+WHITE = (255, 255, 255)
+REDF = (255, 90, 70)
+
+
+# ======================================================================= FULL
+def full():
+    D = 227.5
+    scenes = [
+        Night(0.0, fin=0.0, aurora=0.7),
+        EmberScene(11.6, key="charge", k0=(1800, 350, 430), k1=(1760, 370, 360), fin=0.10),
+        FlagScene(17.3, fin=0.9),
+        CoverScene(23.2, fin=0.9, sheen_at=24.7, width=600, cy=810),
+        EmberScene(33.6, key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
+        PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
+        PaintingScene(44.0, "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
+        PaintingScene(44.92, "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
+        PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
+        VikingMap(48.2, None, dict(sweden=50.4, cam_move=(51.2, 56.8), bagh=(53.0, 57.05), const=(53.3, 58.3)), fin=0.8),
+        PaintingScene(59.6, "cover", (520, 760, 620), (525, 720, 520), fin=0.7),
+        PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.8),
+        PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.8),
+        NorwayMap(81.7, None, split=83.3, fin=0.8),
+        PaintingScene(86.2, "poltava", (1560, 576, 1152), (1060, 640, 940), fin=0.7, sat=0.9),
+        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.8, regrade=(105.9, 107.2, 0.0, 0.45)),
+        Dark(106.9, fin=0.9),
+        NatoMap(111.9, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
+        SwedenFracture(127.7, None, cracks=[142.4, 144.08, 144.96, 147.16, 149.36],
+                       dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
+        PaintingScene(165.2, "ice", (520, 560, 900), (560, 640, 760), fin=0.9, sat=0.35, bright=0.62, tint=(0.92, 1.0, 1.12)),
+        CoverScene(172.5, fin=0.8, width=560, cy=820, sheen_at=173.4),
+        FlagScene(175.6, fin=0.8),
+        Dark(179.4, fin=0.6),
+        PaintingScene(184.5, "women", (1000, 576, 1152), (1020, 610, 1000), fin=0.8, sat=0.22, bright=0.36, blur=3,
+                      regrade=(194.9, 196.8, 0.9, 0.72)),
+        CoverScene(197.5, fin=0.8, width=560, cy=800, sheen_at=199.0),
+        PaintingScene(208.5, "charge", (1000, 480, 1152), (1150, 520, 960), fin=0.9, sat=0.4, bright=0.6, tint=(0.9, 1.0, 1.15)),
+        IcyEurope(213.4, fin=0.9),
+        CoverScene(220.3, fin=0.9, width=600, cy=700, sheen_at=221.4),
+    ]
+    overlays = [
+        OpeningCounter(0.0, 11.45, roll=(5.0, 9.6)),
+        Lines(28.0, 33.4, [dict(text="A BOOK BY AQEEL LOABI", t=28.2, y=272, font="cinzel600", size=40, tracking=8,
+                                color=(240, 214, 150))]),
+        DateStamp(34.4, 40.1, "WORLD I", "THE IMMIGRANT'S PERSPECTIVE"),
+        DateStamp(40.9, 43.9, "WORLD II", "SWEDEN'S FORGOTTEN MEMORY"),
+        Lines(43.9, 48.0, [dict(text="BLOOD", t=44.05, y=880, size=170, gold=True, out=44.8, fin=0.2),
+                           dict(text="IRON", t=44.95, y=880, size=170, gold=True, out=45.45, fin=0.2),
+                           dict(text="DREAMS", t=45.6, y=820, size=140, gold=True, fin=0.3, sheen=46.0),
+                           dict(text="OF EMPIRE", t=46.1, y=960, size=96, gold=True, fin=0.3)], band_mid=0.8),
+        TitleCard(48.5, 52.8, "c. 800 – 1050", "THE VIKINGS", "Swords, ships and voyages east", y=470),
+        TitleCard(60.1, 64.7, "1521 – 1523", "GUSTAV VASA", "The War of Liberation", y=1110, band_top=0.0),
+        TitleCard(65.4, 71.0, "GUSTAVUS ADOLPHUS · 1611 – 1632", "THE LION OF THE NORTH", "Campaigns across Europe"),
+        TitleCard(74.4, 79.8, "CHARLES X GUSTAV · 1658", "THE MARCH ACROSS THE BELTS", "Over the frozen Danish straits"),
+        TitleCard(82.0, 86.0, "1905", "NORWAY", "A peaceful divorce", y=470),
+        TitleCard(86.6, 92.8, "1709", "POLTAVA", "The fall of the Swedish Empire"),
+        TitleCard(94.3, 100.6, "THE WOMEN OF SWEDEN", "THE INVISIBLE DEFENSE", "Both the sword and the bread"),
+        YearRoll(105.95, 112.1, past_t=106.1, roll=(108.9, 110.55), now_t=110.76),
+        DateStamp(112.7, 116.3, "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
+        DateStamp(116.6, 122.6, "24 FEBRUARY 2022", "RUSSIA INVADES UKRAINE"),
+        DateStamp(124.7, 128.3, "7 MARCH 2024", "SWEDEN JOINS NATO"),
+        DateStamp(128.8, 133.8, "AT THE SAME TIME", "A PROFOUND INTERNAL TRIAL"),
+        Lines(138.8, 152.4, [dict(text="FOLKHEMMET", t=139.0, y=330, size=96, gold=True, sheen=139.4),
+                             dict(text="The People's Home", t=140.4, y=425, font="cormi", size=54, tracking=0)],
+              band_top=0.7),
+        Lines(142.0, 152.4, [dict(text="RAPID DEMOGRAPHIC SHIFTS", t=142.4, y=700, size=56, font="cinzel"),
+                             dict(text="SEGREGATED SUBURBS", t=144.08, y=810, size=56),
+                             dict(text="ESCALATING GANG CRIME", t=144.96, y=920, size=56),
+                             dict(text="DEEP CLASHES OF VALUES", t=147.16, y=1030, size=56),
+                             dict(text="GROWING POLARIZATION", t=149.36, y=1140, size=56)], band_mid=0.55),
+        Lines(153.9, 165.9, [dict(text="ONE DECISIVE QUESTION", t=154.1, y=330, size=58, font="cinzel", color=(236, 240, 246)),
+                             dict(text="INTERNAL COHESION?", t=159.2, y=640, size=66, gold=True),
+                             dict(text="INSPIRING LEADERSHIP?", t=161.5, y=760, size=66, gold=True),
+                             dict(text="FIGHTING MORALE?", t=163.9, y=880, size=66, gold=True)], band_top=0.6),
+        Lines(173.0, 175.7, [dict(text="A PRESSING WAKE-UP CALL", t=173.1, y=262, font="cinzel", size=46, color=(240, 214, 150))]),
+        Lines(179.5, 184.6, [dict(text="It reminds us that", t=180.6, y=640, font="cormi", size=62, tracking=0),
+                             dict(text="PEACE", t=181.62, y=800, size=200, gold=True, sheen=181.9, glow=26),
+                             dict(text="IS NEVER", t=182.1, y=950, size=82, font="cinzel"),
+                             dict(text="A FREE GIFT", t=183.0, y=1080, size=122, gold=True, sheen=183.3)]),
+        Lines(184.7, 197.4, [dict(text="ARMIES DO NOT TRIUMPH THROUGH", t=184.8, y=350, size=40, font="cinzel600", dim=190.6),
+                             dict(text="ADVANCED WEAPONS", t=186.9, y=450, size=70, strike=189.9, dim=190.4),
+                             dict(text="FOREIGN ALLIANCES", t=188.2, y=550, size=70, strike=190.1, dim=190.6),
+                             dict(text="ALONE", t=189.35, y=640, size=40, font="cinzel600", dim=190.6),
+                             dict(text="BUT THROUGH", t=190.8, y=800, size=44, font="cinzel600", color=(240, 214, 150)),
+                             dict(text="CIVIC TRUST", t=191.6, y=915, size=96, gold=True),
+                             dict(text="SOCIAL JUSTICE", t=193.0, y=1035, size=96, gold=True),
+                             dict(text="A UNITED HOME FRONT", t=195.2, y=1160, size=86, gold=True, sheen=195.6)],
+              band_mid=0.62),
+        Lines(198.4, 208.4, [dict(text="READ THE BOOK", t=198.6, y=262, font="cinzel", size=50, gold=True, sheen=199.2)]),
+        Lines(220.8, 230.0, [dict(text="PEACE IS NEVER A FREE GIFT", t=221.0, y=1255, size=50, gold=True, sheen=221.6),
+                             dict(text="AQEEL LOABI", t=221.7, y=1345, font="cinzel600", size=42, tracking=14),
+                             dict(text="READ THE BOOK", t=222.5, y=1450, font="cinzel600", size=32, tracking=10,
+                                  color=(240, 214, 150))]),
+    ]
+    weather = Weather([
+        (0, .38, 14, .8), (11.5, .38, 14, .8), (11.62, 0, 14, .8), (17.2, 0, 10, .8), (17.6, .3, 10, .7),
+        (33.5, .3, 10, .7), (33.7, 0, 10, .7), (40.2, 0, 10, .7), (40.6, .4, 20, .9), (48.0, .4, 20, .9),
+        (48.7, .15, 10, .7), (59.4, .15, 10, .7), (60.2, .5, 60, 1.0), (73.5, .5, 70, 1.0), (74.5, .62, 120, 1.3),
+        (81.4, .62, 120, 1.3), (82.0, .15, 10, .7), (86.0, .15, 10, .7), (86.7, .48, 40, 1.0), (93.6, .48, 40, 1.0),
+        (94.3, .4, 15, .8), (106.0, .4, 15, .8), (107.2, .2, 10, .6), (112, .12, 10, .6), (165.0, .12, 10, .6),
+        (166.2, 1.0, 380, 2.2), (172.2, 1.0, 380, 2.2), (172.9, .3, 15, .8), (179.2, .3, 15, .8),
+        (179.7, .5, 5, .5), (184.4, .5, 5, .5), (185.0, .35, 15, .8), (208.4, .35, 15, .8), (209.6, .8, 300, 1.8),
+        (213.2, 1.0, 400, 2.2), (214.2, 1.0, -430, 2.0), (219.8, 1.0, -430, 2.0), (221.2, .4, 20, .7), (D + 1, .4, 20, .7),
+    ], D + 1)
+    flashes = [(11.6, 0.30, (255, 170, 110)), (44.0, 0.45, REDF), (44.92, 0.35, WHITE), (45.56, 0.35, GOLDF),
+               (110.76, 0.55, GOLDF), (124.68, 0.18, GOLDF), (181.62, 0.30, GOLDF), (220.3, 0.20, WHITE)]
+    suppress = [(43.5, 47.6), (105.9, 111.6), (142.2, 151.9), (179.6, 184.4), (184.7, 197.2)]
+    music = full_music()
+    return Version("full", D, [(0.0, 222.38, 0.0)], scenes, overlays, weather, flashes, suppress, music)
+
+
+def full_music():
+    """Score cues in output time. chords: (t, name, level). hits: (t, kind, gain)."""
+    chords = [
+        (0.0, "Dm", 0.45), (11.6, "Bbm7", 0.55), (17.3, "F", 0.45), (21.2, "C", 0.5),
+        (23.2, "Dm", 0.55), (27.6, "Bb", 0.6), (31.0, "F", 0.6), (33.6, "Gm", 0.5), (37.2, "Dm", 0.5),
+        (40.3, "Bb", 0.55), (43.6, "C", 0.62), (45.56, "Dm", 0.7),
+        (48.2, "Dm", 0.6), (53.0, "Bb", 0.62), (57.0, "C", 0.65), (59.6, "F", 0.62), (64.9, "Dm", 0.66),
+        (68.8, "Bb", 0.68), (73.9, "Gm", 0.66), (77.6, "A", 0.7), (81.7, "F", 0.5), (86.2, "Gm", 0.68),
+        (89.4, "A", 0.72), (93.8, "Dm", 0.55), (97.9, "Bb", 0.55), (101.6, "F", 0.55),
+        (105.9, "Dsus2", 0.30), (110.76, "Dm", 0.7),
+        (111.9, "Dm", 0.6), (116.5, "Bbm7", 0.66), (120.3, "Gm", 0.62), (124.68, "Bb", 0.72),
+        (127.7, "Dm", 0.5), (133.9, "Bb", 0.5), (139.0, "F", 0.5), (142.4, "Dm", 0.55), (147.2, "A", 0.58),
+        (152.6, "Dsus2", 0.45), (158.8, "Bb", 0.5), (163.8, "A", 0.58), (165.2, "Dm", 0.7),
+        (172.5, "F", 0.5), (175.6, "C", 0.5), (177.4, "Dm", 0.5), (179.4, "Bb", 0.45), (181.62, "F", 0.75),
+        (184.5, "Dm", 0.6), (187.9, "Bb", 0.62), (190.8, "F", 0.68), (193.0, "C", 0.72), (195.2, "Bb", 0.8),
+        (197.5, "F", 0.6), (201.6, "C", 0.6), (205.0, "Dm", 0.6), (208.5, "Bbm7", 0.68), (213.4, "Gm", 0.72),
+        (217.0, "A", 0.75), (220.3, "Dm", 0.85), (224.5, "Dm", 0.0),
+    ]
+    hits = [
+        (11.6, "boom", 1.0), (23.2, "swell", 0.5), (44.0, "taiko", 0.9), (44.92, "taiko", 0.9), (45.56, "boom", 0.9),
+        (48.5, "boom", 0.8), (60.33, "taiko", 0.8), (65.2, "boom", 0.85), (74.2, "taiko", 0.85), (82.0, "swell", 0.5),
+        (86.46, "boom", 0.9), (94.18, "swell", 0.5), (110.76, "boom", 1.1), (116.54, "boom", 0.9),
+        (124.68, "boom", 1.0), (142.4, "crack", 0.9), (144.08, "crack", 0.9), (144.96, "crack", 0.9),
+        (147.16, "crack", 0.9), (149.36, "crack", 1.0), (154.1, "swell", 0.5), (159.14, "taiko", 0.6),
+        (161.48, "taiko", 0.6), (163.88, "taiko", 0.7), (165.4, "boom", 0.9), (181.62, "boom", 1.1),
+        (191.6, "taiko", 0.7), (193.0, "taiko", 0.7), (195.2, "boom", 1.0), (208.66, "swell", 0.6),
+        (213.5, "boom", 0.8), (220.3, "boom", 1.2),
+    ]
+    risers = [(110.76, 2.4), (181.62, 1.8), (220.3, 2.5), (11.6, 1.2), (124.68, 2.0)]
+    pulse = [(48.2, 59.6, 0.5), (64.9, 81.7, 0.7), (86.2, 93.8, 0.75), (111.9, 127.7, 0.55),
+             (184.5, 197.5, 0.6), (208.5, 220.3, 0.75)]
+    wind = [(0, 0.3), (11.6, 0.15), (17.3, 0.25), (40.3, 0.3), (59.6, 0.35), (73.9, 0.55), (81.7, 0.2),
+            (86.2, 0.45), (105.9, 0.2), (165.2, 0.9), (172.5, 0.25), (179.4, 0.3), (208.5, 0.7), (213.4, 1.0),
+            (220.3, 0.45), (227.5, 0.2)]
+    silences = [(105.9, 108.6, 0.35)]  # dip the score for "not just a book about the past"
+    return dict(chords=chords, hits=hits, risers=risers, pulse=pulse, wind=wind, dips=silences, end=227.5)
+
+
+# ======================================================================= REEL (short)
+def reel():
+    """~100 s Instagram cut: hook -> contrast -> the book -> 'right now' -> NATO ->
+    'peace is never a free gift' -> call to action. Cuts sit in narration pauses."""
+    D = 100.5
+    segs = [(0.0, 10.75, 0.0), (11.40, 22.75, 10.95, 0.06), (23.05, 47.7, 22.45),
+            (104.97, 111.6, 47.25, 0.015), (112.3, 125.95, 54.1), (180.3, 184.65, 68.05, 0.03, 0.25),
+            (198.55, 222.38, 72.6, 0.15)]
+    mB = lambda t: t - 0.45      # noqa: E731
+    mC = lambda t: t - 0.60      # noqa: E731
+    mD = lambda t: t - 57.72     # noqa: E731
+    mE = lambda t: t - 58.2      # noqa: E731
+    mF = lambda t: t - 112.25    # noqa: E731
+    mG = lambda t: t - 125.95    # noqa: E731
+    desat = (47.3, 50.6, 0.0, 0.45)
+    scenes = [
+        Night(0.0, fin=0.0, aurora=0.7),
+        EmberScene(mB(11.6), key="charge", k0=(1800, 350, 430), k1=(1760, 370, 360), fin=0.10),
+        FlagScene(mB(17.3), fin=0.9),
+        CoverScene(mC(23.2), fin=0.9, sheen_at=mC(24.7), width=600, cy=810),
+        EmberScene(mC(33.6), key="poltava", k0=(1480, 260, 440), k1=(1420, 280, 380), fin=0.9),
+        PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
+        PaintingScene(mC(44.0), "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
+        PaintingScene(mC(44.92), "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
+        PaintingScene(mC(45.56), "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
+        # 'not just a book about the past': the eras flash by and drain of colour
+        PaintingScene(47.25, "ice", (640, 700, 1250), (640, 900, 1150), fin=0.25, regrade=desat),
+        PaintingScene(48.2, "charge", (1300, 560, 1050), (1250, 560, 950), fin=0.2, regrade=desat),
+        PaintingScene(49.1, "poltava", (1060, 640, 940), (1020, 630, 860), fin=0.2, regrade=desat),
+        PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat),
+        Dark(mD(108.75), fin=0.5),
+        NatoMap(mE(111.9) + 0.4, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
+                                            nato=mE(124.68)), fin=0.6),
+        Dark(mF(180.2), fin=0.5),
+        CoverScene(72.3, fin=0.7, width=560, cy=800, sheen_at=73.6),
+        PaintingScene(mG(208.5), "charge", (1000, 480, 1152), (1150, 520, 960), fin=0.9, sat=0.4, bright=0.6,
+                      tint=(0.9, 1.0, 1.15)),
+        IcyEurope(mG(213.4), fin=0.9),
+        CoverScene(mG(220.3), fin=0.9, width=600, cy=700, sheen_at=mG(221.4)),
+    ]
+    overlays = [
+        OpeningCounter(0.0, 10.85, roll=(5.0, 9.6)),
+        Lines(mC(28.0), mC(33.4), [dict(text="A BOOK BY AQEEL LOABI", t=mC(28.2), y=272, font="cinzel600", size=40,
+                                        tracking=8, color=(240, 214, 150))]),
+        DateStamp(mC(34.4), mC(40.1), "WORLD I", "THE IMMIGRANT'S PERSPECTIVE"),
+        DateStamp(mC(40.9), mC(43.9), "WORLD II", "SWEDEN'S FORGOTTEN MEMORY"),
+        Lines(mC(43.9), mC(47.6), [dict(text="BLOOD", t=mC(44.05), y=880, size=170, gold=True, out=mC(44.8), fin=0.2),
+                                   dict(text="IRON", t=mC(44.95), y=880, size=170, gold=True, out=mC(45.45), fin=0.2),
+                                   dict(text="DREAMS", t=mC(45.6), y=820, size=140, gold=True, fin=0.3, sheen=mC(46.0)),
+                                   dict(text="OF EMPIRE", t=mC(46.1), y=960, size=96, gold=True, fin=0.3)],
+              band_mid=0.8),
+        YearRoll(48.7, mD(112.1), past_t=mD(106.55), roll=(mD(108.9), mD(110.55)), now_t=mD(110.76), band_mid=0.55),
+        DateStamp(mE(112.7), mE(116.3), "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
+        DateStamp(mE(116.6), mE(122.6), "24 FEBRUARY 2022", "RUSSIA INVADES UKRAINE"),
+        DateStamp(mE(124.7), mE(126.3), "7 MARCH 2024", "SWEDEN JOINS NATO"),
+        Lines(mF(180.3), mF(184.75), [dict(text="It reminds us that", t=mF(180.6), y=640, font="cormi", size=62, tracking=0),
+                                      dict(text="PEACE", t=mF(181.62), y=800, size=200, gold=True, sheen=mF(181.9), glow=26),
+                                      dict(text="IS NEVER", t=mF(182.1), y=950, size=82, font="cinzel"),
+                                      dict(text="A FREE GIFT", t=mF(183.0), y=1080, size=122, gold=True, sheen=mF(183.3))]),
+        Lines(72.8, mG(208.4), [dict(text="READ THE BOOK", t=73.0, y=262, font="cinzel", size=50, gold=True, sheen=73.6)]),
+        Lines(mG(220.8), D + 2, [dict(text="PEACE IS NEVER A FREE GIFT", t=mG(221.0), y=1255, size=50, gold=True,
+                                      sheen=mG(221.6)),
+                                 dict(text="AQEEL LOABI", t=mG(221.7), y=1345, font="cinzel600", size=42, tracking=14),
+                                 dict(text="READ THE BOOK", t=mG(222.5), y=1450, font="cinzel600", size=32, tracking=10,
+                                      color=(240, 214, 150))]),
+    ]
+    weather = Weather([
+        (0, .38, 14, .8), (10.9, .38, 14, .8), (11.15, 0, 14, .8), (16.75, 0, 10, .8), (17.1, .3, 10, .7),
+        (mC(33.5), .3, 10, .7), (mC(33.7), 0, 10, .7), (mC(40.2), 0, 10, .7), (mC(40.6), .4, 20, .9),
+        (47.0, .4, 20, .9), (47.4, .3, 10, .7), (53.6, .2, 10, .6), (54.4, .12, 10, .6), (67.9, .12, 10, .6),
+        (68.3, .5, 5, .5), (72.2, .5, 5, .5), (72.7, .3, 15, .8), (mG(208.4), .3, 15, .8), (mG(209.6), .8, 300, 1.8),
+        (mG(213.2), 1.0, 400, 2.2), (mG(214.2), 1.0, -430, 2.0), (mG(219.8), 1.0, -430, 2.0), (mG(221.2), .4, 20, .7),
+        (D + 1, .4, 20, .7),
+    ], D + 1)
+    flashes = [(mB(11.6), 0.30, (255, 170, 110)), (mC(44.0), 0.45, REDF), (mC(44.92), 0.35, WHITE),
+               (mC(45.56), 0.35, GOLDF), (48.2, 0.12, WHITE), (49.1, 0.12, WHITE), (50.0, 0.12, WHITE),
+               (mD(110.76), 0.55, GOLDF), (mE(124.68), 0.18, GOLDF), (mF(181.62), 0.30, GOLDF), (mG(220.3), 0.20, WHITE)]
+    suppress = [(mC(43.5), mC(47.6)), (47.2, mD(111.6)), (mF(180.0), mF(184.7))]
+    chords = [
+        (0.0, "Dm", 0.45), (mB(11.6), "Bbm7", 0.55), (mB(17.3), "F", 0.45), (mB(21.2), "C", 0.5),
+        (mC(23.2), "Dm", 0.55), (mC(27.6), "Bb", 0.6), (mC(31.0), "F", 0.6), (mC(33.6), "Gm", 0.5),
+        (mC(37.2), "Dm", 0.5), (mC(40.3), "Bb", 0.55), (mC(43.6), "C", 0.62), (mC(45.56), "Dm", 0.7),
+        (47.25, "Dsus2", 0.32), (mD(110.76), "Dm", 0.7), (mE(116.5), "Bbm7", 0.66), (mE(120.3), "Gm", 0.62),
+        (mE(124.68), "Bb", 0.72), (mF(180.2), "Bb", 0.45), (mF(181.62), "F", 0.75), (72.3, "F", 0.6),
+        (mG(201.6), "C", 0.6), (mG(205.0), "Dm", 0.6), (mG(208.5), "Bbm7", 0.68), (mG(213.4), "Gm", 0.72),
+        (mG(217.0), "A", 0.75), (mG(220.3), "Dm", 0.85), (D - 3.0, "Dm", 0.0),
+    ]
+    hits = [
+        (mB(11.6), "boom", 1.0), (mC(23.2), "swell", 0.5), (mC(44.0), "taiko", 0.9), (mC(44.92), "taiko", 0.9),
+        (mC(45.56), "boom", 0.9), (47.25, "swell", 0.4), (48.2, "taiko", 0.5), (49.1, "taiko", 0.55),
+        (50.0, "taiko", 0.6), (mD(110.76), "boom", 1.1), (mE(116.54), "boom", 0.9), (mE(124.68), "boom", 1.0),
+        (mF(181.62), "boom", 1.1), (mG(208.66), "swell", 0.6), (mG(213.5), "boom", 0.8), (mG(220.3), "boom", 1.2),
+    ]
+    risers = [(mD(110.76), 2.4), (mF(181.62), 1.4), (mG(220.3), 2.5), (mB(11.6), 1.2), (mE(124.68), 2.0)]
+    pulse = [(mE(111.9) + 0.4, 67.8, 0.55), (mG(208.5), mG(220.3), 0.75)]
+    wind = [(0, 0.3), (11.15, 0.15), (16.85, 0.25), (39.7, 0.3), (47.25, 0.25), (54.1, 0.2), (68.0, 0.3),
+            (72.3, 0.3), (mG(208.5), 0.7), (mG(213.4), 1.0), (mG(220.3), 0.45), (D, 0.2)]
+    music = dict(chords=chords, hits=hits, risers=risers, pulse=pulse, wind=wind,
+                 dips=[(47.3, mD(108.6), 0.35)], end=D)
+    return Version("reel", D, segs, scenes, overlays, weather, flashes, suppress, music)
+
+
+VERSIONS = {"full": full, "reel": reel}

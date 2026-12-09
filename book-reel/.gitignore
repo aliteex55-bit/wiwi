@@ -1,0 +1,6 @@
+__pycache__/
+build/*
+!build/transcript.json
+!build/words.json
+!build/pauses.json
+output/*.mp4
