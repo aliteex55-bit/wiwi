@@ -1,6 +1,6 @@
 """Frame compositor and parallel H.264 encoder.
 
-usage: python3 src/render.py VERSION [--stills t1,t2,...] [--range a b] [--workers 4]
+usage: python3 src/render.py VERSION [--stills t1,t2,...] [--range a b] [--redo a-b,c-d] [--workers 4]
 """
 import argparse
 import math
@@ -24,6 +24,7 @@ import scenes  # noqa: E402
 import timeline  # noqa: E402
 
 V = None
+SEG = 8 * FPS       # frames per segment file: a multiple of the 2-second GOP, so segments join cleanly
 
 
 @np.errstate(all="ignore")
@@ -138,9 +139,9 @@ def encode_range(args):
     for f in range(f0, f1):
         im = render_frame(f / FPS)
         p.stdin.write(im.tobytes())
-        if (f - f0) % 150 == 0:
+        if (f - f0) % 120 == 119:
             el = time.time() - t0
-            print(f"[w{k}] frame {f - f0}/{f1 - f0}  {el / max(1, f - f0 + 1):.3f}s/f", flush=True)
+            print(f"[{k:02d}] frame {f - f0 + 1}/{f1 - f0}  {el / (f - f0 + 1):.3f}s/f", flush=True)
     p.stdin.close()
     p.wait()
     return path
@@ -151,7 +152,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("version")
     ap.add_argument("--stills", default=None)
-    ap.add_argument("--range", nargs=2, type=float, default=None)
+    ap.add_argument("--range", nargs=2, type=float, default=None, help="render only a clip from A to B seconds")
+    ap.add_argument("--redo", default=None,
+                    help="re-render only the segments touching these output-time spans, e.g. 41.5-52,130-133")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -168,20 +171,42 @@ def main():
             im.save(d / f"{args.version}_{t:07.2f}.jpg", quality=90)
             print(f"still {t:.2f}  {time.time() - t1:.2f}s")
         return
-    a, b = args.range if args.range else (0, V.duration)
-    f0, f1 = int(round(a * FPS)), int(round(b * FPS))
     n = args.workers
     seg = BUILD / f"seg_{args.version}"
     seg.mkdir(exist_ok=True, parents=True)
-    bounds = np.linspace(f0, f1, n + 1).astype(int)
-    jobs = [(k, int(bounds[k]), int(bounds[k + 1]), str(seg / f"part{k:02d}.mp4")) for k in range(n)]
     t0 = time.time()
     ctx = mp.get_context("fork")
-    with ctx.Pool(n) as pool:
-        parts = pool.map(encode_range, jobs)
+    if args.range:                                   # a clip: one part per worker, nothing is kept
+        f0, f1 = int(round(args.range[0] * FPS)), int(round(args.range[1] * FPS))
+        bounds = np.linspace(f0, f1, n + 1).astype(int)
+        jobs = [(k, int(bounds[k]), int(bounds[k + 1]), str(seg / f"part{k:02d}.mp4")) for k in range(n)]
+        with ctx.Pool(n) as pool:
+            parts = pool.map(encode_range, jobs)
+        out = args.out or str(BUILD / f"clip_{args.version}.mp4")
+    else:
+        # the film is kept as 8-second segment files, so a fix only re-renders the seconds it touches
+        total = int(round(V.duration * FPS))
+        nseg = math.ceil(total / SEG)
+        parts = [str(seg / f"s{i:04d}.mp4") for i in range(nseg)]
+        todo = list(range(nseg))
+        if args.redo:
+            spans = [tuple(float(x) for x in r.split("-")) for r in args.redo.split(",")]
+            todo = [i for i in todo if not os.path.exists(parts[i])
+                    or any(a * FPS < (i + 1) * SEG and b * FPS > i * SEG for a, b in spans)]
+            stale = seg / f"s{nseg:04d}.mp4"
+            if stale.exists():
+                sys.exit(f"{stale} exists: the length changed since the last full render; render without --redo")
+        else:
+            for old in seg.glob("s[0-9][0-9][0-9][0-9].mp4"):
+                old.unlink()
+        jobs = [(i, i * SEG, min(total, (i + 1) * SEG), parts[i]) for i in todo]
+        print(f"{len(jobs)} of {nseg} segments to render", flush=True)
+        with ctx.Pool(n) as pool:
+            for k, done in enumerate(pool.imap_unordered(encode_range, jobs, chunksize=1)):
+                print(f"segment {os.path.basename(done)} done  ({k + 1}/{len(jobs)}, {time.time() - t0:.0f}s)", flush=True)
+        out = args.out or str(BUILD / f"video_{args.version}.mp4")
     lst = seg / "list.txt"
-    lst.write_text("".join(f"file '{p}'\n" for p in parts))
-    out = args.out or str(BUILD / f"video_{args.version}.mp4")
+    lst.write_text("".join(f"file '{p}'" + chr(10) for p in parts))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
                     out], check=True)
     print(f"video done in {time.time() - t0:.0f}s -> {out}")
