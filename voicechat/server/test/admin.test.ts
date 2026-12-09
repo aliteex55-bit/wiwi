@@ -13,8 +13,12 @@ describe('invite management', () => {
   it('requires login and admin rights', async () => {
     expect((await t.app.inject({ method: 'GET', url: '/api/admin/invites' })).statusCode).toBe(401);
     const { cookie } = await signUp(t);
-    expect((await t.app.inject({ method: 'GET', url: '/api/admin/invites', headers: { cookie } })).statusCode).toBe(403);
-    expect((await t.app.inject({ method: 'POST', url: '/api/admin/invites', headers: { cookie }, payload: {} })).statusCode).toBe(403);
+    expect((await t.app.inject({ method: 'GET', url: '/api/admin/invites', headers: { cookie } })).statusCode).toBe(
+      403,
+    );
+    expect(
+      (await t.app.inject({ method: 'POST', url: '/api/admin/invites', headers: { cookie }, payload: {} })).statusCode,
+    ).toBe(403);
     expect((await t.app.inject({ method: 'GET', url: '/api/admin/users', headers: { cookie } })).statusCode).toBe(403);
   });
 
@@ -36,7 +40,11 @@ describe('invite management', () => {
     expect(list.json().invites).toHaveLength(2); // the admin's own invite plus this one
 
     expect((await t.app.inject({ method: 'GET', url: `/api/invites/${code}` })).statusCode).toBe(200);
-    const revoke = await t.app.inject({ method: 'DELETE', url: `/api/admin/invites/${invite.id}`, headers: { cookie: admin.cookie } });
+    const revoke = await t.app.inject({
+      method: 'DELETE',
+      url: `/api/admin/invites/${invite.id}`,
+      headers: { cookie: admin.cookie },
+    });
     expect(revoke.statusCode).toBe(204);
     expect((await t.app.inject({ method: 'GET', url: `/api/invites/${code}` })).statusCode).toBe(410);
   });

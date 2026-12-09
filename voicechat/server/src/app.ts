@@ -3,13 +3,16 @@ import path from 'node:path';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
+import websocket from '@fastify/websocket';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Config } from './config';
 import type { Db } from './db/connection';
 import { findSessionUser } from './db/sessions';
 import { HttpError, SESSION_COOKIE, isSameOrigin } from './http';
+import { Hub } from './realtime/hub';
 import { adminRoutes } from './routes/admin';
 import { authRoutes } from './routes/auth';
+import { roomRoutes } from './routes/rooms';
 
 export interface RateLimit {
   max: number;
@@ -24,11 +27,24 @@ export interface AppDeps {
   logger?: boolean;
 }
 
-export interface AppContext extends Required<Omit<AppDeps, 'logger'>> {}
+export interface AppContext {
+  config: Config;
+  db: Db;
+  authRateLimit: RateLimit;
+  hub: Hub;
+  /** Called after people lose access to a room (removed, or the room was deleted). */
+  onMembershipRevoked(roomId: number, userIds: number[]): Promise<void>;
+}
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config, db } = deps;
-  const ctx: AppContext = { config, db, authRateLimit: deps.authRateLimit ?? { max: 10, timeWindow: 60_000 } };
+  const ctx: AppContext = {
+    config,
+    db,
+    authRateLimit: deps.authRateLimit ?? { max: 10, timeWindow: 60_000 },
+    hub: new Hub({ db, config }),
+    onMembershipRevoked: async () => {},
+  };
 
   const app = Fastify({
     logger: deps.logger ? { level: 'info' } : false,
@@ -38,6 +54,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
+  await app.register(websocket, { options: { maxPayload: 64 * 1024 } });
 
   app.decorateRequest('user', null);
   app.decorateRequest('sessionToken', null);
@@ -64,7 +81,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
     const status = (error as { statusCode?: number }).statusCode;
     if (status === 429) {
-      return reply.status(429).send({ error: 'rate_limited', message: 'Too many attempts. Wait a minute and try again.' });
+      return reply
+        .status(429)
+        .send({ error: 'rate_limited', message: 'Too many attempts. Wait a minute and try again.' });
     }
     if (status && status >= 400 && status < 500) {
       return reply.status(status).send({ error: 'bad_request', message: (error as Error).message });
@@ -76,6 +95,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.get('/api/health', async () => ({ ok: true }));
   await app.register(authRoutes(ctx));
   await app.register(adminRoutes(ctx));
+  await app.register(roomRoutes(ctx));
+  await app.register(async (scope) => ctx.hub.register(scope));
 
   // In production the server also serves the built web app, with a fallback to index.html for app routes.
   if (config.WEB_DIST && fs.existsSync(path.join(config.WEB_DIST, 'index.html'))) {

@@ -15,9 +15,9 @@ export function adminRoutes({ db }: AppContext) {
     app.post('/api/admin/invites', async (request, reply) => {
       const admin = requireAdmin(request);
       const body = parse(createInviteRequest, request.body);
-      const { code, row } = await createInvite(db, { createdBy: admin.id, ...body });
+      const { code, row, roomIds } = await createInvite(db, { createdBy: admin.id, ...body });
       reply.status(201);
-      return { code, invite: toInviteSummary(row, admin.display_name) };
+      return { code, invite: toInviteSummary(row, admin.display_name, roomIds) };
     });
 
     app.delete<{ Params: { id: string } }>('/api/admin/invites/:id', async (request, reply) => {

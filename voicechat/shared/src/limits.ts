@@ -9,9 +9,6 @@ export const usernameSchema = z
 
 export const displayNameSchema = z.string().trim().min(1, 'Display name is required').max(32, 'At most 32 characters');
 
-export const passwordSchema = z
-  .string()
-  .min(8, 'Use at least 8 characters')
-  .max(200, 'At most 200 characters');
+export const passwordSchema = z.string().min(8, 'Use at least 8 characters').max(200, 'At most 200 characters');
 
 export const inviteCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/, 'Malformed invite code');

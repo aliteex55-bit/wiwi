@@ -38,7 +38,15 @@ describe('signup with an invite', () => {
 
   it('refuses a missing or made-up invite code', async () => {
     expect((await signupWith('A'.repeat(22), 'bob')).statusCode).toBe(410);
-    expect((await t.app.inject({ method: 'POST', url: '/api/auth/signup', payload: { username: 'bob', displayName: 'b', password: 'xxxxxxxx' } })).statusCode).toBe(400);
+    expect(
+      (
+        await t.app.inject({
+          method: 'POST',
+          url: '/api/auth/signup',
+          payload: { username: 'bob', displayName: 'b', password: 'xxxxxxxx' },
+        })
+      ).statusCode,
+    ).toBe(400);
   });
 
   it('makes a single-use invite unusable after one signup', async () => {
@@ -50,7 +58,9 @@ describe('signup with an invite', () => {
 
   it('lets exactly one of several simultaneous signups use a single-use invite', async () => {
     const { code } = await createInvite(t.db, { createdBy: null, expiresInHours: 1, maxUses: 1 });
-    const results = await Promise.all(['racer1', 'racer2', 'racer3', 'racer4', 'racer5'].map((u) => signupWith(code, u)));
+    const results = await Promise.all(
+      ['racer1', 'racer2', 'racer3', 'racer4', 'racer5'].map((u) => signupWith(code, u)),
+    );
     expect(results.map((r) => r.statusCode).sort()).toEqual([201, 410, 410, 410, 410]);
     const users = await t.db.selectFrom('users').select('id').execute();
     expect(users).toHaveLength(1);
@@ -64,7 +74,11 @@ describe('signup with an invite', () => {
   });
 
   it('refuses expired and revoked invites', async () => {
-    const expired = await createInvite(t.db, { createdBy: null, expiresInHours: 1, maxUses: 1 }, Date.now() - 2 * 3600_000);
+    const expired = await createInvite(
+      t.db,
+      { createdBy: null, expiresInHours: 1, maxUses: 1 },
+      Date.now() - 2 * 3600_000,
+    );
     expect((await signupWith(expired.code, 'late')).statusCode).toBe(410);
 
     const revoked = await createInvite(t.db, { createdBy: null, expiresInHours: 1, maxUses: 1 });
@@ -95,11 +109,23 @@ describe('signup with an invite', () => {
 describe('login, sessions and logout', () => {
   it('logs in with the right password and gives the same answer for wrong password and unknown user', async () => {
     await signUp(t, { username: 'carol' });
-    const ok = await t.app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'Carol', password: 'correct horse battery' } });
+    const ok = await t.app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'Carol', password: 'correct horse battery' },
+    });
     expect(ok.statusCode).toBe(200);
 
-    const wrong = await t.app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'carol', password: 'wrong password' } });
-    const unknown = await t.app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'nobody', password: 'wrong password' } });
+    const wrong = await t.app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'carol', password: 'wrong password' },
+    });
+    const unknown = await t.app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { username: 'nobody', password: 'wrong password' },
+    });
     expect(wrong.statusCode).toBe(401);
     expect(unknown.statusCode).toBe(401);
     expect(wrong.json()).toEqual(unknown.json());
@@ -122,7 +148,10 @@ describe('login, sessions and logout', () => {
 
   it('rejects an expired session', async () => {
     const { cookie } = await signUp(t);
-    await t.db.updateTable('sessions').set({ expires_at: Date.now() - 1 }).execute();
+    await t.db
+      .updateTable('sessions')
+      .set({ expires_at: Date.now() - 1 })
+      .execute();
     expect((await t.app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie } })).statusCode).toBe(401);
     expect(await t.db.selectFrom('sessions').selectAll().execute()).toHaveLength(0);
   });
@@ -154,7 +183,11 @@ describe('rate limiting', () => {
     const limited = await createTestApp({ authRateLimit: { max: 3, timeWindow: 60_000 } });
     try {
       const attempt = () =>
-        limited.app.inject({ method: 'POST', url: '/api/auth/login', payload: { username: 'x', password: 'wrong password' } });
+        limited.app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          payload: { username: 'x', password: 'wrong password' },
+        });
       for (let i = 0; i < 3; i++) expect((await attempt()).statusCode).toBe(401);
       const blocked = await attempt();
       expect(blocked.statusCode).toBe(429);

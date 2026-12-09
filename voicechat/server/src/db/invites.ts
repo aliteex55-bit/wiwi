@@ -10,25 +10,55 @@ export interface NewInvite {
   expiresInHours: number;
   maxUses: number;
   grantsAdmin?: boolean;
+  /** Rooms the new account joins on signup. Unknown room ids are skipped. */
+  roomIds?: number[];
 }
 
 export async function createInvite(db: Db, input: NewInvite, now = Date.now()) {
   const code = randomToken(16);
-  const row = await db
-    .insertInto('invites')
-    .values({
-      code_hash: sha256(code),
-      created_by: input.createdBy,
-      created_at: now,
-      expires_at: now + input.expiresInHours * HOUR,
-      max_uses: input.maxUses,
-      use_count: 0,
-      revoked_at: null,
-      grants_admin: input.grantsAdmin ? 1 : 0,
-    })
-    .returningAll()
-    .executeTakeFirstOrThrow();
-  return { code, row };
+  return db.transaction().execute(async (trx) => {
+    const row = await trx
+      .insertInto('invites')
+      .values({
+        code_hash: sha256(code),
+        created_by: input.createdBy,
+        created_at: now,
+        expires_at: now + input.expiresInHours * HOUR,
+        max_uses: input.maxUses,
+        use_count: 0,
+        revoked_at: null,
+        grants_admin: input.grantsAdmin ? 1 : 0,
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow();
+    let roomIds: number[] = [];
+    if (input.roomIds?.length) {
+      const rooms = await trx
+        .selectFrom('rooms')
+        .select('id')
+        .where('id', 'in', [...new Set(input.roomIds)])
+        .execute();
+      roomIds = rooms.map((r) => r.id);
+      if (roomIds.length) {
+        await trx
+          .insertInto('invite_rooms')
+          .values(roomIds.map((room_id) => ({ invite_id: row.id, room_id })))
+          .execute();
+      }
+    }
+    return { code, row, roomIds };
+  });
+}
+
+/** Adds a newly created user to the rooms their invite names. */
+export async function joinInviteRooms(db: Db, inviteId: number, userId: number, now = Date.now()): Promise<void> {
+  const rooms = await db.selectFrom('invite_rooms').select('room_id').where('invite_id', '=', inviteId).execute();
+  if (!rooms.length) return;
+  await db
+    .insertInto('room_members')
+    .values(rooms.map((r) => ({ room_id: r.room_id, user_id: userId, added_at: now })))
+    .onConflict((oc) => oc.doNothing())
+    .execute();
 }
 
 /** The invite behind a code, if it can still be used. */
@@ -84,10 +114,17 @@ export async function listInvites(db: Db): Promise<InviteSummary[]> {
     .orderBy('invites.created_at', 'desc')
     .limit(200)
     .execute();
-  return rows.map((r) => toInviteSummary(r, r.creator ?? 'server'));
+  const links = await db.selectFrom('invite_rooms').select(['invite_id', 'room_id']).execute();
+  return rows.map((r) =>
+    toInviteSummary(
+      r,
+      r.creator ?? 'server',
+      links.filter((l) => l.invite_id === r.id).map((l) => l.room_id),
+    ),
+  );
 }
 
-export function toInviteSummary(r: InviteRow, createdBy: string): InviteSummary {
+export function toInviteSummary(r: InviteRow, createdBy: string, roomIds: number[]): InviteSummary {
   return {
     id: r.id,
     createdBy,
@@ -97,5 +134,6 @@ export function toInviteSummary(r: InviteRow, createdBy: string): InviteSummary 
     useCount: r.use_count,
     revoked: r.revoked_at !== null,
     grantsAdmin: r.grants_admin === 1,
+    roomIds,
   };
 }

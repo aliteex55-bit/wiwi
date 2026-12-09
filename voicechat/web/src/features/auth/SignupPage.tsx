@@ -82,11 +82,23 @@ export function SignupPage({ code }: { code: string }) {
         </label>
         <label>
           Password <span className="muted small">(at least 8 characters)</span>
-          <input type="password" value={form.password} onChange={update('password')} autoComplete="new-password" required />
+          <input
+            type="password"
+            value={form.password}
+            onChange={update('password')}
+            autoComplete="new-password"
+            required
+          />
         </label>
         <label>
           Repeat password
-          <input type="password" value={form.confirm} onChange={update('confirm')} autoComplete="new-password" required />
+          <input
+            type="password"
+            value={form.confirm}
+            onChange={update('confirm')}
+            autoComplete="new-password"
+            required
+          />
         </label>
         {error && <p className="error">{error}</p>}
         <button className="primary" disabled={busy}>

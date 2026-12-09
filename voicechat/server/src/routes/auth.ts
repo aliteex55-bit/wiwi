@@ -2,24 +2,29 @@ import { type InviteCheckResponse, inviteCodeSchema, loginRequest, signupRequest
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../app';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '../auth/passwords';
-import { consumeInvite, findUsableInvite } from '../db/invites';
+import { consumeInvite, findUsableInvite, joinInviteRooms } from '../db/invites';
 import { createSession, deleteSession } from '../db/sessions';
 import { findUserByUsername, insertUser, toPublicUser } from '../db/users';
 import { HttpError, clearSessionCookie, parse, requireUser, setSessionCookie } from '../http';
 
-const invalidInvite = () => new HttpError(410, 'invalid_invite', 'This invite is invalid, used up, revoked or expired.');
+const invalidInvite = () =>
+  new HttpError(410, 'invalid_invite', 'This invite is invalid, used up, revoked or expired.');
 const usernameTaken = () => new HttpError(409, 'username_taken', 'That username is taken.');
 
-export function authRoutes({ db, config, authRateLimit }: AppContext) {
+export function authRoutes({ db, config, authRateLimit, hub }: AppContext) {
   const limited = { config: { rateLimit: authRateLimit } };
 
   return async function (app: FastifyInstance) {
-    app.get<{ Params: { code: string } }>('/api/invites/:code', limited, async (request): Promise<InviteCheckResponse> => {
-      const code = inviteCodeSchema.safeParse(request.params.code);
-      const invite = code.success ? await findUsableInvite(db, code.data) : undefined;
-      if (!invite) throw invalidInvite();
-      return { valid: true, expiresAt: invite.expires_at, grantsAdmin: invite.grants_admin === 1 };
-    });
+    app.get<{ Params: { code: string } }>(
+      '/api/invites/:code',
+      limited,
+      async (request): Promise<InviteCheckResponse> => {
+        const code = inviteCodeSchema.safeParse(request.params.code);
+        const invite = code.success ? await findUsableInvite(db, code.data) : undefined;
+        if (!invite) throw invalidInvite();
+        return { valid: true, expiresAt: invite.expires_at, grantsAdmin: invite.grants_admin === 1 };
+      },
+    );
 
     app.post('/api/auth/signup', limited, async (request, reply) => {
       const body = parse(signupRequest, request.body);
@@ -32,7 +37,7 @@ export function authRoutes({ db, config, authRateLimit }: AppContext) {
       const user = await db.transaction().execute(async (trx) => {
         if (!(await consumeInvite(trx, invite.id))) throw invalidInvite();
         try {
-          return await insertUser(trx, {
+          const created = await insertUser(trx, {
             username: body.username,
             display_name: body.displayName,
             password_hash: passwordHash,
@@ -40,6 +45,8 @@ export function authRoutes({ db, config, authRateLimit }: AppContext) {
             is_admin: invite.grants_admin,
             created_at: Date.now(),
           });
+          await joinInviteRooms(trx, invite.id, created.id);
+          return created;
         } catch (error) {
           if ((error as { code?: string }).code === 'SQLITE_CONSTRAINT_UNIQUE') throw usernameTaken();
           throw error;
@@ -68,7 +75,10 @@ export function authRoutes({ db, config, authRateLimit }: AppContext) {
     });
 
     app.post('/api/auth/logout', async (request, reply) => {
-      if (request.sessionToken) await deleteSession(db, request.sessionToken);
+      if (request.sessionToken) {
+        await deleteSession(db, request.sessionToken);
+        hub.closeSession(request.sessionToken);
+      }
       clearSessionCookie(reply);
       return reply.status(204).send();
     });

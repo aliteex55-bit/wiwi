@@ -20,7 +20,11 @@ export function parse<S extends z.ZodType>(schema: S, value: unknown): z.output<
   if (!result.success) {
     const issue = result.error.issues[0];
     const field = issue?.path.join('.');
-    throw new HttpError(400, 'invalid_input', field ? `${field}: ${issue?.message}` : (issue?.message ?? 'Invalid input'));
+    throw new HttpError(
+      400,
+      'invalid_input',
+      field ? `${field}: ${issue?.message}` : (issue?.message ?? 'Invalid input'),
+    );
   }
   return result.data;
 }

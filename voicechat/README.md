@@ -2,7 +2,7 @@
 
 A private voice, chat and screen-share app for a small group of friends.
 
-Work in progress. Milestone (a), accounts and invites, is done.
+Work in progress. Done: (a) accounts and invites, (b) rooms and text chat.
 
 ## Run it
 

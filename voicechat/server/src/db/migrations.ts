@@ -10,7 +10,12 @@ const migrations: Record<string, Migration> = {
         .addColumn('username', 'text', (c) => c.notNull().unique())
         .addColumn('display_name', 'text', (c) => c.notNull())
         .addColumn('password_hash', 'text')
-        .addColumn('kind', 'text', (c) => c.notNull().defaultTo('human').check(sql`kind in ('human', 'bot')`))
+        .addColumn('kind', 'text', (c) =>
+          c
+            .notNull()
+            .defaultTo('human')
+            .check(sql`kind in ('human', 'bot')`),
+        )
         .addColumn('is_admin', 'integer', (c) => c.notNull().defaultTo(0))
         .addColumn('created_at', 'integer', (c) => c.notNull())
         .execute();
@@ -38,6 +43,44 @@ const migrations: Record<string, Migration> = {
         .addColumn('revoked_at', 'integer')
         .addColumn('grants_admin', 'integer', (c) => c.notNull().defaultTo(0))
         .execute();
+    },
+  },
+
+  '002_rooms_and_chat': {
+    async up(db: Kysely<any>) {
+      await db.schema
+        .createTable('rooms')
+        .addColumn('id', 'integer', (c) => c.primaryKey().autoIncrement())
+        .addColumn('name', 'text', (c) => c.notNull())
+        .addColumn('created_by', 'integer', (c) => c.references('users.id').onDelete('set null'))
+        .addColumn('created_at', 'integer', (c) => c.notNull())
+        .execute();
+
+      await db.schema
+        .createTable('room_members')
+        .addColumn('room_id', 'integer', (c) => c.notNull().references('rooms.id').onDelete('cascade'))
+        .addColumn('user_id', 'integer', (c) => c.notNull().references('users.id').onDelete('cascade'))
+        .addColumn('added_at', 'integer', (c) => c.notNull())
+        .addPrimaryKeyConstraint('room_members_pk', ['room_id', 'user_id'])
+        .execute();
+      await db.schema.createIndex('room_members_user_id').on('room_members').column('user_id').execute();
+
+      await db.schema
+        .createTable('invite_rooms')
+        .addColumn('invite_id', 'integer', (c) => c.notNull().references('invites.id').onDelete('cascade'))
+        .addColumn('room_id', 'integer', (c) => c.notNull().references('rooms.id').onDelete('cascade'))
+        .addPrimaryKeyConstraint('invite_rooms_pk', ['invite_id', 'room_id'])
+        .execute();
+
+      await db.schema
+        .createTable('messages')
+        .addColumn('id', 'integer', (c) => c.primaryKey().autoIncrement())
+        .addColumn('room_id', 'integer', (c) => c.notNull().references('rooms.id').onDelete('cascade'))
+        .addColumn('user_id', 'integer', (c) => c.references('users.id').onDelete('set null'))
+        .addColumn('body', 'text', (c) => c.notNull())
+        .addColumn('created_at', 'integer', (c) => c.notNull())
+        .execute();
+      await db.schema.createIndex('messages_room_id_id').on('messages').columns(['room_id', 'id']).execute();
     },
   },
 };

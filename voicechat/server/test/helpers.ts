@@ -21,7 +21,12 @@ export interface TestApp {
 
 export async function createTestApp(overrides: Partial<AppDeps> = {}): Promise<TestApp> {
   const db = await openDatabase(':memory:');
-  const app = await buildApp({ config: testConfig(), db, authRateLimit: { max: 1000, timeWindow: 60_000 }, ...overrides });
+  const app = await buildApp({
+    config: testConfig(),
+    db,
+    authRateLimit: { max: 1000, timeWindow: 60_000 },
+    ...overrides,
+  });
   return {
     app,
     db,
@@ -42,7 +47,12 @@ let counter = 0;
 
 /** Creates a user through the real signup flow and returns their session cookie. */
 export async function signUp(t: TestApp, opts: { admin?: boolean; username?: string } = {}) {
-  const { code } = await createInvite(t.db, { createdBy: null, expiresInHours: 1, maxUses: 1, grantsAdmin: opts.admin });
+  const { code } = await createInvite(t.db, {
+    createdBy: null,
+    expiresInHours: 1,
+    maxUses: 1,
+    grantsAdmin: opts.admin,
+  });
   const username = opts.username ?? `user${++counter}`;
   const res = await t.app.inject({
     method: 'POST',
@@ -51,4 +61,89 @@ export async function signUp(t: TestApp, opts: { admin?: boolean; username?: str
   });
   if (res.statusCode !== 201) throw new Error(`signup failed: ${res.statusCode} ${res.body}`);
   return { cookie: sessionCookie(res), user: res.json().user as { id: number; username: string; isAdmin: boolean } };
+}
+
+export async function createRoomAs(t: TestApp, adminCookie: string, name: string, memberIds: number[] = []) {
+  const res = await t.app.inject({
+    method: 'POST',
+    url: '/api/rooms',
+    headers: { cookie: adminCookie },
+    payload: { name, memberIds },
+  });
+  if (res.statusCode !== 201) throw new Error(`room create failed: ${res.statusCode} ${res.body}`);
+  return res.json().room as { id: number; name: string };
+}
+
+/** A WebSocket test client that records every message so tests can wait for specific ones. */
+export class WsClient {
+  readonly messages: any[] = [];
+  private waiters: { pred: (m: any) => boolean; resolve: (m: any) => void }[] = [];
+  closeCode: number | undefined;
+
+  constructor(readonly socket: import('ws').WebSocket) {
+    socket.on('message', (data) => {
+      const msg = JSON.parse(data.toString());
+      this.messages.push(msg);
+      this.waiters = this.waiters.filter((w) => {
+        if (!w.pred(msg)) return true;
+        w.resolve(msg);
+        return false;
+      });
+    });
+    socket.on('close', (code) => {
+      this.closeCode = code;
+    });
+  }
+
+  next(pred: (m: any) => boolean, timeoutMs = 2000): Promise<any> {
+    const found = this.messages.find(pred);
+    if (found) return Promise.resolve(found);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Timed out waiting for a WebSocket message')), timeoutMs);
+      this.waiters.push({
+        pred,
+        resolve: (m) => {
+          clearTimeout(timer);
+          resolve(m);
+        },
+      });
+    });
+  }
+
+  send(msg: unknown) {
+    this.socket.send(JSON.stringify(msg));
+  }
+
+  closed(timeoutMs = 2000): Promise<number> {
+    if (this.closeCode !== undefined) return Promise.resolve(this.closeCode);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Timed out waiting for close')), timeoutMs);
+      this.socket.once('close', (code) => {
+        clearTimeout(timer);
+        resolve(code);
+      });
+    });
+  }
+
+  close() {
+    this.socket.close();
+  }
+}
+
+export async function listen(t: TestApp): Promise<string> {
+  await t.app.listen({ host: '127.0.0.1', port: 0 });
+  const addr = t.app.server.address();
+  if (!addr || typeof addr === 'string') throw new Error('no address');
+  return `127.0.0.1:${addr.port}`;
+}
+
+export async function connectWs(host: string, cookie?: string, origin = `http://${host}`): Promise<WsClient> {
+  const { WebSocket } = await import('ws');
+  const socket = new WebSocket(`ws://${host}/ws`, { headers: { ...(cookie ? { cookie } : {}), origin } });
+  const client = new WsClient(socket);
+  await new Promise<void>((resolve, reject) => {
+    socket.once('open', () => resolve());
+    socket.once('error', reject);
+  });
+  return client;
 }

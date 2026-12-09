@@ -1,4 +1,4 @@
-import type { InviteSummary } from '@voicechat/shared';
+import type { AdminRoom, InviteSummary } from '@voicechat/shared';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api } from '../../api/client';
 
@@ -11,8 +11,10 @@ function inviteStatus(i: InviteSummary): string {
 
 const formatTime = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-export function InvitesPanel() {
+export function InvitesPanel({ rooms }: { rooms: AdminRoom[] }) {
   const [invites, setInvites] = useState<InviteSummary[]>([]);
+  // Rooms the new person joins. Every room is ticked unless you untick it.
+  const [skipped, setSkipped] = useState<Set<number>>(new Set());
   const [hours, setHours] = useState(72);
   const [uses, setUses] = useState(1);
   const [link, setLink] = useState<string | null>(null);
@@ -20,7 +22,10 @@ export function InvitesPanel() {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    api.admin.invites().then((r) => setInvites(r.invites), (e) => setError(e.message));
+    api.admin.invites().then(
+      (r) => setInvites(r.invites),
+      (e) => setError(e.message),
+    );
   }, []);
   useEffect(refresh, [refresh]);
 
@@ -28,7 +33,8 @@ export function InvitesPanel() {
     e.preventDefault();
     setError(null);
     try {
-      const { code } = await api.admin.createInvite({ expiresInHours: hours, maxUses: uses });
+      const roomIds = rooms.filter((r) => !skipped.has(r.id)).map((r) => r.id);
+      const { code } = await api.admin.createInvite({ expiresInHours: hours, maxUses: uses, roomIds });
       setLink(`${location.origin}/invite/${code}`);
       setCopied(false);
       refresh();
@@ -44,7 +50,10 @@ export function InvitesPanel() {
 
   async function copy() {
     if (!link) return;
-    await navigator.clipboard.writeText(link).then(() => setCopied(true), () => setCopied(false));
+    await navigator.clipboard.writeText(link).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
   }
 
   return (
@@ -73,6 +82,28 @@ export function InvitesPanel() {
         </label>
         <button className="primary">Create invite link</button>
       </form>
+      {rooms.length > 0 && (
+        <div className="row gap wrap invite-rooms">
+          <span className="muted small">Joins:</span>
+          {rooms.map((r) => (
+            <label key={r.id} className="inline small">
+              <input
+                type="checkbox"
+                checked={!skipped.has(r.id)}
+                onChange={() =>
+                  setSkipped((s) => {
+                    const next = new Set(s);
+                    if (next.has(r.id)) next.delete(r.id);
+                    else next.add(r.id);
+                    return next;
+                  })
+                }
+              />
+              #{r.name}
+            </label>
+          ))}
+        </div>
+      )}
 
       {link && (
         <div className="invite-link">
@@ -90,6 +121,7 @@ export function InvitesPanel() {
           <tr>
             <th>Created</th>
             <th>By</th>
+            <th>Rooms</th>
             <th>Uses</th>
             <th>Expires</th>
             <th>Status</th>
@@ -106,6 +138,9 @@ export function InvitesPanel() {
                   {i.createdBy}
                   {i.grantsAdmin && <span className="tag">admin</span>}
                 </td>
+                <td className="small">
+                  {i.roomIds.map((id) => rooms.find((r) => r.id === id)?.name ?? '?').join(', ') || '—'}
+                </td>
                 <td>
                   {i.useCount} / {i.maxUses}
                 </td>
@@ -113,7 +148,13 @@ export function InvitesPanel() {
                 <td>
                   <span className={`status status-${status}`}>{status}</span>
                 </td>
-                <td>{status === 'active' && <button className="link danger" onClick={() => revoke(i.id)}>Revoke</button>}</td>
+                <td>
+                  {status === 'active' && (
+                    <button className="link danger" onClick={() => revoke(i.id)}>
+                      Revoke
+                    </button>
+                  )}
+                </td>
               </tr>
             );
           })}

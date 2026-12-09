@@ -7,7 +7,13 @@ export async function createSession(db: Db, userId: number, ttlDays: number, now
   const token = randomToken(32);
   await db
     .insertInto('sessions')
-    .values({ user_id: userId, token_hash: sha256(token), created_at: now, expires_at: now + ttlDays * DAY, last_seen_at: now })
+    .values({
+      user_id: userId,
+      token_hash: sha256(token),
+      created_at: now,
+      expires_at: now + ttlDays * DAY,
+      last_seen_at: now,
+    })
     .execute();
   return token;
 }

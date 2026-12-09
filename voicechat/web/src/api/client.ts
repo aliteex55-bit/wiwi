@@ -1,4 +1,9 @@
 import type {
+  AdminRoom,
+  CreateRoomRequest,
+  MessagePage,
+  Room,
+  RoomMember,
   CreateInviteRequest,
   CreateInviteResponse,
   InviteCheckResponse,
@@ -17,10 +22,21 @@ export const api = {
   logout: () => http.post<void>('/api/auth/logout'),
   checkInvite: (code: string) => http.get<InviteCheckResponse>(`/api/invites/${encodeURIComponent(code)}`),
 
+  rooms: () => http.get<{ rooms: Room[] }>('/api/rooms'),
+  members: (roomId: number) => http.get<{ members: RoomMember[] }>(`/api/rooms/${roomId}/members`),
+  messages: (roomId: number, before?: number) =>
+    http.get<MessagePage>(`/api/rooms/${roomId}/messages?limit=50${before ? `&before=${before}` : ''}`),
+
   admin: {
     invites: () => http.get<{ invites: InviteSummary[] }>('/api/admin/invites'),
     createInvite: (body: CreateInviteRequest) => http.post<CreateInviteResponse>('/api/admin/invites', body),
     revokeInvite: (id: number) => http.del<void>(`/api/admin/invites/${id}`),
     users: () => http.get<{ users: PublicUser[] }>('/api/admin/users'),
+    rooms: () => http.get<{ rooms: AdminRoom[] }>('/api/admin/rooms'),
+    createRoom: (body: CreateRoomRequest) => http.post<{ room: Room }>('/api/rooms', body),
+    renameRoom: (id: number, name: string) => http.patch<{ room: Room }>(`/api/rooms/${id}`, { name }),
+    deleteRoom: (id: number) => http.del<void>(`/api/rooms/${id}`),
+    addMember: (roomId: number, userId: number) => http.put<void>(`/api/rooms/${roomId}/members/${userId}`),
+    removeMember: (roomId: number, userId: number) => http.del<void>(`/api/rooms/${roomId}/members/${userId}`),
   },
 };

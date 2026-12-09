@@ -34,9 +34,16 @@ export interface InviteCheckResponse {
 
 export const createInviteRequest = z.object({
   /** Hours until the invite stops working. Every invite expires. */
-  expiresInHours: z.number().int().min(1).max(24 * 30).default(72),
+  expiresInHours: z
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 30)
+    .default(72),
   /** How many accounts may be created with it. Single-use by default. */
   maxUses: z.number().int().min(1).max(50).default(1),
+  /** Rooms the new account is added to on signup. */
+  roomIds: z.array(z.number().int().positive()).max(100).default([]),
 });
 export type CreateInviteRequest = z.input<typeof createInviteRequest>;
 
@@ -49,6 +56,7 @@ export interface InviteSummary {
   useCount: number;
   revoked: boolean;
   grantsAdmin: boolean;
+  roomIds: number[];
 }
 
 export interface CreateInviteResponse {

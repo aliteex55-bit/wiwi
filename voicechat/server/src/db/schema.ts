@@ -37,12 +37,43 @@ export interface InvitesTable {
   grants_admin: number;
 }
 
+export interface InviteRoomsTable {
+  invite_id: number;
+  room_id: number;
+}
+
+export interface RoomsTable {
+  id: Generated<number>;
+  name: string;
+  created_by: number | null;
+  created_at: number;
+}
+
+export interface RoomMembersTable {
+  room_id: number;
+  user_id: number;
+  added_at: number;
+}
+
+export interface MessagesTable {
+  id: Generated<number>;
+  room_id: number;
+  user_id: number | null;
+  body: string;
+  created_at: number;
+}
+
 export interface Database {
   users: UsersTable;
   sessions: SessionsTable;
   invites: InvitesTable;
+  invite_rooms: InviteRoomsTable;
+  rooms: RoomsTable;
+  room_members: RoomMembersTable;
+  messages: MessagesTable;
 }
 
 export type UserRow = Selectable<UsersTable>;
 export type NewUser = Insertable<UsersTable>;
 export type InviteRow = Selectable<InvitesTable>;
+export type RoomRow = Selectable<RoomsTable>;

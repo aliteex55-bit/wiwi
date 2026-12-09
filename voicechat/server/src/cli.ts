@@ -33,9 +33,16 @@ async function main() {
 
   const config = loadConfig();
   const db = await openDatabase(config.DATABASE_PATH);
-  const { code } = await createInvite(db, { createdBy: null, expiresInHours: hours, maxUses: uses, grantsAdmin: values.admin });
+  const { code } = await createInvite(db, {
+    createdBy: null,
+    expiresInHours: hours,
+    maxUses: uses,
+    grantsAdmin: values.admin,
+  });
   await db.destroy();
-  console.log(`${values.admin ? 'Admin invite' : 'Invite'} (expires in ${hours} h, ${uses} use${uses === 1 ? '' : 's'}):\n${inviteLink(config, code)}`);
+  console.log(
+    `${values.admin ? 'Admin invite' : 'Invite'} (expires in ${hours} h, ${uses} use${uses === 1 ? '' : 's'}):\n${inviteLink(config, code)}`,
+  );
 }
 
 main().catch((error) => {
