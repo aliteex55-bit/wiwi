@@ -1127,7 +1127,7 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     band = g.smooth(g.noise(W, 0.008, 2.0, 0.5), 0.35, 0.6)
     lines = g.math("MULTIPLY", streak, g.math("MULTIPLY_ADD", band, 0.6, 0.4))
     # up close a streak is a bundle of foam filaments along the wind, not a painted stripe
-    streaks = g.smooth(g.math("MULTIPLY_ADD", g.math("SUBTRACT", fil, 0.5), 5.0, g.math("MULTIPLY_ADD", lines, 0.7, -0.5)),
+    streaks = g.smooth(g.math("MULTIPLY_ADD", g.math("SUBTRACT", fil, 0.5), 7.0, g.math("MULTIPLY_ADD", lines, 0.56, -0.5)),
                        -0.03, 0.03)
     streaks = g.math("MULTIPLY", streaks, g.smooth(lines, 0.1, 0.35))
     # old foam: a faint lacy net (Voronoi cell edges, ~1 m cells, ~5 cm lines) where breakers have passed
