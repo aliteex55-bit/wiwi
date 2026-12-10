@@ -224,7 +224,7 @@ def full():
         # ---- modern day: photographic images (src/genimages.py) from here on
         PaintingScene(110.72, "m_now_stockholm_b", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
         NatoMap(112.5, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
-        PaintingScene(127.9, "m_stockholm_storm", (384, 700, 1344), (384, 800, 1020), fin=0.5, sat=0.75, bright=0.78),
+        PaintingScene(127.9, "m_stockholm_storm_b", (384, 700, 1344), (384, 610, 1110), fin=0.5, sat=0.75, bright=0.78),
         SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
         # each fracture of the list cuts to an image of it
         PaintingScene(142.4, "m_metro_crowd", (384, 960, 760), (384, 970, 740), fin=0.1, sat=0.6, bright=0.55),

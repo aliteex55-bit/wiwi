@@ -10,10 +10,11 @@ A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words com
 
 Seeds used for the committed images: fighter_jet 23, home_front 13, iraq_ruins 33, immigrant_view 13,
 winter_calm 44, river_rus 12, sword_x 13, baltic_ship_b 12 (the last three repaired with src/inpaint.py),
-ski_patrol_b 12 (snow suits made grey, src/inpaint.py), now_stockholm_b 12, all others 11 (suburb_blocks_b
-included). river_boat, river_boat_b, sword, sword_v, baltic_ship, baltic_ship_c, portage, suburb_blocks,
-ski_patrol and now_stockholm are kept as prompts but no longer used: a check against the real objects found
-hooded monks, tall ships, fantasy sword hilts, fused cars, civilian hikers and invented church spires in them.
+ski_patrol_b 12 (snow suits made grey, src/inpaint.py), now_stockholm_b 12, stockholm_storm_b 13, all others 11
+(suburb_blocks_b included). river_boat, river_boat_b, sword, sword_v, baltic_ship, baltic_ship_c, portage,
+suburb_blocks, ski_patrol, now_stockholm and stockholm_storm are kept as prompts but no longer used: a check
+against the real objects found hooded monks, tall ships, fantasy sword hilts, fused cars, civilian hikers and
+invented church spires in them.
 The police car is not generated here any more: src/police_car.py builds it with the real Swedish livery
 (the "police_lights" entry below is only its starting picture). iraq_ruins_empty is not used in the film.
 The Iraq street shows a family walking away from the camera through rubble: no casualties.

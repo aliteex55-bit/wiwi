@@ -594,7 +594,7 @@ def main():
     if a.view != "storm":
         model_view(bpy, sc, ship, a.view, mathutils)
     else:
-        raise SystemExit("storm view not built yet")
+        storm_scene(bpy, sc, ship, a, mathutils, work)
 
     out_png = a.out if a.out.endswith(".png") else a.out[:-4] + ".png"
     sc.render.filepath = out_png
