@@ -28,7 +28,6 @@ from genimages import ROOT, spec  # noqa: E402
 
 PAINT_NEG = ("photograph, text, letters, watermark, signature, deformed, disfigured, blurry, bad anatomy, "
              "deformed eyes, eye patch, extra fingers, extra limbs")
-SWORD_NEG = "jewel, gemstone, gold, letters, inscription, text, watermark, blurry, deformed"
 
 # the near half of the river boat's hull came out light grey, like painted metal; the far half is tarred oak
 HULL = [(166, 1380), (210, 1395), (290, 1450), (345, 1530), (440, 1588), (520, 1605), (660, 1612), (860, 1615),
@@ -43,11 +42,6 @@ SHIP_PAINT_NEG = ("rope ladder, ratlines, rungs, net, mast, spar, text, watermar
 # box (x0, y0, x1, y1) in the 1536x2688 picture, or poly: a polygon in its place; pad: context around the box; strength: how much is repainted;
 # grow/feather: mask margin and softness in picture pixels
 FIXES = {
-    ("sword_v", 12): [
-        # a black stone set in the middle of the guard: plain forged iron
-        dict(box=(716, 530, 776, 592), pad=120, strength=0.6, grow=6, feather=8, seed=3, neg=SWORD_NEG,
-             prompt="plain forged iron sword crossguard, dark wool background, museum photograph"),
-    ],
     ("baltic_ship_b", 12): [
         # a rope ladder (ratlines) runs down the sail beside the mast: Viking ships had plain rope shrouds
         dict(poly=LADDER, pad=110, strength=0.85, grow=6, feather=6, seed=5, neg=SHIP_PAINT_NEG,

@@ -34,7 +34,7 @@ MODERN = ["iraq_ruins", "now_stockholm", "metro_crowd", "suburb_blocks_b", "poli
 for _k in MODERN:
     PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
 # The Viking journeys east (src/genimages.py, folder "vikings"), same size convention as the modern images.
-VIKINGS = ["river_rus", "river_boat", "sword_x"]
+VIKINGS = ["river_rus", "sword_x", "baltic_ship"]
 for _k in VIKINGS:
     PAINTINGS["v_" + _k] = ("vikings/" + _k + ".jpg", 1.0)
 _P = {}
