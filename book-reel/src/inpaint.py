@@ -33,13 +33,23 @@ HULL = [(166, 1380), (210, 1395), (290, 1450), (345, 1530), (440, 1588), (520, 1
         (860, 1790), (760, 1775), (620, 1750), (480, 1715), (360, 1675), (270, 1630), (210, 1580), (180, 1520),
         (168, 1450)]
 
-# box (x0, y0, x1, y1) in the 1536x2688 picture; pad: context around the box; strength: how much is repainted;
+# the rope ladder beside the mast of the sea-going ship, from the yard down to the foot of the sail
+LADDER = [(810, 1105), (822, 1200), (848, 1300), (856, 1400), (868, 1500), (888, 1600), (902, 1700), (922, 1790),
+          (962, 1790), (950, 1700), (932, 1600), (912, 1500), (898, 1400), (882, 1300), (860, 1200), (834, 1105)]
+SHIP_PAINT_NEG = ("rope ladder, ratlines, rungs, net, mast, spar, text, watermark, signature, blurry, deformed")
+
+# box (x0, y0, x1, y1) in the 1536x2688 picture, or poly: a polygon in its place; pad: context around the box; strength: how much is repainted;
 # grow/feather: mask margin and softness in picture pixels
 FIXES = {
     ("sword_v", 12): [
         # a black stone set in the middle of the guard: plain forged iron
         dict(box=(716, 530, 776, 592), pad=120, strength=0.6, grow=6, feather=8, seed=3, neg=SWORD_NEG,
              prompt="plain forged iron sword crossguard, dark wool background, museum photograph"),
+    ],
+    ("baltic_ship_b", 12): [
+        # a rope ladder (ratlines) runs down the sail beside the mast: Viking ships had plain rope shrouds
+        dict(poly=LADDER, pad=110, strength=0.85, grow=6, feather=6, seed=5, neg=SHIP_PAINT_NEG,
+             prompt="oil painting, plain undyed wool square sail with soft vertical folds, one thin rope"),
     ],
     ("river_rus", 12): [
         # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1
@@ -49,10 +59,16 @@ FIXES = {
 }
 
 
-def feathered(size, box, grow, feather):
+def feathered(size, box, grow, feather, poly=None):
+    """Mask of the box (or of the polygon, when given), grown by `grow` pixels and blurred by `feather`."""
     m = Image.new("L", size, 0)
-    x0, y0, x1, y1 = box
-    m.paste(255, (x0 - grow, y0 - grow, x1 + grow, y1 + grow))
+    if poly:
+        ImageDraw.Draw(m).polygon(poly, fill=255)
+        if grow:
+            m = m.filter(ImageFilter.MaxFilter(2 * grow + 1))
+    else:
+        x0, y0, x1, y1 = box
+        m.paste(255, (x0 - grow, y0 - grow, x1 + grow, y1 + grow))
     return m.filter(ImageFilter.GaussianBlur(feather)) if feather else m
 
 
@@ -88,6 +104,10 @@ def load(model_dir):
 
 def repaint(pipe, img, fix):
     W, H = img.size
+    poly = fix.get("poly")
+    if poly:
+        xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+        fix = dict(fix, box=(min(xs), min(ys), max(xs), max(ys)))
     x0, y0, x1, y1 = fix["box"]
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     half = max(x1 - x0, y1 - y0) // 2 + fix["pad"]
@@ -96,7 +116,9 @@ def repaint(pipe, img, fix):
     crop = img.crop(win)
     local = (x0 - wx0, y0 - wy0, x1 - wx0, y1 - wy0)
     s = 1024 / crop.size[0]
-    m_big = feathered((1024, 1024), [round(v * s) for v in local], round(fix["grow"] * s), round(fix["feather"] * s))
+    lpoly = [(x - wx0, y - wy0) for x, y in poly] if poly else None
+    m_big = feathered((1024, 1024), [round(v * s) for v in local], round(fix["grow"] * s), round(fix["feather"] * s),
+                      [(x * s, y * s) for x, y in lpoly] if poly else None)
     torch.manual_seed(fix["seed"])
     g = torch.Generator("cpu").manual_seed(fix["seed"])
     with torch.no_grad():
@@ -104,7 +126,7 @@ def repaint(pipe, img, fix):
                    Image.LANCZOS), mask_image=m_big, strength=fix["strength"], num_inference_steps=10,
                    guidance_scale=1.6, width=1024, height=1024, generator=g).images[0]
     out = out.resize(crop.size, Image.LANCZOS)
-    m = feathered(crop.size, local, fix["grow"], fix["feather"])
+    m = feathered(crop.size, local, fix["grow"], fix["feather"], lpoly)
     img.paste(Image.composite(out, crop, m), win[:2])
     return img
 
