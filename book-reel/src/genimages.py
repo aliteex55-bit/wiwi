@@ -213,6 +213,13 @@ SHOTS.update({
                "trees, forest, twin tail, twin engine, large side intakes"),
 })
 
+# the head-on Gripen came out with two people side by side under the canopy and a lamp on the fin tip
+SHOTS["gripen_b"] = ("Armies do not triumph through advanced weapons and foreign alliances alone,",
+                     "Saab JAS 39 Gripen fighter jet parked on snowy air base apron at dusk, three-quarter front "
+                     "view, single seat, pilot in helmet, small canards beside cockpit, delta wing, one tail fin",
+                     "two seats, two people, glasses, mountains, trees, forest, lamp post, floodlight, twin tail, "
+                     "two jets")
+
 # "sailing ship" alone gave a three-masted 18th-century ship: the hull, the one mast and the oars lead now
 SHOTS["baltic_ship_b"] = dict(line="their ships,",
                               prompt="oil painting, Viking ship at sea, long low open wooden hull without deck, single "
