@@ -4,7 +4,8 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
        SEED "final" repairs the committed <KEY>.jpg in place (for pictures whose seed file is gone)
-Committed: sword_x:13:sword_x, river_rus:12:river_rus, baltic_ship_b:12:baltic_ship (all in vikings/).
+Committed: sword_x:13:sword_x, river_rus:12:river_rus, baltic_ship_b:12:baltic_ship (all in vikings/),
+home_front:final, ski_patrol_b:12 (modern/).
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
 1024x1024, repainted inside a feathered mask of the box and put back through the same feathered mask, so the
@@ -12,7 +13,8 @@ rest of the picture keeps its pixels. Fixes run in order, each on the result of 
 A fix with kind="recolour" repaints nothing: it moves the colour of a polygon onto that of a reference box
 (in Lab), for a part of an object the model drew in the wrong material. kind="clone" copies the pixels dy below
 the box into it, to continue a straight object (a blade) over something that should not be there. Neither
-needs the model.
+needs the model. kind="desat" takes the colour out of one band of hues over the whole picture (a garment the
+model tinted the wrong colour).
 """
 import sys
 from pathlib import Path
@@ -60,6 +62,10 @@ FIXES = {
              prompt="photograph, front of a dark brown wool winter coat, grey knitted scarf hanging down, dusk",
              neg="hand, fingers, arm, sleeve, glove, cup, text, watermark, blurry, deformed"),
     ],
+    ("ski_patrol_b", 12): [
+        # the snow suits came out pale blue; Swedish snow camouflage is off-white to grey
+        dict(kind="desat", hues=(170, 250), soft=20, keep=0.25),
+    ],
     ("river_rus", 12): [
         # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1
         dict(kind="recolour", poly=HULL, grey=(200, 1450, 450, 1700), ref=(820, 1640, 1050, 1740), ramp=(520, 780),
@@ -106,6 +112,15 @@ def clone(img, fix):
     m.paste(255, (f, f, x1 - x0 - f, y1 - y0 - f))
     img.paste(src, (x0, y0), m.filter(ImageFilter.GaussianBlur(f / 2)))
     return img
+
+
+def desat(img, fix):
+    hsv = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2HSV).astype(np.float32)
+    h0, h1 = fix["hues"]                                       # degrees
+    hue = hsv[..., 0] * 2
+    w = np.clip(np.minimum(hue - h0, h1 - hue) / fix["soft"], 0, 1)
+    hsv[..., 1] *= 1 - (1 - fix["keep"]) * w
+    return Image.fromarray(cv2.cvtColor(np.clip(hsv, 0, 255).astype(np.uint8), cv2.COLOR_HSV2RGB))
 
 
 def load(model_dir):
@@ -166,6 +181,8 @@ def main(argv):
                 img = recolour(img, fix)
             elif fix.get("kind") == "clone":
                 img = clone(img, fix)
+            elif fix.get("kind") == "desat":
+                img = desat(img, fix)
             else:
                 pipe = pipe or load(model_dir)
                 img = repaint(pipe, img, fix)

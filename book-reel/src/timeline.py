@@ -234,7 +234,7 @@ def full():
         PaintingScene(147.16, "m_divided_square", (384, 672, 1344), (384, 672, 1210), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55),
         SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),
-        PaintingScene(165.2, "m_ski_patrol", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72),
+        PaintingScene(165.2, "m_ski_patrol_b", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72),
         Book3DScene(172.5, "hero", fin=0.9, trans="dip", push=(1.0, 1.05), sheen_at=173.3),
         PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8),
         Dark(179.4, fin=0.6),

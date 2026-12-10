@@ -29,7 +29,7 @@ PAINTINGS = {
 # Modern-day images (src/genimages.py): stored already upscaled 2x (1536x2688), so they load at scale 1
 # and PaintingScene key frames are given in their native 768x1344 pixels, like the paintings' originals.
 MODERN = ["iraq_ruins", "now_stockholm", "metro_crowd", "suburb_blocks_b", "police_lights", "divided_square",
-          "cracked_street", "together", "fighter_jet", "home_front", "immigrant_view", "stockholm_storm", "ski_patrol",
+          "cracked_street", "together", "fighter_jet", "home_front", "immigrant_view", "stockholm_storm", "ski_patrol_b",
           "baltic_corvette", "winter_calm"]
 for _k in MODERN:
     PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
