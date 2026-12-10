@@ -276,7 +276,7 @@ def _fx(p):
 # ---------------------------------------------------------------- the scene
 # Labels: (key, name, gloss, place, dx, dy, align, size, italic). dx, dy: screen offset of the reference point.
 LABELS = [
-    ("birka", "BIRKA", "", BIRKA, -16, -72, "l", 32, False),
+    ("birka", "BIRKA", "", BIRKA, 0, -104, "c", 32, False),     # high above the dot: clear of the boat's sail
     ("baltic", "Baltic Sea", "", (19.9, 56.3), 0, 0, "c", 32, True),
     ("ladoga", "ALDEIGJUBORG", "Ladoga", LADOGA, 20, -30, "l", 30, False),
     ("holm", "HOLMGARÐR", "Novgorod", HOLMGARD, -56, -15, "r", 30, False),
@@ -284,7 +284,7 @@ LABELS = [
     ("volga", "Volga", "", (46.03, 51.53), 96, -6, "c", 30, True),
     ("caspian", "Caspian Sea", "", (51.6, 43.6), 0, 0, "c", 30, True),
     ("camel", "BY CAMEL", "", (50.0, 35.2), -13, 80, "c", 28, False),
-    ("serkland", "SERKLAND", "Baghdad", BAGHDAD, -24, 4, "r", 32, False),
+    ("serkland", "BAGHDAD", "capital of Serkland", BAGHDAD, -24, 4, "r", 32, False),   # Serkland: the caliphate
     ("kyiv", "KŒNUGARÐR", "Kyiv", KYIV, 36, -22, "l", 30, False),
     ("dnieper", "Dnieper", "", (31.6, 49.4), -70, 44, "c", 30, True),
     ("rapids", "RAPIDS", "", RAPIDS, 30, 4, "l", 28, False),

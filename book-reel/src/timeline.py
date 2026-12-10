@@ -195,7 +195,7 @@ def full():
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
-        EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
+        EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(17.3, fin=0.9),
         Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
@@ -222,7 +222,7 @@ def full():
         PaintingScene(127.9, "m_stockholm_storm", (384, 700, 1344), (384, 800, 1020), fin=0.5, sat=0.75, bright=0.78),
         SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
         # each fracture of the list cuts to an image of it
-        PaintingScene(142.4, "m_metro_crowd", (384, 672, 1344), (384, 672, 1230), fin=0.1, sat=0.6, bright=0.55),
+        PaintingScene(142.4, "m_metro_crowd", (384, 960, 760), (384, 970, 740), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(144.08, "m_suburb_blocks", (384, 672, 1344), (384, 690, 1270), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(144.96, "m_police_lights", (384, 672, 1344), (390, 690, 1240), fin=0.1, sat=0.85, bright=0.7,
                       glow=dict(mask="modern/police_lights_glow.png", color=(70, 120, 255), rate=1.4)),
@@ -257,7 +257,7 @@ def full():
         TitleCard(74.4, 79.8, "CHARLES X GUSTAV · 1658", "THE MARCH ACROSS THE BELTS", "Over the frozen Danish straits"),
         TitleCard(82.0, 86.0, "1905", "NORWAY", "A peaceful divorce", y=470),
         TitleCard(86.6, 92.8, "1709", "POLTAVA", "The fall of the Swedish Empire"),
-        TitleCard(94.3, 100.6, "THE WOMEN OF SWEDEN", "THE INVISIBLE DEFENSE", "Both the sword and the bread"),
+        TitleCard(94.3, 100.6, "THE WOMEN OF SWEDEN", "THE INVISIBLE DEFENSE", "Both the sword and the bread", y=440),
         YearRoll(105.95, 112.1, past_t=106.1, roll=(108.9, 110.55), now_t=110.76, band_mid=0.7),
         DateStamp(112.7, 116.3, "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
         DateStamp(116.6, 122.6, "24 FEBRUARY 2022", "RUSSIA INVADES UKRAINE"),
@@ -272,23 +272,24 @@ def full():
         Lines(153.9, 165.9, [dict(text="ONE DECISIVE QUESTION", t=154.1, y=330, size=58, font="cinzel", color=(236, 240, 246)),
                              dict(text="INTERNAL COHESION?", t=159.2, y=640, size=66, gold=True),
                              dict(text="INSPIRING LEADERSHIP?", t=161.5, y=760, size=66, gold=True),
-                             dict(text="FIGHTING MORALE?", t=163.9, y=880, size=66, gold=True)], band_top=0.6),
+                             dict(text="FIGHTING MORALE?", t=163.9, y=880, size=66, gold=True)], band_top=0.6,
+              band_mid=0.8),                 # dims the gold cracks behind the gold questions
         Lines(173.0, 175.7, [dict(text="A PRESSING WAKE-UP CALL", t=173.1, y=262, font="cinzel", size=46, color=(240, 214, 150))]),
         Lines(179.5, 184.6, [dict(text="It reminds us that", t=180.6, y=640, font="cormi", size=62, tracking=0),
                              dict(text="PEACE", t=181.62, y=800, size=200, gold=True, sheen=181.9, glow=26),
                              dict(text="IS NEVER", t=182.1, y=950, size=82, font="cinzel"),
                              dict(text="A FREE GIFT", t=183.0, y=1080, size=122, gold=True, sheen=183.3)]),
         Lines(184.7, 197.4, [dict(text="ARMIES DO NOT TRIUMPH THROUGH", t=184.8, y=350, size=40, font="cinzel600", dim=190.6),
-                             dict(text="ADVANCED WEAPONS", t=186.9, y=450, size=70, strike=189.9, dim=190.4),
-                             dict(text="FOREIGN ALLIANCES", t=188.2, y=550, size=70, strike=190.1, dim=190.6),
-                             dict(text="ALONE", t=189.35, y=640, size=40, font="cinzel600", dim=190.6),
-                             dict(text="BUT THROUGH", t=190.8, y=800, size=44, font="cinzel600", color=(240, 214, 150)),
-                             dict(text="CIVIC TRUST", t=191.6, y=915, size=96, gold=True),
-                             dict(text="SOCIAL JUSTICE", t=193.0, y=1035, size=96, gold=True),
-                             dict(text="A UNITED HOME FRONT", t=195.2, y=1160, size=86, gold=True, sheen=195.6)],
+                             dict(text="ADVANCED WEAPONS", t=186.9, y=450, size=70, dim=190.4),
+                             dict(text="FOREIGN ALLIANCES", t=188.2, y=550, size=70, dim=190.6),
+                             dict(text="ALONE", t=189.35, y=655, size=60, font="cinzel", gold=True, sheen=189.6),
+                             dict(text="BUT THROUGH", t=190.8, y=785, size=44, font="cinzel600", color=(240, 214, 150)),
+                             dict(text="CIVIC TRUST", t=191.6, y=890, size=88, gold=True),
+                             dict(text="SOCIAL JUSTICE", t=193.0, y=995, size=86, gold=True),
+                             dict(text="A UNITED HOME FRONT", t=195.2, y=1095, size=72, gold=True, sheen=195.6)],
               band_mid=0.62),
         Lines(198.4, 208.4, [dict(text="READ THE BOOK", t=198.6, y=262, font="cinzel", size=50, gold=True, sheen=199.2)]),
-        Lines(220.8, 230.0, [dict(text="PEACE IS NEVER A FREE GIFT", t=221.0, y=1255, size=50, gold=True, sheen=221.6),
+        Lines(220.8, 230.0, [dict(text="PEACE IS NEVER A FREE GIFT", t=221.0, y=1255, size=46, gold=True, sheen=221.6),
                              dict(text="AQEEL LOABI", t=221.7, y=1345, font="cinzel600", size=42, tracking=14),
                              dict(text="READ THE BOOK", t=222.5, y=1450, font="cinzel600", size=32, tracking=10,
                                   color=(240, 214, 150))]),
@@ -304,7 +305,7 @@ def full():
         (213.2, 1.0, 400, 2.2), (214.2, 1.0, -430, 2.0), (219.8, 1.0, -430, 2.0), (221.2, .4, 20, .7), (D + 1, .4, 20, .7),
     ], D + 1)
     flashes = [(11.6, 0.30, (255, 170, 110)), (44.0, 0.45, REDF), (44.92, 0.35, WHITE), (45.56, 0.35, GOLDF),
-               (110.76, 0.55, GOLDF), (124.68, 0.18, GOLDF), (181.62, 0.30, GOLDF), (220.3, 0.20, WHITE)]
+               (110.76, 0.45, GOLDF), (124.68, 0.14, GOLDF), (181.62, 0.26, GOLDF), (220.3, 0.20, WHITE)]
     suppress = [(43.5, 47.6), (105.9, 111.6), (142.2, 151.9), (179.6, 184.4), (184.7, 197.2)]
     music = full_music()
     return Version("full", D, [(0.0, 222.38, 0.0)], scenes, overlays, weather, flashes, suppress, music)
@@ -366,7 +367,7 @@ def reel():
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
-        EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
+        EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(mB(17.3), fin=0.9),
         Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
@@ -410,7 +411,7 @@ def reel():
                                       dict(text="IS NEVER", t=mF(182.1), y=950, size=82, font="cinzel"),
                                       dict(text="A FREE GIFT", t=mF(183.0), y=1080, size=122, gold=True, sheen=mF(183.3))]),
         Lines(72.8, mG(208.4), [dict(text="READ THE BOOK", t=73.0, y=262, font="cinzel", size=50, gold=True, sheen=73.6)]),
-        Lines(mG(220.8), D + 2, [dict(text="PEACE IS NEVER A FREE GIFT", t=mG(221.0), y=1255, size=50, gold=True,
+        Lines(mG(220.8), D + 2, [dict(text="PEACE IS NEVER A FREE GIFT", t=mG(221.0), y=1255, size=46, gold=True,
                                       sheen=mG(221.6)),
                                  dict(text="AQEEL LOABI", t=mG(221.7), y=1345, font="cinzel600", size=42, tracking=14),
                                  dict(text="READ THE BOOK", t=mG(222.5), y=1450, font="cinzel600", size=32, tracking=10,
@@ -426,7 +427,7 @@ def reel():
     ], D + 1)
     flashes = [(mB(11.6), 0.30, (255, 170, 110)), (mC(44.0), 0.45, REDF), (mC(44.92), 0.35, WHITE),
                (mC(45.56), 0.35, GOLDF), (48.2, 0.12, WHITE), (49.1, 0.12, WHITE), (50.0, 0.12, WHITE),
-               (mD(110.76), 0.55, GOLDF), (mE(124.68), 0.18, GOLDF), (mF(181.62), 0.30, GOLDF), (mG(220.3), 0.20, WHITE)]
+               (mD(110.76), 0.45, GOLDF), (mE(124.68), 0.14, GOLDF), (mF(181.62), 0.26, GOLDF), (mG(220.3), 0.20, WHITE)]
     suppress = [(mC(43.5), mC(47.6)), (47.2, mD(111.6)), (mF(180.0), mF(184.7))]
     chords = [
         (0.0, "Dm", 0.45), (mB(11.6), "Bbm7", 0.55), (mB(17.3), "F", 0.45), (mB(21.2), "C", 0.5),

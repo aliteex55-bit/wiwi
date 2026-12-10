@@ -13,6 +13,26 @@ LINE_H = 78
 CY = 1392          # caption block centre (above Instagram's bottom UI)
 MAX_CHARS = 44
 
+# phrases that are never split over two caption pages, and each start a page of their own
+PHRASES = [["The", "Military", "History", "of", "the", "Kingdom", "of", "Sweden,"], ["author", "Aqeel", "Loabi"]]
+
+
+def mark_phrases(words):
+    """Copies of the words with glue (no page break after this word) and cut (page break after it) set for
+    PHRASES, and typographic apostrophes."""
+    words = [dict(w, t=w["t"].replace("'", "\u2019")) for w in words]
+    texts = [w["t"] for w in words]
+    for ph in PHRASES:
+        n = len(ph)
+        for i in range(len(words) - n + 1):
+            if texts[i:i + n] == ph:
+                if i > 0:
+                    words[i - 1]["cut"] = True
+                for w in words[i:i + n - 1]:
+                    w["glue"] = True
+                words[i + n - 1]["cut"] = True
+    return words
+
 
 def chunk_words(words):
     """words: [{t, s, e, brk}] in output time -> list of chunks (lists of word dicts)."""
@@ -27,7 +47,11 @@ def chunk_words(words):
         gap = (nxt["s"] - w["e"]) if nxt else 99
         n = chars(cur)
         brk = False
-        if w["brk"] == ".":
+        if w.get("glue"):
+            pass
+        elif w.get("cut"):
+            brk = True
+        elif w["brk"] == ".":
             brk = True
         elif w["brk"] == "," and n >= 16:
             brk = True
@@ -44,7 +68,8 @@ def chunk_words(words):
     merged = []
     for c in chunks:
         if merged and len(c) == 1 and chars(merged[-1]) + chars(c) <= MAX_CHARS + 4 \
-                and c[0]["s"] - merged[-1][-1]["e"] < 0.5 and merged[-1][-1]["brk"] != ".":
+                and c[0]["s"] - merged[-1][-1]["e"] < 0.5 and merged[-1][-1]["brk"] != "." \
+                and not merged[-1][-1].get("cut"):
             merged[-1] = merged[-1] + c
         else:
             merged.append(c)
@@ -84,7 +109,7 @@ def layout(chunk):
 
 class Captions:
     def __init__(self, words, suppress=()):
-        self.words = words
+        self.words = words = mark_phrases(words)
         self.chunks = chunk_words(words)
         self.layouts = [layout(c) for c in self.chunks]
         self.suppress = list(suppress)
@@ -114,11 +139,29 @@ class Captions:
                 return True
         return False
 
+    def band_spans(self):
+        """Stretches where the caption band is up: the shown captions' windows, with gaps of under 0.7 s
+        bridged, so that the band does not blink off for a frame or two between two captions."""
+        key = tuple(self.suppress)
+        if getattr(self, "_spans_key", None) != key:
+            spans = []
+            for k, (a, b) in enumerate(self.win):
+                if self.suppressed(None, self.chunks[k]):
+                    continue
+                if spans and a - spans[-1][1] < 0.7:
+                    spans[-1][1] = max(spans[-1][1], b)
+                else:
+                    spans.append([a, b])
+            self._spans, self._spans_key = spans, key
+        return self._spans
+
     def visibility(self, t):
-        for k, (a, b) in enumerate(self.win):
-            if a <= t <= b and not self.suppressed(t, self.chunks[k]):
-                return 1.0
-        return 0.0
+        """Strength of the caption band, 0..1: it fades in with the first caption and out after the last."""
+        v = 0.0
+        for a, b in self.band_spans():
+            if a - 0.25 <= t <= b + 0.35:
+                v = max(v, smooth(progress(t, a - 0.25, a)) * (1 - smooth(progress(t, b, b + 0.35))))
+        return v
 
     @lru_cache(maxsize=4096)
     def chunk_layer(self, k, active, spoken):

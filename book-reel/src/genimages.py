@@ -11,6 +11,8 @@ A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words com
 Seeds used for the committed images: fighter_jet 23, home_front 13, iraq_ruins 33, immigrant_view 13,
 winter_calm 44, river_boat 42 (retouched, see RETOUCH), river_boat_b 41 (committed as river_wide.jpg),
 sword 44, all others 11.
+Retouched by hand after review (OpenCV inpainting, see the commit): ski_patrol.jpg (a third ski pole beside the
+front skier's left pole), now_stockholm.jpg (roof vents that read as pseudo-letters).
 The police car is not generated here any more: src/police_car.py builds it with the real Swedish livery
 (the "police_lights" entry below is only its starting picture). iraq_ruins_empty is not used in the film.
 The Iraq street shows a family walking away from the camera through rubble: no casualties.
@@ -144,6 +146,71 @@ SHOTS.update({
                     "iron pommel, a few small thin silver coins and a tiny bronze balance scale beside it",
                     "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
                     "dim side light, painterly chiaroscuro, cold muted tones, highly detailed"),
+})
+
+# The two kings of the history part. The film's other history pictures are the owner's digital paintings, so these
+# are painted too. Both were checked against the period: Gustav Vasa (born 1496) was in his mid-twenties in the War
+# of Liberation and led Dalecarlian peasant levies (spears, crossbows, axes), in winter at its start (1521).
+# Gustavus Adolphus at Breitenfeld (1631) and Lützen (1632): pointed beard and upturned moustache, broad-brimmed
+# plumed hat, buff coat, breastplate; his horse at Lützen, Streiff, was brown; his infantry were pikemen and
+# matchlock musketeers. Tricorne hats and socket bayonets belong to the Carolean army of c. 1700 (Charles XII),
+# which is why the owner's charge painting now stands at Poltava.
+HIST_STYLE = "historical oil painting, dramatic light, muted blue-grey palette, detailed"
+HIST_NEG = ("tricorne hat, bayonet, cowboy hat, epaulettes, modern uniform, chain mail, horned helmet, fantasy, "
+            "gold armour, text, watermark, signature, frame, cartoon, anime, 3d render, blurry, deformed, bad hands, "
+            "extra fingers, extra limbs")
+
+
+def history(line, prompt, neg=None, style=HIST_STYLE, **kw):
+    return dict(line=line, prompt=prompt, neg=neg, style=style, base_neg=HIST_NEG, folder="history", **kw)
+
+
+SHOTS.update({
+    "vasa": history("then Gustav Vasa and his War of Liberation,",
+                    "Sweden 1521, young Gustav Vasa, short brown beard, dark red fur-trimmed cloak, black flat cap, "
+                    "raising his arm, addressing Dalarna peasants in grey wool coats and fur hats with spears, "
+                    "crossbows and axes, log cabins, snowy spruce forest, winter dusk",
+                    "armour, helmet, crown, laurel wreath, horse"),
+    "vasa_b": history("then Gustav Vasa and his War of Liberation,",
+                      "Sweden 1521, Dalarna peasant army marching through deep snow in spruce forest, men in grey wool "
+                      "coats and fur hats with long spears, crossbows and axes, led by young bearded nobleman Gustav "
+                      "Vasa in red fur-trimmed cloak on a brown horse, winter",
+                      "armour, helmet, crown, laurel wreath, white horse"),
+    "gustavus": history("then the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns",
+                        "Thirty Years War 1631, King Gustavus Adolphus of Sweden on a brown horse, pointed beard, "
+                        "upturned moustache, broad-brimmed hat with white plume, buff coat, steel breastplate, lace "
+                        "collar, sword raised, pikemen with long pikes and musketeers behind, battle smoke",
+                        "white horse, crown, plate armour on legs"),
+    "gustavus_b": history("then the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns",
+                          "battle of Lutzen 1632 in fog, Swedish pikemen with long pikes and matchlock musketeers "
+                          "advancing, broad-brimmed hats, buff coats, blue and yellow banners, King Gustavus Adolphus, "
+                          "pointed beard, plumed hat, on a brown horse in front",
+                          "white horse, crown, snow"),
+})
+
+# Second round for the Viking opener, after review: the first river pictures read as 1900s boatmen in flat caps
+# (river_wide) and as hooded monks (river_boat). Viking Age men are bareheaded or in simple caps, long-haired and
+# bearded, in wool tunics and cloaks; the Rus carried furs and chests downriver. "Their ships" is the sea leg:
+# a clinker-built ship under one square wool sail on the Baltic, before the change to river boats.
+SHIP_NEG = ("dragon head, figurehead, horned helmet, shields on the side, cap, hat, hood, monk, modern clothes, "
+            "fantasy, text, watermark, signature, frame, cartoon, anime, 3d render, blurry, deformed, bad hands, "
+            "extra fingers")
+SHOTS.update({
+    "river_rus": viking("We start with the Vikings.",
+                        "oil painting, Viking Age Rus traders rowing a long open clinker-built wooden boat on a wide "
+                        "misty forest river, bareheaded men with long hair and beards in wool tunics and cloaks, "
+                        "bundles of furs and chests amidships, curved prow, steering oar",
+                        "cap, hat, hood, monk, coat, jacket, modern clothes, sail"),
+    "baltic_ship": dict(line="their ships,",
+                        prompt="oil painting, Viking Age clinker-built wooden sailing ship with one square striped wool "
+                               "sail crossing the grey Baltic Sea, curved prow and stern, crew of bearded men with long "
+                               "hair in wool tunics and cloaks, waves, sea spray, low clouds",
+                        style=VIKING_STYLE, base_neg=SHIP_NEG, folder="vikings"),
+    # the first jet came out as a twin-intake fighter, not a Gripen: this one is parked, seen from the side
+    "gripen": ("Armies do not triumph through advanced weapons and foreign alliances alone,",
+               "side view of parked grey Saab JAS 39 Gripen fighter jet, delta wing, canard foreplanes behind "
+               "cockpit, single tail fin, snowy air base apron at dusk, hangar lights",
+               "trees, forest, twin tail, twin engine, large side intakes"),
 })
 
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:

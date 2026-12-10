@@ -513,12 +513,14 @@ class NorwayMap(Scene):
                                fill=(250, 226, 160, 255) if code == "SWE" else (200, 215, 235, 220), width=int(2 * ss))
 
         im = draw_map(cam, extra=extra).convert("RGBA")
-        a_u = 1 - s
+        # the union's label is gone before the two new ones come in (no double exposure); each new label sits
+        # wholly inside its own country
+        a_u = clamp(1 - 2 * s)
+        a_n = clamp(2 * s - 1)
         map_label(im, cam, 14.0, 62.0, "SWEDEN · NORWAY", a_u * smooth(progress(t, self.t0 - 0.3, self.t0 + 0.5)),
                   size=30, color=(252, 232, 170), tracking=6)
-        map_label(im, cam, 16.0, 64.6, "SWEDEN", s, size=32, color=(252, 232, 170), tracking=8)
-        x_n = 9.2
-        map_label(im, cam, x_n, 61.3, "NORWAY", s, size=32, color=(215, 228, 242), tracking=8, dx=off)
+        map_label(im, cam, 17.4, 64.3, "SWEDEN", a_n, size=32, color=(252, 232, 170), tracking=8)
+        map_label(im, cam, 8.3, 61.5, "NORWAY", a_n, size=32, color=(215, 228, 242), tracking=8, dx=off)
         return to_arr(im)
 
 
@@ -563,7 +565,9 @@ class NatoMap(Scene):
         if inv > 0:
             hl["RUS"] = (120, 22, 24, int(150 * inv * (1 - zf)))
             pulse = 0.75 + 0.25 * math.sin((t - c["invasion"]) * 5)
-            hl["UKR"] = (0, 87, 183, int(200 * inv * (1 - zf)))
+            # Ukraine steps back when the NATO members fill in, so it does not read as part of the blue block
+            nf = smooth(progress(t, c["nato"], c["nato"] + 0.8)) if "nato" in c else 0
+            hl["UKR"] = (0, 87, 183, int(200 * inv * (1 - zf) * (1 - 0.7 * nf)))
             ol["UKR"] = ((255, 213, 0, int(230 * inv * pulse * (1 - zf))), 1.6)
         if "nato" in c:
             for code, d in self.order.items():
@@ -584,8 +588,8 @@ class NatoMap(Scene):
         ol["SWE"] = ((250, 226, 160, 255), 2.0 + 1.5 * nato_flash)
         dim = 1 - 0.55 * zf
         im = draw_map(cam, highlights=hl, outline_hl=ol, dim=dim).convert("RGBA")
-        a_lbl = (1 - zf)
-        map_label(im, cam, 13.0, 63.0, "SWEDEN", a_lbl * smooth(progress(t, self.t0, self.t0 + 1)), size=32,
+        a_lbl = clamp(1 - 3 * zf)          # the labels are gone early in the zoom, before the frame edge cuts them
+        map_label(im, cam, 15.9, 62.7, "SWEDEN", a_lbl * smooth(progress(t, self.t0, self.t0 + 1)), size=32,
                   color=(252, 232, 170), tracking=8)
         if inv > 0:
             map_label(im, cam, 31.5, 49.0, "UKRAINE", inv * a_lbl, size=28, color=(255, 236, 170), tracking=6)

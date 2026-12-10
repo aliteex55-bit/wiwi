@@ -112,8 +112,11 @@ def render_frame(T):
         acc *= 1 - (1 - MID) * bmid
     for ft, strength, col in V.flashes:
         if 0 <= t - ft < 0.6:
-            k = strength * math.exp(-(t - ft) / 0.16)
-            acc = acc + (np.array(col, np.float32) - acc) * k
+            # a two-frame ramp, then a fast decay; the flash lifts the bright parts more than the shadows, so a
+            # dark frame glows instead of washing out to a flat grey-brown
+            k = strength * math.exp(-(t - ft) / 0.16) * smooth((t - ft) / 0.067 + 0.25)
+            lum = acc.mean(axis=2, keepdims=True) * (1 / 255)
+            acc = acc + (np.array(col, np.float32) - acc) * (k * (0.35 + 0.65 * np.clip(lum * 1.6, 0, 1)))
     frame = Image.fromarray(finish.dither8(acc, T), "RGB").convert("RGBA")
     fx.draw_snow(frame, T, V.weather, layer="far", matte=matte)
     if emb > 0.01:
