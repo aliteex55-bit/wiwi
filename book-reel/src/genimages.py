@@ -4,6 +4,7 @@ the modern-day images (2022-2026 part of the narration, assets/images/modern) an
 
 Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12]
        python3 src/genimages.py MODEL_DIR - [key ...] --tokens      (only count CLIP tokens, nothing is generated)
+       python3 src/genimages.py - - KEY --pick SEED                 (promote a seed to <key>.jpg, with its retouch)
 Writes assets/images/<folder>/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
 A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words come first.
 
@@ -18,7 +19,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from diffusers import AutoencoderKL, DPMSolverSDEScheduler, StableDiffusionXLPipeline, UNet2DConditionModel
+from diffusers import (AutoencoderKL, DPMSolverSDEScheduler, StableDiffusionXLImg2ImgPipeline,
+                       StableDiffusionXLPipeline, UNet2DConditionModel)
 from PIL import Image
 from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
 
@@ -33,7 +35,8 @@ NEG = ("text, letters, words, caption, watermark, logo, signature, cartoon, anim
 
 # key: (narration line it illustrates, prompt[, extra negative prompt[, style replacing STYLE]])
 #  or: dict(line=, prompt=[, neg= extra negative][, style= replacing STYLE][, base_neg= replacing NEG]
-#           [, folder= sub-folder of assets/images, default "modern"])
+#           [, folder= sub-folder of assets/images, default "modern"]
+#           [, init= start picture under assets/images, strength= share of the 6 steps that repaint it (img2img)])
 WAR_STYLE = ("documentary war photograph, 2000s photojournalism, harsh hazy sunlight, dusty warm tones, "
              "film grain, highly detailed, realistic, vertical composition")
 WAR_NEG = "snow, winter, soldiers, weapons, guns, blood, wounded, corpses"
@@ -99,8 +102,8 @@ VIKING_NEG = ("dragon head, carved figurehead, horned helmet, helmets, shields o
               "bad hands, extra fingers, extra limbs, oversaturated")
 
 
-def viking(line, prompt, neg=None, style=VIKING_STYLE):
-    return dict(line=line, prompt=prompt, neg=neg, style=style, base_neg=VIKING_NEG, folder="vikings")
+def viking(line, prompt, neg=None, style=VIKING_STYLE, **kw):
+    return dict(line=line, prompt=prompt, neg=neg, style=style, base_neg=VIKING_NEG, folder="vikings", **kw)
 
 
 SHOTS.update({
@@ -121,22 +124,39 @@ SHOTS.update({
                            "steering oar, wide misty forest river at dawn, spruce and birch banks, Viking Age",
                            "sail, flag, flat caps, modern clothes"),
     "portage": viking("their ships, their voyages eastward.",
-                      "oil painting of bearded men in wool tunics and hoods hauling a heavy clinker-built wooden boat "
-                      "over land on round logs, pulling ropes and pushing the hull, like fishermen dragging a boat "
-                      "ashore, muddy track through birch forest, Viking Age",
-                      "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses"),
+                      "oil painting, three bearded men in wool tunics hauling a rope, dragging an empty clinker-built "
+                      "wooden boat with curved prow over log rollers along a muddy forest track, boat on dry land, misty "
+                      "birch forest, Viking Age portage",
+                      "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses",
+                      init="vikings/portage_init.jpg", strength=0.67),
     "portage_b": viking("their ships, their voyages eastward.",
-                        "oil painting, a line of bearded men in wool tunics pulling long ropes like barge haulers, "
-                        "dragging an empty clinker-built wooden boat with curved prow across dry land on log rollers, "
-                        "misty birch forest, Viking Age, side view",
-                        "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses"),
+                        "oil painting, three bearded men in wool tunics hauling a rope, dragging an empty clinker-built "
+                        "wooden boat with curved prow over log rollers along a muddy forest track, boat on dry land, misty "
+                        "birch forest, Viking Age portage",
+                        "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses",
+                        init="vikings/portage_init.jpg", strength=0.84),
     "sword": viking("Their swords,",
-                    "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, broad "
-                    "double-edged blade with wide central fuller, short thick straight iron guard, large three-lobed "
-                    "iron pommel, a few small thin silver coins and a tiny bronze balance scale beside it",
+                    "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, "
+                    "three-lobed iron pommel, short straight iron guard, broad double-edged steel blade with wide central "
+                    "fuller, a few small thin silver coins and a small bronze balance scale beside it",
                     "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
-                    "dim side light, painterly chiaroscuro, cold muted tones, highly detailed"),
+                    "dim side light, painterly chiaroscuro, cold muted tones, highly detailed",
+                    init="vikings/sword_init.jpg", strength=0.67),
+    "sword_b": viking("Their swords,",
+                      "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, "
+                      "three-lobed iron pommel, short straight iron guard, broad double-edged steel blade with wide central "
+                      "fuller, a few small thin silver coins and a small bronze balance scale beside it",
+                      "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
+                      "dim side light, painterly chiaroscuro, cold muted tones, highly detailed",
+                      init="vikings/sword_init.jpg", strength=0.5),
 })
+
+# Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
+# things the generator added that the research rules out.
+RETOUCH = {
+    "river_boat": {42: [(990, 1170, 1022, 1622), (974, 2262, 1030, 2552),     # a second bare pole and its reflection
+                        (1456, 1856, 1536, 1944)]},                            # stray blob at the right edge
+}
 
 W, H = 768, 1344      # SDXL portrait bucket close to 9:16
 
@@ -180,6 +200,28 @@ def encode_all(model_dir, keys):
     return embs
 
 
+def pick(key, seed):
+    """Promote <key>_<seed>.jpg to <key>.jpg, painting out that seed's RETOUCH boxes (OpenCV inpainting)."""
+    import cv2
+    folder = spec(key)[2]
+    a = np.asarray(Image.open(folder / f"{key}_{seed}.jpg").convert("RGB"))
+    m = np.zeros(a.shape[:2], np.uint8)
+    for x0, y0, x1, y1 in RETOUCH.get(key, {}).get(seed, []):
+        m[y0:y1, x0:x1] = 255
+    if m.any():
+        a = cv2.inpaint(a, m, 9, cv2.INPAINT_TELEA)
+    Image.fromarray(a).save(folder / f"{key}.jpg", quality=93)
+    print(f"{key}.jpg <- seed {seed}, {int(m.any()) and len(RETOUCH[key][seed])} retouch boxes")
+
+
+def init_latents(vae, path):
+    """Latents of a start picture for img2img: a rough collage that fixes a composition the prompt cannot."""
+    im = Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS)
+    x = torch.from_numpy(np.asarray(im, dtype=np.float32) / 127.5 - 1).permute(2, 0, 1)[None]
+    with torch.no_grad():
+        return vae.encode(x).latent_dist.mode() * vae.config.scaling_factor
+
+
 def upscaler(path):
     from spandrel import ModelLoader
     m = ModelLoader().load_from_file(path)
@@ -212,6 +254,8 @@ def main(argv):
         i = rest.index("--seeds")
         seeds = [int(s) for s in rest[i + 1].split(",")]
         rest = rest[:i] + rest[i + 2:]
+    if "--pick" in rest:
+        return pick(rest[0], int(rest[rest.index("--pick") + 1]))
     tokens_only = "--tokens" in rest
     keys = [k for k in rest if k != "--tokens"] or list(SHOTS)
     if tokens_only:
@@ -223,20 +267,27 @@ def main(argv):
     unet = UNet2DConditionModel.from_pretrained(model_dir, subfolder="unet", variant="fp16", torch_dtype=torch.bfloat16)
     vae = AutoencoderKL.from_pretrained(model_dir, subfolder="vae", variant="fp16", torch_dtype=torch.float32)
     sched = DPMSolverSDEScheduler.from_pretrained(model_dir, subfolder="scheduler", use_karras_sigmas=True)
-    pipe = StableDiffusionXLPipeline(vae=vae, text_encoder=None, text_encoder_2=None, tokenizer=None,
-                                     tokenizer_2=None, unet=unet, scheduler=sched)
+    parts = dict(vae=vae, text_encoder=None, text_encoder_2=None, tokenizer=None, tokenizer_2=None, unet=unet,
+                 scheduler=sched)
+    pipe, pipe2 = StableDiffusionXLPipeline(**parts), StableDiffusionXLImg2ImgPipeline(**parts)
     up = upscaler(esr)
     for k in keys:
         pe, npe, ppe, nppe = embs[k]
+        kw = dict(prompt_embeds=pe, negative_prompt_embeds=npe, pooled_prompt_embeds=ppe,
+                  negative_pooled_prompt_embeds=nppe, num_inference_steps=6, guidance_scale=1.6, output_type="latent")
+        shot = SHOTS[k] if isinstance(SHOTS[k], dict) else {}
+        start = init_latents(vae, IMAGES / shot["init"]).to(pe.dtype) if shot.get("init") else None
         out = spec(k)[2]
         out.mkdir(parents=True, exist_ok=True)
         for seed in seeds:
             t = time.time()
+            torch.manual_seed(seed)     # the SDE sampler seeds its own noise from the global generator
             g = torch.Generator("cpu").manual_seed(seed)
             with torch.no_grad():
-                lat = pipe(prompt_embeds=pe, negative_prompt_embeds=npe, pooled_prompt_embeds=ppe,
-                           negative_pooled_prompt_embeds=nppe, width=W, height=H, num_inference_steps=6,
-                           guidance_scale=1.6, generator=g, output_type="latent").images
+                if start is None:
+                    lat = pipe(width=W, height=H, generator=g, **kw).images
+                else:
+                    lat = pipe2(image=start, strength=shot.get("strength", 0.67), generator=g, **kw).images
                 img = vae.decode(lat.float() / vae.config.scaling_factor).sample
             img = ((img[0].clamp(-1, 1) + 1) * 127.5).permute(1, 2, 0).round().to(torch.uint8).numpy()
             big = upscale(up, Image.fromarray(img))
