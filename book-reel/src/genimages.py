@@ -253,6 +253,13 @@ SHOTS["gustavus_c"] = history("then the Lion of the North, Gustavus Adolphus, an
                               "breastplate, sword raised, pikemen and musketeers behind, battle smoke",
                               "photograph, white horse, crown")
 
+# "plumed hat" gave cocked hats of c. 1700 (and grey horses): the cavalier hat of the 1630s is named instead
+SHOTS["gustavus_d"] = history("then the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns",
+                              "17th century oil painting, Thirty Years War, King Gustavus Adolphus of Sweden on a brown "
+                              "horse, wide-brimmed cavalier hat with ostrich plume, buff leather coat, steel "
+                              "breastplate, falling lace collar, pointed beard, sword raised, pikemen behind, smoke",
+                              "bicorne, cocked hat, grey horse, photograph")
+
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
 # things the generator added that the research rules out.
 RETOUCH = {
