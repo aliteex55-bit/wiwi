@@ -40,6 +40,9 @@ WATER = (150, 182, 224)
 BIRKA, GOTLAND = (17.55, 59.34), (18.55, 57.45)
 LADOGA, HOLMGARD, KYIV = (32.30, 60.00), (31.30, 58.49), (30.52, 50.45)
 MIKLAGARD, BAGHDAD, RAPIDS = (28.98, 41.02), (44.40, 33.34), (35.14, 48.17)
+# the trading stops of the Volga road (Ibn Fadlan met the Rus at Bolghar in 922; Ibn Khordadbeh's merchants
+# pass the Khazar capital Itil and land at Jurjan on the south-east shore of the Caspian)
+BOLGHAR, ITIL, JURJAN = (49.06, 54.98), (47.75, 46.35), (54.43, 36.84)
 
 
 # ---------------------------------------------------------------- routes
@@ -276,23 +279,28 @@ def _fx(p):
 # ---------------------------------------------------------------- the scene
 # Labels: (key, name, gloss, place, dx, dy, align, size, italic). dx, dy: screen offset of the reference point.
 LABELS = [
-    ("birka", "BIRKA", "", BIRKA, 0, -104, "c", 32, False),     # high above the dot: clear of the boat's sail
+    ("birka", "BIRKA", "", BIRKA, -10, -104, "l", 32, False),   # high above the dot (clear of the sail), reading
+                                                                    # rightwards so it stays inside the left edge
     ("baltic", "Baltic Sea", "", (19.9, 56.3), 0, 0, "c", 32, True),
-    ("ladoga", "ALDEIGJUBORG", "Ladoga", LADOGA, 20, -30, "l", 30, False),
-    ("holm", "HOLMGARÐR", "Novgorod", HOLMGARD, -56, -15, "r", 30, False),
+    ("ladoga", "ALDEIGJUBORG", "Staraya Ladoga", LADOGA, 20, -30, "l", 30, False),
+    ("holm", "HÓLMGARÐR", "Novgorod", HOLMGARD, -16, 22, "r", 30, False),
     ("portage", "PORTAGE", "boats hauled overland", (31.8, 54.85), 118, 4, "c", 28, False),
-    ("volga", "Volga", "", (46.03, 51.53), 96, -6, "c", 30, True),
+    ("volga", "Volga", "", (46.03, 51.53), -14, 0, "r", 30, True),        # on the west bank of the gold line
+    ("bolghar", "BOLGHAR", "Volga Bulgars", BOLGHAR, 16, -4, "l", 24, False),
+    ("itil", "ITIL", "Khazar capital", ITIL, -16, -4, "r", 24, False),
+    ("jurjan", "JURJAN", "", JURJAN, 24, 46, "r", 24, False),       # under the moored ship, above the caravan
     ("caspian", "Caspian Sea", "", (51.6, 43.6), 0, 0, "c", 30, True),
     ("camel", "BY CAMEL", "", (50.0, 35.2), -13, 80, "c", 28, False),
     ("serkland", "BAGHDAD", "capital of Serkland", BAGHDAD, -24, 4, "r", 32, False),   # Serkland: the caliphate
-    ("kyiv", "KŒNUGARÐR", "Kyiv", KYIV, 36, -22, "l", 30, False),
-    ("dnieper", "Dnieper", "", (31.6, 49.4), -70, 44, "c", 30, True),
+    ("kyiv", "KŒNUGARÐR", "Kyiv", KYIV, 52, -26, "l", 30, False),          # clear of the passing boat
+    ("dnieper", "Dnieper", "", (32.06, 49.44), -16, 0, "r", 30, True),     # beside the line, not on the Bug
     ("rapids", "RAPIDS", "", RAPIDS, 30, 4, "l", 28, False),
     ("black", "Black Sea", "", (33.9, 43.95), 0, 0, "c", 30, True),
     ("mikla", "MIKLAGARÐR", "Constantinople", MIKLAGARD, 36, 10, "l", 38, False),
 ]
 DOTS = [("birka", BIRKA, 7, False), ("ladoga", LADOGA, 6, False), ("holm", HOLMGARD, 6, False),
-        ("kyiv", KYIV, 6, False), ("mikla", MIKLAGARD, 9, True), ("serkland", BAGHDAD, 7, False)]
+        ("kyiv", KYIV, 6, False), ("mikla", MIKLAGARD, 9, True), ("serkland", BAGHDAD, 7, False),
+        ("bolghar", BOLGHAR, 5, False), ("itil", ITIL, 5, False), ("jurjan", JURJAN, 5, False)]
 
 
 class VikingVoyage(Scene):
@@ -355,6 +363,8 @@ class VikingVoyage(Scene):
             ladoga=when(L["trunk"].near(*LADOGA)) - 0.1, holm=t_holm - 0.2,
             portage=tl["stitch"][0][2], volga=when(n1 + L["volga"].near(44.0, 56.33)),
             caspian=when(n1 + L["volga"].near(47.65, 45.66)), camel=t_casp + 0.05, serkland=t_bagh - 0.3,
+            bolghar=when(n1 + L["volga"].near(*BOLGHAR)) - 0.05, itil=when(n1 + L["volga"].near(*ITIL)) + 0.3,
+            jurjan=t_casp - 0.15,
             kyiv=when_d(L["dnieper"].near(*KYIV)) - 0.1, dnieper=when_d(L["dnieper"].near(*KYIV)) + 0.05,
             rapids=when_d(L["dnieper"].near(*RAPIDS)), black=when_d(L["dnieper"].near(31.41, 46.60)),
             mikla=tl["dnieper"][1] - 0.2)

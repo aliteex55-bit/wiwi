@@ -213,6 +213,16 @@ SHOTS.update({
                "trees, forest, twin tail, twin engine, large side intakes"),
 })
 
+# the first sword came out with a long two-hand grip and a ball pommel (13th-15th c.): a Viking-Age hilt has a grip
+# of one hand's width, a short thick guard and a lobed pommel (Petersen types); dirhams tie it to the east
+SHOTS["sword_v"] = viking("Their swords,",
+                          "museum photograph of a 10th century Viking sword on dark wool, short one-handed grip one "
+                          "hand wide, five-lobed pommel, short thick straight guard, broad pattern-welded blade with "
+                          "wide fuller, a few Arabic silver dirham coins beside it",
+                          "long grip, two-handed, ball pommel, round pommel, long crossguard, letters, inscription, "
+                          "dagger, gold, jewels, hands",
+                          "dim side light, cold muted tones, highly detailed")
+
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
 # things the generator added that the research rules out.
 RETOUCH = {
