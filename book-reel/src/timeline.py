@@ -206,7 +206,7 @@ def full():
         PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
         # the Vikings: how they really went east - small rowing boats on the rivers, then the route itself
         PaintingScene(48.2, "v_river_rus", (384, 672, 1344), (398, 748, 1080), fin=0.9, trans="dip", sat=0.92, bright=0.86),
-        PaintingScene(51.05, "v_sword", (376, 430, 780), (376, 520, 760), fin=0.08, bright=0.95),
+        PaintingScene(51.05, "v_sword_x", (398, 450, 840), (398, 430, 700), fin=0.08, bright=0.95),
         PaintingScene(52.1, "v_river_boat", (440, 800, 820), (450, 815, 760), fin=0.08, sat=0.92, bright=0.86),
         VikingVoyage(52.9, fin=0.5),
         # Sandberg's Mora painting: Vasa (top left) calls the Dalecarlians to rise, the start of the War of Liberation

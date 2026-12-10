@@ -3,13 +3,15 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
-Committed: sword_v:12:sword_v (vikings/sword_v.jpg), river_rus:12:river_rus (vikings/river_rus.jpg).
+Committed: sword_x:13:sword_x, river_rus:12:river_rus, baltic_ship_b:12:baltic_ship (all in vikings/).
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
 1024x1024, repainted inside a feathered mask of the box and put back through the same feathered mask, so the
 rest of the picture keeps its pixels. Fixes run in order, each on the result of the one before.
 A fix with kind="recolour" repaints nothing: it moves the colour of a polygon onto that of a reference box
-(in Lab), for a part of an object the model drew in the wrong material. It needs no model.
+(in Lab), for a part of an object the model drew in the wrong material. kind="clone" copies the pixels dy below
+the box into it, to continue a straight object (a blade) over something that should not be there. Neither
+needs the model.
 """
 import sys
 from pathlib import Path
@@ -51,6 +53,11 @@ FIXES = {
         dict(poly=LADDER, pad=110, strength=0.85, grow=6, feather=6, seed=5, neg=SHIP_PAINT_NEG,
              prompt="oil painting, plain undyed wool square sail with soft vertical folds, one thin rope"),
     ],
+    ("sword_x", 13): [
+        # a second guard plate and a leather band between it and the crossguard: a Viking sword has one guard,
+        # and the blade runs straight up to it. Continue the blade from just below.
+        dict(kind="clone", box=(640, 716, 962, 862), dy=124, feather=8),
+    ],
     ("river_rus", 12): [
         # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1
         dict(kind="recolour", poly=HULL, grey=(200, 1450, 450, 1700), ref=(820, 1640, 1050, 1740), ramp=(520, 780),
@@ -87,6 +94,16 @@ def recolour(img, fix):
     t[..., 0] = lab[..., 0] * fix["light"][0] + fix["light"][1]
     out = np.clip(lab * (1 - w) + t * w, 0, 255).astype(np.uint8)
     return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_LAB2RGB))
+
+
+def clone(img, fix):
+    x0, y0, x1, y1 = fix["box"]
+    dy, f = fix["dy"], fix["feather"]
+    src = img.crop((x0, y0 + dy, x1, y1 + dy))
+    m = Image.new("L", (x1 - x0, y1 - y0), 0)
+    m.paste(255, (f, f, x1 - x0 - f, y1 - y0 - f))
+    img.paste(src, (x0, y0), m.filter(ImageFilter.GaussianBlur(f / 2)))
+    return img
 
 
 def load(model_dir):
@@ -144,6 +161,8 @@ def main(argv):
         for i, fix in enumerate(FIXES[(key, seed)]):
             if fix.get("kind") == "recolour":
                 img = recolour(img, fix)
+            elif fix.get("kind") == "clone":
+                img = clone(img, fix)
             else:
                 pipe = pipe or load(model_dir)
                 img = repaint(pipe, img, fix)
