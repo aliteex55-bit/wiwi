@@ -58,7 +58,9 @@ The narration says "their voyages eastward. From Sweden, toward Baghdad, and Con
 follows what the sources and the archaeology say about how that journey was made (Primary Chronicle;
 Constantine VII, *De Administrando Imperio* ch. 9; Ibn Khordadbeh):
 
-- No longships on the rivers: small clinker-built rowing boats with a single mast, shown in the two stills.
+- No longships on the rivers: small clinker-built rowing boats, rowed by bareheaded men in wool tunics (the
+  opening still). The sea crossing of the Baltic: a ship with one mast and one square sail, no topmast, no rope
+  ladders. The sword: a one-handed Viking Age sword with one guard, a rounded pommel and a plain fullered blade.
 - One trunk route: Birka, the Baltic, the Gulf of Finland, the Neva, Lake Ladoga (Aldeigjuborg), the Volkhov,
   Novgorod (Holmgarðr).
 - Toward Baghdad: the Msta, a portage, then the Volga to the Caspian Sea by boat, and from its south-east shore
@@ -95,6 +97,7 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
   `src/finish.py`: depth camera, 3D book, cloth flag, relief map, Viking voyage, lower-third labels, finishing
 - `src/render.py`: frame compositor; it pipes raw frames into ffmpeg from parallel workers
 - `src/genimages.py`: one image per narration line it illustrates (SDXL on CPU in bfloat16, then 2× upscale)
+- `src/inpaint.py`: repairs of single faults in those images (inpainting, colour transfer, cloning)
 - `src/police_car.py`: the police car with the real Swedish livery (Battenburg blocks, POLIS, blue light bar)
 - `src/devtools.py`: stills and clips at given times, for review
 - `src/audio.py`: voice edit and parallel compression, synthesized score (pads, drums, hits, wind, reverb),
@@ -105,11 +108,16 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 - Fonts: Cinzel, Cormorant and EB Garamond, all under the SIL Open Font License (`assets/fonts/OFL.txt`)
 - Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain. Crimea is drawn as part of Ukraine.
 - Paintings, book cover and narration: supplied by the author
+- Gustav Vasa (`assets/images/vasa_mora_sandberg.jpg`): Johan Gustaf Sandberg, *Gustav Vasa addressing the men of
+  Dalarna in Mora* (1836), Nationalmuseum, Stockholm, from its public-domain reproduction on Wikimedia Commons
+  (the painter died in 1854). Trimmed at the edges, otherwise unchanged.
 - Modern-day and Viking Age images (`assets/images/modern/`, `assets/images/vikings/`): generated for this video
   by `src/genimages.py` with
   [RealVisXL V5.0 Lightning](https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning) (CreativeML Open RAIL++-M)
   and upscaled with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause).
-  Each prompt in the script illustrates one line of the narration.
+  Each prompt in the script illustrates one line of the narration. Every real object shown in them (ships,
+  swords, buildings, vehicles) was checked against what it really looks like; pictures that failed were made
+  again or repaired with `src/inpaint.py` (SDXL inpainting, colour transfer and cloning, each fix listed there).
 - Depth maps (`assets/depth/`): [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf)
   (Apache-2.0).
 - Terrain of the relief map (`assets/geo/gmted2010_2arcmin.png`): GMTED2010, U.S. Geological Survey, public domain.
