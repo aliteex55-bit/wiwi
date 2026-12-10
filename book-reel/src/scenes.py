@@ -22,6 +22,9 @@ PAINTINGS = {
     "poltava": "poltava_retreat.jpg",
     "women": "women_home_front.jpg",
     "cover": "book_cover.jpg",
+    # public domain: Johan Gustaf Sandberg, "Gustav Vasa addressing the men of Dalarna in Mora" (1836),
+    # Nationalmuseum, Stockholm; see README
+    "vasa": "vasa_mora_sandberg.jpg",
 }
 # Modern-day images (src/genimages.py): stored already upscaled 2x (1536x2688), so they load at scale 1
 # and PaintingScene key frames are given in their native 768x1344 pixels, like the paintings' originals.

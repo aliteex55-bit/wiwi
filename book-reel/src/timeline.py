@@ -209,7 +209,8 @@ def full():
         PaintingScene(51.05, "v_sword", (376, 430, 780), (376, 520, 760), fin=0.08, bright=0.95),
         PaintingScene(52.1, "v_river_boat", (440, 800, 820), (450, 815, 760), fin=0.08, sat=0.92, bright=0.86),
         VikingVoyage(52.9, fin=0.5),
-        PaintingScene(60.2, "cover", (520, 760, 620), (525, 720, 520), fin=0.4),
+        # Sandberg's Mora painting: Vasa (top left) calls the Dalecarlians to rise, the start of the War of Liberation
+        PaintingScene(60.2, "vasa", (600, 604, 1200), (560, 545, 1040), fin=0.4),
         PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.5),
         PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5),
         NorwayMap(81.7, None, split=83.3, fin=0.6),

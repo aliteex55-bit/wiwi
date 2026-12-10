@@ -260,6 +260,30 @@ SHOTS["gustavus_d"] = history("then the Lion of the North, Gustavus Adolphus, an
                               "breastplate, falling lace collar, pointed beard, sword raised, pikemen behind, smoke",
                               "bicorne, cocked hat, grey horse, photograph")
 
+# Third round, from the research check of every real object shown (Skuldelev 3 / Roar Ege, Petersen type X,
+# the Million Programme's slab and lamella blocks): the ship had a boom, a topmast with a pennant, ratlines and a
+# painted hull; the sword a jewelled guard and an etched fantasy fuller; the suburb generic towers, fused cars
+# and an American pickup.
+SHOTS["baltic_ship_c"] = dict(line="their ships,",
+                              prompt="oil painting, Viking trading ship like Skuldelev 3 on grey Baltic waves, "
+                                     "clinker hull of tarred oak planks, stem curving up from the keel, single mast, "
+                                     "one square wool sail on a yard, loose sail foot, steering oar, crew in cloaks",
+                              neg="flag, pennant, rope ladder, ratlines, boom, second sail, topmast, cabin, "
+                                  "bowsprit, gold stripe, three masts",
+                              style=VIKING_STYLE, base_neg=SHIP_NEG, folder="vikings")
+SHOTS["sword_x"] = viking("Their swords,",
+                          "top-down museum photograph of a 10th century Viking sword on dark wool, plain iron "
+                          "half-round pommel, straight plain iron crossguard, short leather grip, broad double-edged "
+                          "blade with a wide shallow fuller, faint pattern-welded twist, light corrosion",
+                          "gemstone, jewel, engraving, etched pattern, floral ornament, filigree, medallion, coins, "
+                          "long grip, ball pommel, gold",
+                          "dim side light, cold muted tones, highly detailed")
+SHOTS["suburb_blocks_b"] = ("Segregated suburbs.",
+                            "Swedish 1970s Million Programme estate, eight-storey prefabricated concrete slab block "
+                            "beside three-storey lamella blocks, identical windows in a strict grid, balcony rows, "
+                            "grey concrete panels, snowy courtyard, bare birches, dusk, lit windows",
+                            "cars, people, pickup truck, skyscraper, graffiti, signs")
+
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
 # things the generator added that the research rules out.
 RETOUCH = {
