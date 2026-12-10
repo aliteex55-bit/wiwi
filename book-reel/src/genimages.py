@@ -223,6 +223,20 @@ SHOTS["sword_v"] = viking("Their swords,",
                           "dagger, gold, jewels, hands",
                           "dim side light, cold muted tones, highly detailed")
 
+# second try: the first Vasa prompts gave photographs of one man in costume with wolves; the painting style and the
+# well-known scene (Vasa speaking to the men of Dalarna at Mora, winter 1520-21) now lead the prompt
+SHOTS["vasa_c"] = history("then Gustav Vasa and his War of Liberation,",
+                          "19th century Swedish history painting, oil on canvas, Gustav Vasa speaking to the men of "
+                          "Dalarna at Mora in winter 1521, young bearded nobleman in red cloak on a snowy mound, crowd "
+                          "of peasants with axes, spears and crossbows, wooden church",
+                          "photograph, dog, wolf, animal, armour, helmet, crown")
+
+SHOTS["gustavus_c"] = history("then the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns",
+                              "17th century battle painting, oil on canvas, King Gustavus Adolphus of Sweden at "
+                              "Breitenfeld 1631 on a brown horse, pointed beard, broad-brimmed plumed hat, buff coat, "
+                              "breastplate, sword raised, pikemen and musketeers behind, battle smoke",
+                              "photograph, white horse, crown")
+
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
 # things the generator added that the research rules out.
 RETOUCH = {
