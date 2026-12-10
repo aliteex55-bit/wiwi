@@ -286,6 +286,29 @@ SHOTS["suburb_blocks_b"] = ("Segregated suburbs.",
                             "grey concrete panels, snowy courtyard, bare birches, dusk, lit windows",
                             "cars, people, pickup truck, skyscraper, graffiti, signs")
 
+# Fourth round, from the same check. ski_patrol read as civilian hikers (teal anoraks, no rifles, some on foot):
+# Swedish winter soldiers wear off-white or greyish snow smocks over the uniform, white helmet covers, rifles
+# carried in front, and every man is on skis with two poles; a pulka sledge carries the group's load. The
+# two Stockholm views had invented church towers standing in for Riddarholmen (whose spire is a black openwork
+# cast-iron lattice): the new prompts keep the real character of the city (stone and stucco blocks, copper
+# roofs, bridges, water) and leave out every spire, so no landmark is misdrawn.
+SHOTS["ski_patrol_b"] = ("should a major crisis or war once again reach the borders of the North?",
+                         "Swedish soldiers seen from behind skiing in single file through snowy pine forest, off-white "
+                         "snow camouflage smocks and trousers, white helmet covers, rifles slung in front, every man on "
+                         "skis with two poles, the last pulling a pulka sledge, twilight, snowfall",
+                         "blue jacket, teal, turquoise, hikers, walking, civilian, backpackers, snowmobile, vehicle, "
+                         "flag, face close-up, desert camouflage, green camouflage")
+SHOTS["now_stockholm_b"] = ("This is a book about right now.",
+                            "aerial view of central Stockholm at blue hour in winter, six-storey stone and stucco "
+                            "blocks with green copper roofs, bridges over dark icy water, city lights reflecting, "
+                            "light snowfall",
+                            "church, spire, steeple, tower, cathedral, dome, skyscraper, minaret, text")
+SHOTS["stockholm_storm_b"] = ("At the same time, Sweden faces a profound internal trial.",
+                              "Stockholm waterfront seen across dark choppy water at dusk in winter, ochre and "
+                              "rust-red historic stucco facades with copper roofs along a stone quay, heavy storm "
+                              "clouds gathering, cold wind",
+                              "church, spire, steeple, tower, cathedral, dome, people, skyscrapers, text")
+
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:
 # things the generator added that the research rules out.
 RETOUCH = {
