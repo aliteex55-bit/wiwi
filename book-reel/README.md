@@ -22,7 +22,8 @@ What gives the picture its depth:
   on a mirror floor. Four shots: it swings round to face us, towers from the floor, rises, and settles for
   the end card.
 - **Cloth flag** (`src/flag3d.py`): a mass-spring cloth simulation with a fabric shader.
-- **Relief map flight** (`src/map3d.py`, `src/vikings.py`): the Viking journeys east over real terrain.
+- **Relief map flight** (`src/map3d.py`, `src/vikings.py`, `src/gustavus.py`): the Viking journeys east and
+  Gustavus Adolphus's German campaign, drawn over real terrain.
 - **Finishing** (`src/finish.py`): tone curve, halation, film grain and dithering, the same on every frame.
 
 ## Pipeline
@@ -69,6 +70,24 @@ Constantine VII, *De Administrando Imperio* ch. 9; Ibn Khordadbeh):
   past Kyiv (Kœnugarðr) and the rapids, then along the west coast of the Black Sea.
 - The map has no modern borders or cities. Towns carry their Old Norse names with today's name underneath.
 
+## Gustavus Adolphus and the real things shown
+
+Under "the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns across Europe" the film
+draws his real German campaign on a relief map of 1630 (`src/gustavus.py`; the supplied painting of a
+charge shows the Carolean army of about 1700, so it now carries Poltava instead). The fleet sails from
+Älvsnabben in the Stockholm archipelago and lands on Usedom at Peenemünde (6 July 1630 N.S., 26 June O.S.,
+about 13,000 men). The army crosses Usedom and the Stettin lagoon to Stettin, storms Frankfurt an der Oder
+(April 1631), wins at Breitenfeld (17 September 1631), marches to Mainz on the Rhine (December 1631), crosses
+the Lech at Rain (15 April 1632) and enters Munich (May 1632), then turns north to Lützen, where he fell in
+victory on 16 November 1632 (6 November O.S.). Dates are New Style with the Swedish Old Style beside them.
+The map has no modern borders; Mälaren is a lake and the Zuiderzee open sea, as in 1630. Only the larger
+moves are drawn, and the roads between the named places are simplified.
+
+Where the narration names modern hardware, the film shows the real thing, from public-domain photographs:
+a Swedish JAS 39 Gripen with its Czech wingman, and the Visby-class stealth corvette HSwMS Karlstad (see the
+credits). A 3D model of the Visby class (`src/visby3d.py`, Blender) was built first and replaced by the
+photograph, which looks more real; the script is kept.
+
 ## Narration takes and design time
 
 The edit was authored against the first narration take (`assets/narration_v1.mp3`, word timings in
@@ -98,6 +117,8 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 - `src/render.py`: frame compositor; it pipes raw frames into ffmpeg from parallel workers
 - `src/genimages.py`: one image per narration line it illustrates (SDXL on CPU in bfloat16, then 2× upscale)
 - `src/inpaint.py`: repairs of single faults in those images (inpainting, colour transfer, cloning)
+- `src/gustavus.py`: Gustavus Adolphus's campaign of 1630-32 on the 1630 relief map
+- `src/visby3d.py`: a Blender model of the Visby-class corvette (not used in the film; see above)
 - `src/police_car.py`: the police car with the real Swedish livery (Battenburg blocks, POLIS, blue light bar)
 - `src/devtools.py`: stills and clips at given times, for review
 - `src/audio.py`: voice edit and parallel compression, synthesized score (pads, drums, hits, wind, reverb),

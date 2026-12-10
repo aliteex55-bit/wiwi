@@ -11,6 +11,7 @@ from overlays import DateStamp, Lines, OpeningCounter, TitleCard, YearRoll
 from flag3d import ClothFlagScene
 from lower3 import Labels
 from vikings import VikingVoyage
+from gustavus import GustavusCampaign
 from book3d import Book3DScene
 from scenes import (Dark, EmberScene, IcyEurope, NatoMap, Night, NorwayMap,
                     PaintingScene, SwedenFracture)
@@ -212,7 +213,9 @@ def full():
         VikingVoyage(52.9, fin=0.5),
         # Sandberg's Mora painting: Vasa (top left) calls the Dalecarlians to rise, the start of the War of Liberation
         PaintingScene(60.2, "vasa", (600, 604, 1200), (560, 545, 1040), fin=0.4),
-        PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.5),
+        # "the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns across Europe": his real German
+        # campaign of 1630-32 drawn on a relief map of the time, from the landing on Usedom to his death at Lutzen
+        GustavusCampaign(64.9, fin=0.5),
         PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5),
         NorwayMap(81.7, None, split=83.3, fin=0.6),
         # the owner's charge painting shows the Carolean army of c. 1700 (tricornes, bayonets): it carries "the fall
@@ -306,7 +309,8 @@ def full():
     weather = Weather([
         (0, .38, 14, .8), (11.5, .38, 14, .8), (11.62, 0, 14, .8), (17.2, 0, 10, .8), (17.6, .3, 10, .7),
         (33.5, .3, 10, .7), (33.7, 0, 10, .7), (40.2, 0, 10, .7), (40.6, .4, 20, .9), (48.0, .4, 20, .9),
-        (48.7, .15, 10, .7), (59.4, .15, 10, .7), (60.2, .5, 60, 1.0), (73.5, .5, 70, 1.0), (74.5, .62, 120, 1.3),
+        (48.7, .15, 10, .7), (59.4, .15, 10, .7), (60.2, .5, 60, 1.0), (64.9, .5, 60, 1.0),
+        (65.6, .15, 10, .7), (73.4, .15, 10, .7), (74.5, .62, 120, 1.3),
         (81.4, .62, 120, 1.3), (82.0, .15, 10, .7), (86.0, .15, 10, .7), (86.7, .48, 40, 1.0), (93.6, .48, 40, 1.0),
         (94.3, .4, 15, .8), (106.0, .4, 15, .8), (107.2, .2, 10, .6), (112, .12, 10, .6), (165.0, .12, 10, .6),
         (166.2, 1.0, 380, 2.2), (172.2, 1.0, 380, 2.2), (172.9, .3, 15, .8), (179.2, .3, 15, .8),
