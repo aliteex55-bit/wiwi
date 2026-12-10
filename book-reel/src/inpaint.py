@@ -4,6 +4,14 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
        SEED "final" repairs the committed <KEY>.jpg in place (for pictures whose seed file is gone)
+       KEY:faces repairs faces, hands and bodies. It always starts from a saved base picture, so it can be run
+       again and again while the fixes are tuned: for a generated still the base is <folder>/<KEY>_base.jpg
+       (a copy of the committed <KEY>.jpg, made on the first run); for a painting supplied with the narration
+       (SUPPLIED below) it is the untouched copy in assets/images/original/. It writes the committed picture;
+       for a supplied painting it also deletes the HD copy, so `python3 src/depthfx.py hd ESRGAN.pth` makes it
+       again from the repaired picture. These fixes live in src/repairs/<KEY>.py, one file per picture.
+Each repaint is cached in build/inpaint/cache (by its settings and the pixels it starts from), so a rerun after
+changing one fix only repaints that one and any later fix whose window it touched.
 Committed: sword_x:13:sword_x, river_rus:12:river_rus (in vikings/), home_front:final, ski_patrol_b:12,
 now_stockholm_b:12 (modern/). baltic_ship_b:12 was repaired too, but the ship is no longer in the film.
 
@@ -16,6 +24,8 @@ the box into it, to continue a straight object (a blade) over something that sho
 needs the model. kind="desat" takes the colour out of one band of hues over the whole picture (a garment the
 model tinted the wrong colour).
 """
+import hashlib
+import shutil
 import sys
 from pathlib import Path
 
@@ -41,6 +51,10 @@ HULL = [(166, 1380), (210, 1395), (290, 1450), (345, 1530), (440, 1588), (520, 1
 LADDER = [(810, 1105), (822, 1200), (848, 1300), (856, 1400), (868, 1500), (888, 1600), (902, 1700), (922, 1790),
           (962, 1790), (950, 1700), (932, 1600), (912, 1500), (898, 1400), (882, 1300), (860, 1200), (834, 1105)]
 SHIP_PAINT_NEG = ("rope ladder, ratlines, rungs, net, mast, spar, text, watermark, signature, blurry, deformed")
+
+# the paintings supplied with the narration, by their key in scenes.PAINTINGS (sizes vary; boxes in their pixels)
+SUPPLIED = {"charge": "swedish_charge.jpg", "ice": "march_across_ice.jpg", "poltava": "poltava_retreat.jpg",
+            "women": "women_home_front.jpg"}
 
 # box (x0, y0, x1, y1) in the 1536x2688 picture, or poly: a polygon in its place; pad: context around the box;
 # strength: how much is repainted; grow/feather: mask margin and softness in picture pixels
@@ -174,29 +188,77 @@ def repaint(pipe, img, fix):
     lpoly = [(x - wx0, y - wy0) for x, y in poly] if poly else None
     m_big = feathered((1024, 1024), [round(v * s) for v in local], round(fix["grow"] * s), round(fix["feather"] * s),
                       [(x * s, y * s) for x, y in lpoly] if poly else None)
-    torch.manual_seed(fix["seed"])
-    g = torch.Generator("cpu").manual_seed(fix["seed"])
-    with torch.no_grad():
-        out = pipe(prompt=fix["prompt"], negative_prompt=fix.get("neg", PAINT_NEG), image=crop.resize((1024, 1024),
-                   Image.LANCZOS), mask_image=m_big, strength=fix["strength"], num_inference_steps=10,
-                   guidance_scale=1.6, width=1024, height=1024, generator=g).images[0]
+    src = crop.resize((1024, 1024), Image.LANCZOS)
+    neg, steps = fix.get("neg", PAINT_NEG), fix.get("steps", 10)
+    h = hashlib.sha1(repr((fix["prompt"], neg, fix["strength"], fix["seed"], steps)).encode())
+    h.update(src.tobytes())
+    h.update(m_big.tobytes())
+    cached = CACHE / (h.hexdigest() + ".png")
+    if cached.exists():
+        out = Image.open(cached).convert("RGB")
+    else:
+        pipe = pipe()
+        torch.manual_seed(fix["seed"])
+        g = torch.Generator("cpu").manual_seed(fix["seed"])
+        with torch.no_grad():
+            out = pipe(prompt=fix["prompt"], negative_prompt=neg, image=src, mask_image=m_big,
+                       strength=fix["strength"], num_inference_steps=steps, guidance_scale=1.6, width=1024,
+                       height=1024, generator=g).images[0]
+        out.save(cached)
     out = out.resize(crop.size, Image.LANCZOS)
     m = feathered(crop.size, local, fix["grow"], fix["feather"], lpoly)
     img.paste(Image.composite(out, crop, m), win[:2])
     return img
 
 
+CACHE = ROOT / "build" / "inpaint" / "cache"
+
+
+def _load_repairs():
+    """Add the fixes of src/repairs/<key>.py (each defines FIXES = {(key, "faces"): [...]})."""
+    import importlib.util
+    for f in sorted((Path(__file__).resolve().parent / "repairs").glob("*.py")):
+        sp = importlib.util.spec_from_file_location("repairs_" + f.stem, f)
+        mod = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
+        for k, v in mod.FIXES.items():
+            FIXES[k] = FIXES.get(k, []) + list(v)
+
+
+_load_repairs()
+
+
 def main(argv):
     model_dir, jobs = argv[0], [a.split(":") for a in argv[1:]]
     torch.set_num_threads(4)
-    pipe = None
+    loaded = []
+
+    def pipe():                                                 # the model is loaded only if a repaint is not cached
+        if not loaded:
+            loaded.append(load(model_dir))
+        return loaded[0]
     stage = ROOT / "build" / "inpaint"
-    stage.mkdir(parents=True, exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     for job in jobs:
         key, name = job[0], job[2] if len(job) > 2 else job[0]
-        seed = job[1] if job[1] == "final" else int(job[1])
-        folder = spec(key)[2]
-        img = Image.open(folder / (f"{key}.jpg" if seed == "final" else f"{key}_{seed}.jpg")).convert("RGB")
+        seed = job[1] if job[1] in ("final", "faces") else int(job[1])
+        supplied = seed == "faces" and key in SUPPLIED
+        if seed == "faces":                                     # always from the same saved base picture
+            if supplied:
+                folder, file = ROOT / "assets" / "images", SUPPLIED[key]
+                base = folder / "original" / file
+            else:
+                folder, file = spec(key)[2], f"{key}.jpg"
+                base = folder / f"{key}_base.jpg"
+            if not base.exists():
+                base.parent.mkdir(exist_ok=True)
+                shutil.copy2(folder / file, base)
+            img = Image.open(base).convert("RGB")
+            name, out_path = Path(file).stem, folder / file
+        else:
+            folder = spec(key)[2]
+            img = Image.open(folder / (f"{key}.jpg" if seed == "final" else f"{key}_{seed}.jpg")).convert("RGB")
+            out_path = folder / f"{name}.jpg"
         for i, fix in enumerate(FIXES[(key, seed)]):
             if fix.get("kind") == "recolour":
                 img = recolour(img, fix)
@@ -205,12 +267,13 @@ def main(argv):
             elif fix.get("kind") == "desat":
                 img = desat(img, fix)
             else:
-                pipe = pipe or load(model_dir)
                 img = repaint(pipe, img, fix)
             img.save(stage / f"{name}_fix{i}.jpg", quality=93)      # each stage, for review
             print(f"{key}_{seed}: fix {i} done", flush=True)
-        img.save(folder / f"{name}.jpg", quality=93)
-        print(f"{name}.jpg written", flush=True)
+        img.save(out_path, quality=95 if supplied else 93)
+        if supplied:
+            (folder / "hd" / out_path.name).unlink(missing_ok=True)   # made again from the repaired picture
+        print(f"{out_path.name} written", flush=True)
 
 
 if __name__ == "__main__":
