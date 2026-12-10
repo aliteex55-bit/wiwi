@@ -352,6 +352,7 @@ def _blender(bpy_dir, shots, spp, test):
     cam.data.dof.focus_object = book
     cam.data.dof.aperture_fstop = 5.6
     sc.camera = cam
+    sc.render.resolution_x, sc.render.resolution_y = RW, RH      # the corner projection below needs the film's shape
     corners = [mathutils.Vector(p) for p in ((x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0))]  # TL TR BR BL
 
     import time
