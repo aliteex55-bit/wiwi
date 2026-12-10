@@ -18,9 +18,9 @@ Rain and Wemding):
     victory in which the king fell.
 Simplified as the brief allows: no winter zig-zags of 1630-31, no move to the Danube in Sep-Oct 1632.
 Line grammar: by ship = gold dashes with a small ship of c. 1630 (three masts, high stern, no flag); on the march =
-solid gold line. Where the army used the same road twice in opposite directions (the Main below Wuerzburg; the
-Thuringian Forest road; Nuremberg - Donauwoerth) the two passes run side by side, each on its right. Battles:
-crossed swords.
+solid gold line. Where the army used the same road twice in opposite directions (the Main below Wuerzburg, the
+Thuringian Forest road, Nuremberg - Donauwoerth) the two passes run side by side, each on its right (on its left
+between Nuremberg and Donauwoerth, which keeps the June return clear of Rain). Battles: crossed swords.
 Dates are New Style (the Gregorian calendar of the Catholic states and of most reference works) with Sweden's Old
 Style in brackets on every full date. No borders, no states: the Holy Roman Empire of 1630 had none of today's.
 
@@ -70,8 +70,8 @@ SEA = [P["alvsnabben"], (17.87, 58.70), (17.6, 57.3), (16.8, 56.0), (15.45, 55.5
        (13.93, 54.25), P["peenemunde"]]
 LAGOON = [P["peenemunde"], (13.78, 54.05), (13.815, 53.99), (13.87, 53.92), (14.0, 53.82), (14.3, 53.75), (14.584, 53.639),
           (14.61, 53.584), (14.618, 53.526), P["stettin"]]
-# The march: (place key or None, lon, lat, lane, corner). lane 1 = this pass keeps to its right of the road (the
-# Main valley and the Thuringian Forest road were used twice, in opposite directions); corner = the line turns
+# The march: (place key or None, lon, lat, lane, corner). lane 1 (-1) = this pass keeps to its right (left) of the
+# road (roads used twice, in opposite directions); corner = the line turns
 # sharply there (the smoothing restarts). Stettin - Frankfurt an der Oder lies on the Oder (Natural Earth 1:50m).
 ODER = [(14.446, 53.275), (14.369, 53.106), (14.293, 53.027), (14.194, 52.982), (14.139, 52.933), (14.129, 52.878),
         (14.254, 52.783), (14.514, 52.646), (14.619, 52.528), (14.57, 52.431)]
@@ -92,12 +92,12 @@ MARCH = ([("stettin", *P["stettin"], 0, 0)] + [(None, lo, la, 0, 0) for lo, la i
     ("mainz", *P["mainz"], 0, 1),                 # Dec 1631 - Mar 1632; then east
     (None, *P["ffm"], 0, 0), (None, *HANAU, 1, 0), (None, *ASCHAFFENBURG, 1, 0), (None, *P["wurzburg"], 1, 0),
     ("nuremberg", *P["nuremberg"], 0, 1),         # 31 Mar 1632; then south
-    (None, *WEISSENBURG, 1, 0), (None, *MONHEIM, 1, 0),
+    (None, *WEISSENBURG, -1, 0), (None, *MONHEIM, -1, 0),
     ("donauworth", *P["donauworth"], 0, 1), ("rain", *P["rain"], 0, 1), ("augsburg", *P["augsburg"], 0, 1),
     ("ingolstadt", *P["ingolstadt"], 0, 1),       # given up early May; never through it
     (None, *LANDSHUT, 0, 1), (None, *MOOSBURG, 0, 0), (None, *FREISING, 0, 0),
     ("munich", *P["munich"], 0, 1),               # 17 May 1632; in June back north by Donauwoerth
-    (None, *P["donauworth"], 1, 0), (None, *MONHEIM, 1, 0), (None, *WEISSENBURG, 1, 0),
+    (None, *P["donauworth"], -1, 0), (None, *MONHEIM, -1, 0), (None, *WEISSENBURG, -1, 0),
     ("alteveste", *P["alteveste"], 0, 1),         # the summer camp; the failed assault of 3-4 Sep 1632; then north
     (None, *SCHWEINFURT, 1, 0), (None, *KONIGSHOFEN, 1, 0), (None, *SCHLEUSINGEN, 1, 0), (None, *ARNSTADT, 1, 0),
     ("erfurt2", *P["erfurt"], 0, 1),
@@ -329,7 +329,7 @@ LABELS = [
     ("breitenfeld", "BREITENFELD", (DATE["breit"],), P["breitenfeld"], 26, 6, "l", 29),  # left unnamed
     ("mainz", "MAINZ", ("on the Rhine", "Dec 1631"), P["mainz"], -22, -6, "r", 29),
     ("nuremberg", "NUREMBERG", ("1632",), P["nuremberg"], 22, -4, "l", 26),
-    ("rain", "RAIN", ("on the Lech", DATE["rain"]), P["rain"], -26, -4, "r", 29),
+    ("rain", "RAIN", ("on the Lech", DATE["rain"]), P["rain"], -36, -4, "r", 29),
     ("munich", "MUNICH", ("May 1632",), P["munich"], 22, -2, "l", 29),
     ("lutzen", "LÜTZEN", (DATE["lutzen"], "a victory · the king falls"), P["lutzen"], 34, 62, "c", 32),
     ("baltic", "Baltic Sea", (), (16.15, 55.05), 0, 0, "c", 30),
@@ -392,8 +392,8 @@ class GustavusCampaign(Scene):
         dw = Tw1 - Tw0
         sched = [(Tm0 - 1.0, 0.0), (Tm0, 0.0), (Tm1, "ffo"), (Tw0 + 0.08 * dw, "werben"),
                  (Tw0 + 0.27 * dw, "breitenfeld"), (Tw0 + 0.37 * dw, "erfurt"), (Tw0 + 0.565 * dw, "mainz"),
-                 (Tw0 + 0.70 * dw, "nuremberg"), (Tw0 + 0.77 * dw, "rain"), (Tw0 + 0.855 * dw, "munich"),
-                 (Tw0 + 0.95 * dw, "alteveste"), (Tw0 + 1.045 * dw, "erfurt2"), (Tw1 + 0.32, "lutzen")]
+                 (Tw0 + 0.69 * dw, "nuremberg"), (Tw0 + 0.743 * dw, "rain"), (Tw0 + 0.857 * dw, "munich"),
+                 (Tw0 + 0.947 * dw, "alteveste"), (Tw0 + 1.051 * dw, "erfurt2"), (Tw1 + 0.32, "lutzen")]
         tt = [a for a, _ in sched] + [Tw1 + 1.32]
         ss = [b if isinstance(b, float) else st[b] for _, b in sched] + [L["march"].length]
         tl["march"] = PchipInterpolator(tt, ss)
@@ -524,8 +524,8 @@ class GustavusCampaign(Scene):
         if done > 0:                                       # on Luetzen's own swords, never beside Breitenfeld's
             sx, sy, z = cam.ll(*P["lutzen"])
             if z > 1e-3:
-                stamp(out, glow_sprite(), sx, sy - 3, 0.3 * done, 0.26, add=True)
-                stamp(out, cross_sprite(), sx, sy - 3, done, 0.82)
+                stamp(out, glow_sprite(), sx, sy - 5, 0.3 * done, 0.28, add=True)
+                stamp(out, cross_sprite(), sx, sy - 5, done, 0.95)
         # the ship: sails ahead of its wake; it faces the way it is going
         if 0 < s_ship:
             leg = L["ship"]
