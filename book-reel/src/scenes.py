@@ -25,10 +25,15 @@ PAINTINGS = {
 }
 # Modern-day images (src/genimages.py): stored already upscaled 2x (1536x2688), so they load at scale 1
 # and PaintingScene key frames are given in their native 768x1344 pixels, like the paintings' originals.
-MODERN = ["iraq_ruins", "now_stockholm", "parliament_storm", "metro_crowd", "suburb_blocks", "police_lights", "divided_square",
-          "cracked_street", "arctic_soldiers", "together", "fighter_jet", "home_front", "baltic_storm", "immigrant_view"]
+MODERN = ["iraq_ruins", "now_stockholm", "metro_crowd", "suburb_blocks", "police_lights", "divided_square",
+          "cracked_street", "together", "fighter_jet", "home_front", "immigrant_view", "stockholm_storm", "ski_patrol",
+          "baltic_corvette", "winter_calm"]
 for _k in MODERN:
     PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
+# The Viking journeys east (src/genimages.py, folder "vikings"), same size convention as the modern images.
+VIKINGS = ["river_wide", "river_boat", "sword"]
+for _k in VIKINGS:
+    PAINTINGS["v_" + _k] = ("vikings/" + _k + ".jpg", 1.0)
 _P = {}
 
 

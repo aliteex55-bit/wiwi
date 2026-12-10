@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import fx  # noqa: E402
 from common import ICE, H, W, ROOT, ornament_rule, paste, text_layer  # noqa: E402
 from overlays import GOLD_GRAD, sheen  # noqa: E402
-from scenes import PaintingScene, book_layer, fx_halo, preload, shadow_for  # noqa: E402
+from book3d import BOOK  # noqa: E402
+from scenes import PaintingScene, fx_halo, preload, shadow_for  # noqa: E402
 
 
 def main(out):
@@ -39,7 +40,10 @@ def main(out):
     paste(frame, text_layer("A FREE GIFT", "cinzel900", 128, tracking=6, gradient=GOLD_GRAD, glow=24,
                             glow_color=(220, 170, 80), glow_alpha=0.45, shadow=14), W / 2, 660)
 
-    bl = book_layer(450, -9.0, 0.62)
+    # the ray-traced book, cut out (src/book3d.py, shot "cutout")
+    bl = Image.open(BOOK / "cutout.png").convert("RGBA")
+    bl = bl.crop(bl.getchannel("A").getbbox())
+    bl = bl.resize((480, round(bl.height * 480 / bl.width)), Image.LANCZOS)
     paste(frame, shadow_for(bl.width, bl.height), W / 2 + 14, 1150, alpha=0.9)
     paste(frame, bl, W / 2, 1140)
 

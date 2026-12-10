@@ -10,8 +10,10 @@ from fx import Weather
 from overlays import DateStamp, Lines, OpeningCounter, TitleCard, YearRoll
 from flag3d import ClothFlagScene
 from lower3 import Labels
-from scenes import (CoverScene, Dark, EmberScene, FlagScene, IcyEurope, NatoMap, Night, NorwayMap,
-                    PaintingScene, SwedenFracture, VikingMap)
+from vikings import VikingVoyage
+from book3d import Book3DScene
+from scenes import (Dark, EmberScene, IcyEurope, NatoMap, Night, NorwayMap,
+                    PaintingScene, SwedenFracture)
 
 
 def load_words(name="words.json"):
@@ -191,28 +193,33 @@ FRACTURES = [142.4, 144.08, 144.96, 147.16, 149.36]
 def full():
     D = 227.5
     scenes = [
-        Night(0.0, fin=0.0, aurora=0.7),
+        # "peace is taken for granted": a quiet winter evening under the counter
+        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
         EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(17.3, fin=0.9),
-        CoverScene(23.2, fin=0.9, sheen_at=24.7, width=600, cy=810),
-        PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.7, sat=0.95, bright=0.84),
-        PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
+        Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
+        PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
+        PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78),
         PaintingScene(44.0, "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
         PaintingScene(44.92, "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
         PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
-        VikingMap(48.2, None, dict(sweden=50.4, cam_move=(51.2, 56.8), bagh=(53.0, 57.05), const=(53.3, 58.3)), fin=0.8),
-        PaintingScene(59.6, "cover", (520, 760, 620), (525, 720, 520), fin=0.7),
-        PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.8),
-        PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.8),
-        NorwayMap(81.7, None, split=83.3, fin=0.8),
-        PaintingScene(86.2, "poltava", (1560, 576, 1152), (1060, 640, 940), fin=0.7, sat=0.9),
-        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.8, regrade=(105.9, 107.2, 0.0, 0.45)),
+        # the Vikings: how they really went east - small rowing boats on the rivers, then the route itself
+        PaintingScene(48.2, "v_river_wide", (384, 672, 1344), (404, 716, 1200), fin=0.9, trans="dip", sat=0.92, bright=0.86),
+        PaintingScene(51.05, "v_sword", (376, 430, 780), (376, 520, 760), fin=0.08, bright=0.95),
+        PaintingScene(52.1, "v_river_boat", (440, 800, 820), (450, 815, 760), fin=0.08, sat=0.92, bright=0.86),
+        VikingVoyage(52.9, fin=0.5),
+        PaintingScene(60.2, "cover", (520, 760, 620), (525, 720, 520), fin=0.4),
+        PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.5),
+        PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5),
+        NorwayMap(81.7, None, split=83.3, fin=0.6),
+        PaintingScene(86.2, "poltava", (1560, 576, 1152), (1060, 640, 940), fin=0.5, sat=0.9),
+        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
         PaintingScene(110.72, "m_now_stockholm", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
         NatoMap(112.5, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
-        PaintingScene(127.9, "m_parliament_storm", (384, 700, 1344), (384, 830, 1000), fin=0.9, sat=0.75, bright=0.78),
+        PaintingScene(127.9, "m_stockholm_storm", (384, 700, 1344), (384, 800, 1020), fin=0.5, sat=0.75, bright=0.78),
         SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
         # each fracture of the list cuts to an image of it
         PaintingScene(142.4, "m_metro_crowd", (384, 672, 1344), (384, 672, 1230), fin=0.1, sat=0.6, bright=0.55),
@@ -222,20 +229,20 @@ def full():
         PaintingScene(147.16, "m_divided_square", (384, 672, 1344), (384, 672, 1210), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55),
         SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),
-        PaintingScene(165.2, "m_arctic_soldiers", (384, 700, 1344), (400, 720, 1150), fin=0.9, sat=0.6, bright=0.72),
-        CoverScene(172.5, fin=0.8, width=560, cy=820, sheen_at=173.4),
-        PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.8, sat=0.8, bright=0.8),
+        PaintingScene(165.2, "m_ski_patrol", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72),
+        Book3DScene(172.5, "hero", fin=0.9, trans="dip", push=(1.0, 1.05), sheen_at=173.3),
+        PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8),
         Dark(179.4, fin=0.6),
-        PaintingScene(184.5, "m_fighter_jet", (384, 700, 1344), (400, 700, 1180), fin=0.8, sat=0.45, bright=0.45),
-        PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.9, sat=0.5, bright=0.42,
+        PaintingScene(184.5, "m_fighter_jet", (384, 700, 1344), (400, 700, 1180), fin=0.5, sat=0.45, bright=0.45),
+        PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.5, sat=0.5, bright=0.42,
                       regrade=(194.9, 196.8, 0.85, 0.62)),
-        CoverScene(197.5, fin=0.8, width=560, cy=800, sheen_at=199.0),
-        PaintingScene(208.5, "m_baltic_storm", (384, 672, 1344), (384, 760, 1100), fin=0.9, sat=0.55, bright=0.7),
-        IcyEurope(213.4, fin=0.9),
-        CoverScene(220.3, fin=0.9, width=600, cy=700, sheen_at=221.4),
+        Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, sheen_at=200.6),
+        PaintingScene(208.5, "m_baltic_corvette", (384, 672, 1344), (384, 760, 1100), fin=0.5, sat=0.55, bright=0.7),
+        IcyEurope(213.4, fin=0.6),
+        Book3DScene(220.3, "end", fin=0.9, trans="dip", start=0.4, sheen_at=222.6),
     ]
     overlays = [
-        OpeningCounter(0.0, 11.45, roll=(5.0, 9.6)),
+        OpeningCounter(0.0, 11.45, roll=(5.0, 9.6), y=570),
         Lines(28.0, 33.4, [dict(text="A BOOK BY AQEEL LOABI", t=28.2, y=272, font="cinzel600", size=40, tracking=8,
                                 color=(240, 214, 150))]),
         DateStamp(34.4, 40.1, "WORLD I", "THE IMMIGRANT'S PERSPECTIVE", y=305),
@@ -244,8 +251,8 @@ def full():
                            dict(text="IRON", t=44.95, y=880, size=170, gold=True, out=45.45, fin=0.2),
                            dict(text="DREAMS", t=45.6, y=820, size=140, gold=True, fin=0.3, sheen=46.0),
                            dict(text="OF EMPIRE", t=46.1, y=960, size=96, gold=True, fin=0.3)], band_mid=0.8),
-        TitleCard(48.5, 52.8, "c. 800 – 1050", "THE VIKINGS", "Swords, ships and voyages east", y=470),
-        TitleCard(60.1, 64.7, "1521 – 1523", "GUSTAV VASA", "The War of Liberation", y=1110, band_top=0.0),
+        TitleCard(48.5, 51.0, "c. 800 – 1050", "THE VIKINGS", "Swords, ships and voyages east", y=470),
+        TitleCard(60.6, 64.7, "1521 – 1523", "GUSTAV VASA", "The War of Liberation", y=1110, band_top=0.0),
         TitleCard(65.4, 71.0, "GUSTAVUS ADOLPHUS · 1611 – 1632", "THE LION OF THE NORTH", "Campaigns across Europe"),
         TitleCard(74.4, 79.8, "CHARLES X GUSTAV · 1658", "THE MARCH ACROSS THE BELTS", "Over the frozen Danish straits"),
         TitleCard(82.0, 86.0, "1905", "NORWAY", "A peaceful divorce", y=470),
@@ -357,13 +364,14 @@ def reel():
     mG = lambda t: t - 125.95    # noqa: E731
     desat = (47.3, 50.6, 0.0, 0.45)
     scenes = [
-        Night(0.0, fin=0.0, aurora=0.7),
+        # "peace is taken for granted": a quiet winter evening under the counter
+        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
         EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.10, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(mB(17.3), fin=0.9),
-        CoverScene(mC(23.2), fin=0.9, sheen_at=mC(24.7), width=600, cy=810),
-        PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.7, sat=0.95, bright=0.84),
-        PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.9, sat=0.5, bright=0.78),
+        Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
+        PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
+        PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78),
         PaintingScene(mC(44.0), "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
         PaintingScene(mC(44.92), "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
         PaintingScene(mC(45.56), "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
@@ -377,13 +385,13 @@ def reel():
         NatoMap(mE(111.9) + 0.7, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
-        CoverScene(72.3, fin=0.7, width=560, cy=800, sheen_at=73.6),
-        PaintingScene(mG(208.5), "m_baltic_storm", (384, 672, 1344), (384, 760, 1100), fin=0.9, sat=0.55, bright=0.7),
-        IcyEurope(mG(213.4), fin=0.9),
-        CoverScene(mG(220.3), fin=0.9, width=600, cy=700, sheen_at=mG(221.4)),
+        Book3DScene(72.3, "rise", fin=0.9, trans="dip", start=0.4, sheen_at=75.4),
+        PaintingScene(mG(208.5), "m_baltic_corvette", (384, 672, 1344), (384, 760, 1100), fin=0.5, sat=0.55, bright=0.7),
+        IcyEurope(mG(213.4), fin=0.6),
+        Book3DScene(mG(220.3), "end", fin=0.9, trans="dip", start=0.4, sheen_at=mG(222.6)),
     ]
     overlays = [
-        OpeningCounter(0.0, 10.85, roll=(5.0, 9.6)),
+        OpeningCounter(0.0, 10.85, roll=(5.0, 9.6), y=570),
         Lines(mC(28.0), mC(33.4), [dict(text="A BOOK BY AQEEL LOABI", t=mC(28.2), y=272, font="cinzel600", size=40,
                                         tracking=8, color=(240, 214, 150))]),
         DateStamp(mC(34.4), mC(40.1), "WORLD I", "THE IMMIGRANT'S PERSPECTIVE", y=305),

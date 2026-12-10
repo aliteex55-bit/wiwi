@@ -8,8 +8,11 @@ Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12
 Writes assets/images/<folder>/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
 A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words come first.
 
-Seeds used for the committed images: police_lights 23 (its fake number plates blurred afterwards),
-fighter_jet 23, home_front 13, iraq_ruins 33, all others 11.
+Seeds used for the committed images: fighter_jet 23, home_front 13, iraq_ruins 33, immigrant_view 13,
+winter_calm 44, river_boat 42 (retouched, see RETOUCH), river_boat_b 41 (committed as river_wide.jpg),
+sword 44, all others 11.
+The police car is not generated here any more: src/police_car.py builds it with the real Swedish livery
+(the "police_lights" entry below is only its starting picture). iraq_ruins_empty is not used in the film.
 The Iraq street shows a family walking away from the camera through rubble: no casualties.
 The scenes for crime and suburbs show places and objects only, never people.
 """
@@ -54,9 +57,16 @@ SHOTS = {
     "now_stockholm": ("This is a book about right now.",
                       "aerial view of Stockholm at blue hour in winter, old town church spires next to modern glass "
                       "office towers, city lights reflecting on dark icy water, light snowfall"),
-    "parliament_storm": ("Sweden faces a profound internal trial.",
-                         "a grand neoclassical stone parliament building on a small island in Stockholm at dusk, dark "
-                         "storm clouds gathering above, cold wind, empty stone bridge in the foreground, dramatic sky"),
+    "immigrant_view": ("The immigrant's perspective, which knows the true cost of peace.",
+                       "a lone man in a dark winter coat seen from behind standing on a snowy hill, looking down at a "
+                       "peaceful small Swedish town at blue hour, red wooden houses with warm lit windows, a white "
+                       "church spire, calm frozen lake, soft snowfall, quiet",
+                       "face, crowd, cars"),
+    "stockholm_storm": ("At the same time, Sweden faces a profound internal trial.",
+                        "Stockholm old town waterfront seen across dark choppy water at dusk in winter, ochre and "
+                        "rust-red historic facades, the black cast-iron openwork spire of Riddarholmen Church, heavy "
+                        "storm clouds gathering, cold wind",
+                        "people, skyscrapers"),
     "metro_crowd": ("Rapid demographic shifts.",
                     "crowded Stockholm subway platform at rush hour, many commuters of different backgrounds in "
                     "winter coats seen from behind, motion blur of people walking, train arriving, cold fluorescent light"),
@@ -75,9 +85,11 @@ SHOTS = {
     "cracked_street": ("And growing political polarization.",
                        "a deep crack splitting a frozen city street at night, snow and ice, the two sides pulling apart, "
                        "dramatic low angle, blurred city lights in the background, no people"),
-    "arctic_soldiers": ("should a major crisis or war once again reach the borders of the North?",
-                        "modern soldiers in white winter camouflage uniforms and helmets advancing through a heavy "
-                        "snowstorm in a northern pine forest, arctic military exercise, harsh wind, blowing snow"),
+    "ski_patrol": ("should a major crisis or war once again reach the borders of the North?",
+                   "soldiers in white snow camouflage uniforms cross-country skiing in single file through a snowy "
+                   "pine forest in arctic twilight, ski poles, white backpacks, rifles slung across their backs, "
+                   "heavy snowfall, seen from behind",
+                   "sled, snowmobile, vehicle, visor, goggles close-up, desert camouflage, flag, face close-up"),
     "together": ("for both new Swedes and native-born Swedes alike.",
                  "group of young Swedish people of different ethnic backgrounds standing together side by side on a "
                  "snowy street in Stockholm at dusk, winter coats and scarves, calm determined faces, warm street light"),
@@ -88,9 +100,12 @@ SHOTS = {
     "home_front": ("but through civic trust, social justice, and a united home front.",
                    "volunteers handing out hot drinks and wool blankets to neighbours in a snowy park at dusk, "
                    "people of different ages and backgrounds helping each other, warm lantern light, bare winter trees"),
-    "baltic_storm": ("history's dark winds of war are once again blowing icy cold across the entire European continent.",
-                     "a grey navy warship battling a violent winter storm on the Baltic Sea, huge dark waves, sea spray, "
-                     "heavy snow, black clouds, dramatic"),
+    "baltic_corvette": ("history's dark winds of war are once again blowing icy cold across the entire European "
+                        "continent.",
+                        "a low angular stealth corvette with smooth faceted dark grey hull and enclosed mast battling "
+                        "a violent winter storm on the Baltic Sea, huge dark waves, sea spray, heavy snow, black "
+                        "clouds, dramatic",
+                        "destroyer, aircraft carrier, radar dishes, antennas, flag"),
 }
 
 # Viking Age shots (the Rus on the eastern rivers, c. 800-1000). They must sit with the supplied history paintings,
@@ -123,32 +138,12 @@ SHOTS.update({
                            "hoods rowing away into the mist, seen from behind, curved stern post, helmsman with "
                            "steering oar, wide misty forest river at dawn, spruce and birch banks, Viking Age",
                            "sail, flag, flat caps, modern clothes"),
-    "portage": viking("their ships, their voyages eastward.",
-                      "oil painting, three bearded men in wool tunics hauling a rope, dragging an empty clinker-built "
-                      "wooden boat with curved prow over log rollers along a muddy forest track, boat on dry land, misty "
-                      "birch forest, Viking Age portage",
-                      "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses",
-                      init="vikings/portage_init.jpg", strength=0.67),
-    "portage_b": viking("their ships, their voyages eastward.",
-                        "oil painting, three bearded men in wool tunics hauling a rope, dragging an empty clinker-built "
-                        "wooden boat with curved prow over log rollers along a muddy forest track, boat on dry land, misty "
-                        "birch forest, Viking Age portage",
-                        "rowing, oars, men sitting in boat, water, river, sail, wheels, cart, horses",
-                        init="vikings/portage_init.jpg", strength=0.84),
     "sword": viking("Their swords,",
-                    "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, "
-                    "three-lobed iron pommel, short straight iron guard, broad double-edged steel blade with wide central "
-                    "fuller, a few small thin silver coins and a small bronze balance scale beside it",
+                    "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, broad "
+                    "double-edged blade with wide central fuller, short thick straight iron guard, large three-lobed "
+                    "iron pommel, a few small thin silver coins and a tiny bronze balance scale beside it",
                     "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
-                    "dim side light, painterly chiaroscuro, cold muted tones, highly detailed",
-                    init="vikings/sword_init.jpg", strength=0.67),
-    "sword_b": viking("Their swords,",
-                      "museum photograph of an authentic 10th century Viking sword lying diagonally on dark fur, "
-                      "three-lobed iron pommel, short straight iron guard, broad double-edged steel blade with wide central "
-                      "fuller, a few small thin silver coins and a small bronze balance scale beside it",
-                      "ball pommel, long thin crossguard, engraved blade, dagger, gold, jewels, hands, large coins",
-                      "dim side light, painterly chiaroscuro, cold muted tones, highly detailed",
-                      init="vikings/sword_init.jpg", strength=0.5),
+                    "dim side light, painterly chiaroscuro, cold muted tones, highly detailed"),
 })
 
 # Boxes (x0, y0, x1, y1 in the 1536x2688 picture) painted out when a seed is promoted with --pick:

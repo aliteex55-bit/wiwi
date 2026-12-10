@@ -10,18 +10,35 @@ Two cuts are defined in `src/timeline.py`:
 | `full`  | 3:26   | the whole narration, uncut: the main video |
 | `reel`  | 1:27   | optional short cut, under the 3-minute limit for recommendations to non-followers |
 
-Everything is generated in code: the Ken Burns moves, maps, snow, captions and the music score.
+Everything is generated in code: the camera moves, maps, snow, captions and the music score.
 No video editor is involved.
+
+What gives the picture its depth:
+
+- **Depth camera on every still** (`src/depthfx.py`): a depth map per image splits it into a foreground and a
+  background plate; the camera drifts and pushes in, so near things slide against far ones. Snow falls behind
+  the foreground and fog thickens with distance.
+- **The book as a 3D object** (`src/book3d.py`): ray-traced in Blender with gold foil, a spine and page edges
+  on a mirror floor. Four shots: it swings round to face us, towers from the floor, rises, and settles for
+  the end card.
+- **Cloth flag** (`src/flag3d.py`): a mass-spring cloth simulation with a fabric shader.
+- **Relief map flight** (`src/map3d.py`, `src/vikings.py`): the Viking journeys east over real terrain.
+- **Finishing** (`src/finish.py`): tone curve, halation, film grain and dithering, the same on every frame.
 
 ## Pipeline
 
 ```sh
-python3 src/genimages.py MODEL_DIR RealESRGAN_x2.pth   # modern-day images (already committed in assets/images/modern)
+python3 src/genimages.py MODEL_DIR RealESRGAN_x2.pth   # AI stills (already committed in assets/images/modern, vikings)
+python3 src/police_car.py ...                          # the Swedish police car (see its docstring; committed)
+python3 src/depthfx.py build                           # depth maps for new stills (committed in assets/depth)
+python3 src/book3d.py build BPY_DIR                    # 3D book shots, ~35 min on 4 cores (committed in assets/book3d)
 python3 src/transcribe.py /path/to/whisper-small   # build/transcript.json (needs faster-whisper; already committed)
 python3 src/align.py                                # build/words.json: script words with word timings (committed)
 python3 src/audio.py reel                           # build/audio_reel.wav: voice, score, master at -14 LUFS
 python3 src/check_mix.py reel                       # voice-over-music balance per 6 s
-python3 src/render.py reel --workers 4              # build/video_reel.mp4 (silent)
+python3 src/render.py reel --workers 4              # build/video_reel.mp4 (silent), rendered in 8 s segments
+python3 src/render.py reel --redo 40-52,80-84       # re-render only the segments that touch these seconds
+python3 src/render.py reel --range 40 52            # a clip for review: build/clip_reel.mp4
 python3 src/render.py reel --stills 12.5,48.6       # single frames to build/stills/ for review
 python3 src/thumbnail.py output/reel_cover.jpg      # Reel cover image
 
@@ -29,7 +46,23 @@ ffmpeg -i build/video_reel.mp4 -i build/audio_reel.wav -map 0:v -map 1:a -c:v co
        -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest output/reel.mp4
 ```
 
-Requirements: Python 3 with numpy, scipy, Pillow, shapely; ffmpeg with libx264.
+Requirements: Python 3 with numpy, scipy, Pillow, shapely, opencv-python-headless, numba; ffmpeg with libx264.
+Only for rebuilding assets: torch + diffusers + transformers (stills, depth maps) and the `bpy` module (3D book).
+
+## The Viking section
+
+The narration says "their voyages eastward. From Sweden, toward Baghdad, and Constantinople." The picture
+follows what the sources and the archaeology say about how that journey was made (Primary Chronicle;
+Constantine VII, *De Administrando Imperio* ch. 9; Ibn Khordadbeh):
+
+- No longships on the rivers: small clinker-built rowing boats with a single mast, shown in the two stills.
+- One trunk route: Birka, the Baltic, the Gulf of Finland, the Neva, Lake Ladoga (Aldeigjuborg), the Volkhov,
+  Novgorod (Holmgarðr).
+- Toward Baghdad: the Msta, a portage, then the Volga to the Caspian Sea by boat, and from its south-east shore
+  by camel caravan. No boat reached Baghdad, so that leg is a dotted line with a camel.
+- To Constantinople (Miklagarðr): the Lovat, two portages where the boats were hauled overland, the Dnieper
+  past Kyiv (Kœnugarðr) and the rapids, then along the west coast of the Black Sea.
+- The map has no modern borders or cities. Towns carry their Old Norse names with today's name underneath.
 
 ## Narration takes and design time
 
@@ -55,8 +88,12 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 
 - `src/timeline.py`: both cuts: voice segments, scenes, titles, weather, flashes and music cues
 - `src/scenes.py`, `src/maps.py`, `src/fx.py`, `src/overlays.py`, `src/captions.py`: the visual layers
+- `src/depthfx.py`, `src/book3d.py`, `src/flag3d.py`, `src/map3d.py`, `src/vikings.py`, `src/lower3.py`,
+  `src/finish.py`: depth camera, 3D book, cloth flag, relief map, Viking voyage, lower-third labels, finishing
 - `src/render.py`: frame compositor; it pipes raw frames into ffmpeg from parallel workers
-- `src/genimages.py`: one image per modern-day narration line (SDXL on CPU in bfloat16, then 2× upscale)
+- `src/genimages.py`: one image per narration line it illustrates (SDXL on CPU in bfloat16, then 2× upscale)
+- `src/police_car.py`: the police car with the real Swedish livery (Battenburg blocks, POLIS, blue light bar)
+- `src/devtools.py`: stills and clips at given times, for review
 - `src/audio.py`: voice edit and parallel compression, synthesized score (pads, drums, hits, wind, reverb),
   ducking, loudness and limiter
 
@@ -65,7 +102,13 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 - Fonts: Cinzel, Cormorant and EB Garamond, all under the SIL Open Font License (`assets/fonts/OFL.txt`)
 - Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain. Crimea is drawn as part of Ukraine.
 - Paintings, book cover and narration: supplied by the author
-- Modern-day images (`assets/images/modern/`): generated for this video by `src/genimages.py` with
+- Modern-day and Viking Age images (`assets/images/modern/`, `assets/images/vikings/`): generated for this video
+  by `src/genimages.py` with
   [RealVisXL V5.0 Lightning](https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning) (CreativeML Open RAIL++-M)
   and upscaled with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause).
   Each prompt in the script illustrates one line of the narration.
+- Depth maps (`assets/depth/`): [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf)
+  (Apache-2.0).
+- Terrain of the relief map (`assets/geo/gmted2010_2arcmin.png`): GMTED2010, U.S. Geological Survey, public domain.
+- 3D book (`assets/book3d/`): rendered for this video with [Blender](https://www.blender.org/) Cycles from the
+  supplied cover. The spine is a mock-up in the cover's colours; the printed book's spine may differ.

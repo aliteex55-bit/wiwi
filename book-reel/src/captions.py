@@ -92,6 +92,8 @@ class Captions:
         self.win = []
         for k, c in enumerate(self.chunks):
             a = c[0]["s"] - 0.12
+            if self.win:                 # never two captions on screen at once: come in as the last one has gone
+                a = max(a, self.win[-1][1] - 0.03)
             b = c[-1]["e"] + 0.7
             if k + 1 < len(self.chunks):
                 b = min(b, self.chunks[k + 1][0]["s"] - 0.12)

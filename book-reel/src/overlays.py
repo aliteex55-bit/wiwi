@@ -167,6 +167,7 @@ class Lines(Overlay):
 class OpeningCounter(Overlay):
     """'Sweden's last war: 1814' then a counter to 200+ years of peace."""
     band_mid = 0.0
+    y = 800             # centre line of the big number
 
     def __init__(self, t0, t1, roll=(5.0, 9.6), **kw):
         super().__init__(t0, t1, **kw)
@@ -177,7 +178,7 @@ class OpeningCounter(Overlay):
         ra, rb = self.roll
         a1 = (1 - smooth(progress(t, ra - 0.6, ra))) * (1 - out)
         a2 = smooth(progress(t, ra - 0.3, ra + 0.4)) * (1 - out)
-        y = 800
+        y = self.y
         if a1 > 0.01:
             e = text_layer("SWEDEN'S LAST WAR", "cinzel600", 38, GOLD, 9, shadow=10)
             paste(frame, e, W / 2, y - 175, a1)
