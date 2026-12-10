@@ -222,7 +222,7 @@ def full():
         PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
-        PaintingScene(110.72, "m_now_stockholm", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
+        PaintingScene(110.72, "m_now_stockholm_b", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
         NatoMap(112.5, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
         PaintingScene(127.9, "m_stockholm_storm", (384, 700, 1344), (384, 800, 1020), fin=0.5, sat=0.75, bright=0.78),
         SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
@@ -387,7 +387,7 @@ def reel():
         PaintingScene(49.1, "poltava", (1060, 640, 940), (1020, 630, 860), fin=0.2, regrade=desat),
         PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat),
         Dark(mD(108.75), fin=0.5),
-        PaintingScene(mD(110.72), "m_now_stockholm", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85),
+        PaintingScene(mD(110.72), "m_now_stockholm_b", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85),
         NatoMap(mE(111.9) + 0.7, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
