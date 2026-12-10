@@ -1,9 +1,9 @@
 """Repaint small regions of a generated still with SDXL inpainting (the same RealVisXL model as genimages.py),
-for faults the review found that OpenCV inpainting cannot fix: a face, or an object that should not be there.
+for faults the review found that OpenCV inpainting cannot fix (an object that should not be there).
 
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
-Committed: vasa_c:12:vasa (history/vasa.jpg), sword_v:12:sword_v (vikings/sword_v.jpg).
+Committed: sword_v:12:sword_v (vikings/sword_v.jpg).
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
 1024x1024, repainted inside a feathered mask of the box and put back through the same feathered mask, so the
@@ -19,7 +19,7 @@ from PIL import Image, ImageFilter
 from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from genimages import HIST_STYLE, ROOT, SHOTS, spec  # noqa: E402
+from genimages import ROOT, spec  # noqa: E402
 
 PAINT_NEG = ("photograph, text, letters, watermark, signature, deformed, disfigured, blurry, bad anatomy, "
              "deformed eyes, eye patch, extra fingers, extra limbs")
@@ -28,18 +28,6 @@ SWORD_NEG = "jewel, gemstone, gold, letters, inscription, text, watermark, blurr
 # box (x0, y0, x1, y1) in the 1536x2688 picture; pad: context around the box; strength: how much is repainted;
 # grow/feather: mask margin and softness in picture pixels
 FIXES = {
-    ("vasa_c", 12): [
-        # an empty red cloak lies on the rock under Vasa's feet: snow and rock instead
-        dict(box=(575, 1514, 880, 1810), pad=170, strength=0.9, grow=18, feather=14, seed=3,
-             prompt="snow-covered grey granite boulder, deep white snow, 19th century oil painting, " + HIST_STYLE),
-        # a dark band runs from the cap down over his left eye: both eyes, a plain red cap brim
-        dict(box=(806, 818, 884, 878), pad=150, strength=0.55, grow=8, feather=10, seed=5,
-             prompt="face of a bearded Swedish nobleman with both eyes open looking ahead, red cap, "
-                    "19th century oil painting, " + HIST_STYLE),
-        # melted face of the peasant right of Vasa
-        dict(box=(985, 1150, 1062, 1262), pad=140, strength=0.6, grow=8, feather=10, seed=7,
-             prompt="face of a bearded Swedish peasant in a fur cap, 19th century oil painting, " + HIST_STYLE),
-    ],
     ("sword_v", 12): [
         # a black stone set in the middle of the guard: plain forged iron
         dict(box=(716, 530, 776, 592), pad=120, strength=0.6, grow=6, feather=8, seed=3, neg=SWORD_NEG,
