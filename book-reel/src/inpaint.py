@@ -42,8 +42,8 @@ LADDER = [(810, 1105), (822, 1200), (848, 1300), (856, 1400), (868, 1500), (888,
           (962, 1790), (950, 1700), (932, 1600), (912, 1500), (898, 1400), (882, 1300), (860, 1200), (834, 1105)]
 SHIP_PAINT_NEG = ("rope ladder, ratlines, rungs, net, mast, spar, text, watermark, signature, blurry, deformed")
 
-# box (x0, y0, x1, y1) in the 1536x2688 picture, or poly: a polygon in its place; pad: context around the box; strength: how much is repainted;
-# grow/feather: mask margin and softness in picture pixels
+# box (x0, y0, x1, y1) in the 1536x2688 picture, or poly: a polygon in its place; pad: context around the box;
+# strength: how much is repainted; grow/feather: mask margin and softness in picture pixels
 FIXES = {
     ("baltic_ship_b", 12): [
         # a rope ladder (ratlines) runs down the sail beside the mast: Viking ships had plain rope shrouds
