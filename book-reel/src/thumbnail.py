@@ -43,9 +43,9 @@ def main(out):
     # the ray-traced book, cut out (src/book3d.py, shot "cutout")
     bl = Image.open(BOOK / "cutout.png").convert("RGBA")
     bl = bl.crop(bl.getchannel("A").getbbox())
-    bl = bl.resize((480, round(bl.height * 480 / bl.width)), Image.LANCZOS)
-    paste(frame, shadow_for(bl.width, bl.height), W / 2 + 14, 1150, alpha=0.9)
-    paste(frame, bl, W / 2, 1140)
+    bl = bl.resize((456, round(bl.height * 456 / bl.width)), Image.LANCZOS)
+    paste(frame, shadow_for(bl.width, bl.height), W / 2 + 14, 1140, alpha=0.9)
+    paste(frame, bl, W / 2, 1130)
 
     paste(frame, ornament_rule(360, alpha=0.9), W / 2, 1515)
     paste(frame, text_layer("A BOOK BY AQEEL LOABI", "cinzel600", 46, (240, 214, 150), 9, shadow=10), W / 2, 1580)
