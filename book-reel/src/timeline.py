@@ -238,7 +238,10 @@ def full():
         Book3DScene(172.5, "hero", fin=0.9, trans="dip", push=(1.0, 1.05), sheen_at=173.3),
         PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8),
         Dark(179.4, fin=0.6),
-        PaintingScene(184.5, "m_fighter_jet", (384, 700, 1344), (400, 700, 1180), fin=0.5, sat=0.45, bright=0.45),
+        # a real Swedish Gripen ("advanced weapons"), then the allied Czech Gripen flying with it ("foreign alliances"):
+        # the jets sit low in the frame, under the lines of text
+        PaintingScene(184.5, "gripen", (585, 470, 940), (588, 480, 860), fin=0.5, sat=0.5, bright=0.5),
+        PaintingScene(187.9, "gripen", (1650, 745, 760), (1655, 760, 700), fin=0.35, sat=0.5, bright=0.5),
         PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.5, sat=0.5, bright=0.42,
                       regrade=(194.9, 196.8, 0.85, 0.62)),
         Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=200.6),

@@ -111,6 +111,10 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 - Gustav Vasa (`assets/images/vasa_mora_sandberg.jpg`): Johan Gustaf Sandberg, *Gustav Vasa addressing the men of
   Dalarna in Mora* (1836), Nationalmuseum, Stockholm, from its public-domain reproduction on Wikimedia Commons
   (the painter died in 1854). Trimmed at the edges, otherwise unchanged.
+- Gripen (`assets/images/gripen_ramstein_flag_2026.jpg`): a Swedish JAS 39 Gripen and a Czech JAS 39C over Finland
+  during exercise Ramstein Flag, 16 June 2026. U.S. Air National Guard photo by Senior Airman Annaliese Billings,
+  123rd Airlift Wing, via DVIDS (image 9762015), public domain. The appearance of U.S. Department of Defense (DoD)
+  visual information does not imply or constitute DoD endorsement.
 - Modern-day and Viking Age images (`assets/images/modern/`, `assets/images/vikings/`): generated for this video
   by `src/genimages.py` with
   [RealVisXL V5.0 Lightning](https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning) (CreativeML Open RAIL++-M)
