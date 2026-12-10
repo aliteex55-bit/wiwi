@@ -60,8 +60,9 @@ follows what the sources and the archaeology say about how that journey was made
 Constantine VII, *De Administrando Imperio* ch. 9; Ibn Khordadbeh):
 
 - No longships on the rivers: small clinker-built rowing boats, rowed by bareheaded men in wool tunics (the
-  opening still). The sea crossing of the Baltic: a ship with one mast and one square sail, no topmast, no rope
-  ladders. The sword: a one-handed Viking Age sword with one guard, a rounded pommel and a plain fullered blade.
+  opening still). The sea crossing of the Baltic: the voyage map's ship, with one mast and one square sail (no
+  generated picture of a sea-going Viking ship came out right). The sword: a one-handed Viking Age sword with
+  one guard, a rounded pommel and a plain fullered blade.
 - One trunk route: Birka, the Baltic, the Gulf of Finland, the Neva, Lake Ladoga (Aldeigjuborg), the Volkhov,
   Novgorod (Holmgarðr).
 - Toward Baghdad: the Msta, a portage, then the Volga to the Caspian Sea by boat, and from its south-east shore

@@ -40,7 +40,7 @@ MODERN = ["iraq_ruins", "now_stockholm_b", "metro_crowd", "suburb_blocks_b", "po
 for _k in MODERN:
     PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
 # The Viking journeys east (src/genimages.py, folder "vikings"), same size convention as the modern images.
-VIKINGS = ["river_rus", "sword_x", "baltic_ship"]
+VIKINGS = ["river_rus", "sword_x"]
 for _k in VIKINGS:
     PAINTINGS["v_" + _k] = ("vikings/" + _k + ".jpg", 1.0)
 _P = {}
@@ -149,6 +149,7 @@ class PaintingScene(Scene):
     tint = (1.0, 1.0, 1.0)
     blur = 0
     motion = "linear"
+    even = False        # True: the move runs on the output clock, so its speed ignores the voice retime
     # optional grade animation: (t_a, t_b, sat_to, bright_to)
     regrade = None
     parallax = 1.0
@@ -194,7 +195,11 @@ class PaintingScene(Scene):
         img = painting(self.key)
         span_a = self.t0
         span_b = (self.t1 if self.t1 else self.t0 + 6)
-        u = progress(t, span_a, span_b)
+        if self.even:
+            f = self.out_time
+            u = progress(f(t), f(span_a), f(span_b))
+        else:
+            u = progress(t, span_a, span_b)
         if self.motion == "ease":
             u = ease_in_out(u)
         L = depth_layers(self.key) if self.parallax > 0 else None
@@ -521,7 +526,7 @@ class NorwayMap(Scene):
                         d.line(np.vstack([sp, sp[:1]]).ravel().tolist(),
                                fill=(250, 226, 160, 255) if code == "SWE" else (200, 215, 235, 220), width=int(2 * ss))
 
-        im = draw_map(cam, extra=extra).convert("RGBA")
+        im = draw_map(cam, extra=extra, borders=False).convert("RGBA")  # 1905: no modern borders
         # the union's label is gone before the two new ones come in (no double exposure); each new label sits
         # wholly inside its own country
         a_u = clamp(1 - 2 * s)
@@ -621,16 +626,16 @@ def fit_camera(pts, box):
     return Camera(cx, cy, span)
 
 
-def sweden_camera():
+def sweden_camera(fill=0.70, lift=0.05):
+    """Camera on Sweden: it fills `fill` of the frame height, raised by `lift` of its own height."""
     gd = maps.geodata()
     pts = np.vstack(gd["countries"]["SWE"])
     x0, y0 = pts.min(0)
     x1, y1 = pts.max(0)
     hgt = (y1 - y0)
-    span = hgt * 1.28 * W / H * (1 / 0.78)  # Sweden ~78% of frame height... adjusted below
-    span = (hgt / 0.70) * W / H  # Sweden fills ~70% of frame height
+    span = (hgt / fill) * W / H
     cx = (x0 + x1) / 2
-    cy = (y0 + y1) / 2 - hgt * 0.05
+    cy = (y0 + y1) / 2 - hgt * lift
     return Camera(cx, cy, span)
 
 
@@ -660,16 +665,22 @@ class SwedenFracture(Scene):
         super().__init__(t0, t1, **kw)
         self.cracks = cracks
         self.dims = dims
-        self.cam = sweden_camera()
+        # smaller and lower than the default framing, so the titles at the top (y 290-460) stay clear of it
+        self.cam = sweden_camera(fill=0.56, lift=-0.063)
         gd = maps.geodata()
         self.rings = gd["countries"]["SWE"]
         rng = np.random.default_rng(1905)
         self.crack_paths = []
+        ref = sweden_camera()   # the crack start points were laid out on the default framing
+
+        def remap(p):
+            w = np.stack([(p[:, 0] - W / 2) / ref.s + ref.cx, -(p[:, 1] - H / 2) / ref.s + ref.cy], 1)
+            return self.cam.to_screen(w)
         # start points spread along Sweden, pointing inward/across
         anchors = [(0.52, 0.22, 2.4), (0.62, 0.48, 3.5), (0.38, 0.63, 0.2), (0.56, 0.78, 2.9), (0.45, 0.36, 5.6)]
         for i, (u, v, ang) in enumerate(anchors[:len(cracks)]):
             p, segs = _crack(rng, (u * W, v * H), ang, 520)
-            self.crack_paths.append((p, segs))
+            self.crack_paths.append((remap(p), [(f, remap(q)) for f, q in segs]))
         self._mask = None
 
     def sweden_mask(self):

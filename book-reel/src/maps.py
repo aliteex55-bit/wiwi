@@ -137,7 +137,7 @@ def _visible(sp, ssW, ssH):
 
 def draw_map(cam, highlights=None, outline_hl=None, sea=(7, 15, 29), land=(22, 32, 48),
              coast=(78, 100, 130), border=(46, 60, 80), river=(34, 62, 96), graticule=True,
-             rivers=True, dim=1.0, extra=None):
+             rivers=True, dim=1.0, extra=None, borders=True):
     """Return RGB PIL image of the map for camera cam.
     highlights: {ADM0_A3: (r,g,b,a)} fills drawn over land.
     outline_hl: {ADM0_A3: ((r,g,b,a), width)} strong outlines.
@@ -177,8 +177,8 @@ def draw_map(cam, highlights=None, outline_hl=None, sea=(7, 15, 29), land=(22, 3
             sp = cam.to_screen(ln, SS)
             if len(sp) >= 2 and _visible(sp, ssW, ssH):
                 d.line(sp.ravel().tolist(), fill=river + (200,), width=SS)
-    # borders
-    for code, rings in gd["countries"].items():
+    # borders: today's states (historical maps pass borders=False)
+    for code, rings in (gd["countries"].items() if borders else ()):
         for ring in rings:
             sp = cam.to_screen(ring, SS)
             if len(sp) >= 3 and _visible(sp, ssW, ssH):

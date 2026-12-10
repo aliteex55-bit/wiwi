@@ -8,11 +8,11 @@ Usage: python3 src/genimages.py MODEL_DIR ESRGAN_X2_PTH [key ...] [--seeds 11,12
 Writes assets/images/<folder>/<key>_<seed>.jpg (1536x2688); pick one per key and copy it to <key>.jpg.
 A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words come first.
 
-Seeds used for the committed images: fighter_jet 23, home_front 13, iraq_ruins 33, immigrant_view 13,
-winter_calm 44, river_rus 12, sword_x 13, baltic_ship_b 12 (the last three repaired with src/inpaint.py),
-ski_patrol_b 12 (snow suits made grey, src/inpaint.py), now_stockholm_b 12, stockholm_storm_b 13, all others 11
-(suburb_blocks_b included). river_boat, river_boat_b, sword, sword_v, baltic_ship, baltic_ship_c, portage,
-suburb_blocks, ski_patrol, now_stockholm and stockholm_storm are kept as prompts but no longer used: a check
+Seeds used for the committed images: home_front 13, iraq_ruins 33, immigrant_view 13, winter_calm 44,
+river_rus 12, sword_x 13 (both repaired with src/inpaint.py), ski_patrol_b 12 (snow suits made grey, an extra
+pole painted out), now_stockholm_b 12 (a roof and a street repainted), stockholm_storm_b 13, all others 11
+(suburb_blocks_b included). river_boat, river_boat_b, sword, sword_v, baltic_ship, baltic_ship_b, baltic_ship_c,
+portage, suburb_blocks, ski_patrol, now_stockholm and stockholm_storm are kept as prompts but no longer used: a check
 against the real objects found hooded monks, tall ships, fantasy sword hilts, fused cars, civilian hikers and
 invented church spires in them. fighter_jet and baltic_corvette (an invented jet and an invented warship) are
 replaced by real public-domain photos of a JAS 39 Gripen and the Visby-class corvette HSwMS Karlstad (see README).

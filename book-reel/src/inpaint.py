@@ -4,8 +4,8 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
        SEED "final" repairs the committed <KEY>.jpg in place (for pictures whose seed file is gone)
-Committed: sword_x:13:sword_x, river_rus:12:river_rus, baltic_ship_b:12:baltic_ship (all in vikings/),
-home_front:final, ski_patrol_b:12 (modern/).
+Committed: sword_x:13:sword_x, river_rus:12:river_rus (in vikings/), home_front:final, ski_patrol_b:12,
+now_stockholm_b:12 (modern/). baltic_ship_b:12 was repaired too, but the ship is no longer in the film.
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
 1024x1024, repainted inside a feathered mask of the box and put back through the same feathered mask, so the
@@ -65,6 +65,27 @@ FIXES = {
     ("ski_patrol_b", 12): [
         # the snow suits came out pale blue; Swedish snow camouflage is off-white to grey
         dict(kind="desat", hues=(170, 250), soft=20, keep=0.25),
+        # a third, short ski pole with its own basket hangs beside the middle skier's left boot: paint it out as snow
+        dict(poly=[(671, 2110), (684, 2110), (680, 2160), (681, 2186), (637, 2186), (637, 2160), (663, 2158)],
+             pad=120, strength=0.9, grow=4, feather=6, seed=3,
+             prompt="photograph, trampled grey snow on a ski track in a pine forest, soft shadows",
+             neg="ski pole, pole, stick, basket, ski, boot, leg, text, watermark, blurry, deformed"),
+    ],
+    ("now_stockholm_b", 12): [
+        # the long block beside the street came out as a melted roof with fused dormers
+        dict(poly=[(1215, 660), (1310, 705), (1305, 800), (1230, 960), (1160, 1100), (1100, 1230), (870, 1220),
+                   (900, 1130), (960, 1020), (1030, 880), (1100, 800), (1150, 720)], pad=100, strength=0.6,
+             grow=6, feather=8, seed=3,
+             prompt="aerial photograph at blue hour, long pitched dark metal roof with a straight ridge and a "
+                    "regular row of small dormer windows, even light snow",
+             neg="melted, blobs, deformed, text, watermark, blurry, tower, spire"),
+        # the street beside it is a glowing smear with blobs along the kerb
+        dict(poly=[(1300, 700), (1380, 620), (1340, 820), (1300, 1000), (1240, 1250), (1180, 1450), (1140, 1600),
+                   (1060, 1600), (1110, 1300), (1170, 1100), (1240, 940)], pad=100, strength=0.6, grow=6,
+             feather=8, seed=3,
+             prompt="aerial photograph at blue hour, snowy city street with wet asphalt, tyre tracks, a neat row "
+                    "of parked cars along the kerb, warm street lamps",
+             neg="blobs, smear, glow, deformed, text, watermark, people"),
     ],
     ("river_rus", 12): [
         # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1

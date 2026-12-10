@@ -108,7 +108,7 @@ def layout(chunk):
 
 
 class Captions:
-    def __init__(self, words, suppress=()):
+    def __init__(self, words, suppress=(), lift=()):
         self.words = words = mark_phrases(words)
         self.chunks = chunk_words(words)
         self.layouts = [layout(c) for c in self.chunks]
@@ -130,6 +130,9 @@ class Captions:
                     b = min(b, max(sa, e + 0.05))
                     a = max(a, min(sb, s - 0.12))
             self.win.append((a, b))
+        # lift: (t_a, t_b, y) in output time; a caption that comes in inside the range sits at that height for
+        # its whole life (used where the subject of a shot stands right where the captions go)
+        self.cy = [next((y for a0, b0, y in lift if a0 <= a < b0), CY) for a, b in self.win]
 
     def suppressed(self, t, chunk):
         """Hidden when most of the chunk is spoken inside a suppress range (a title owns the screen)."""
@@ -140,7 +143,7 @@ class Captions:
         return False
 
     def band_spans(self):
-        """Stretches where the caption band is up: the shown captions' windows, with gaps of under 0.7 s
+        """Stretches where the caption band is up: the shown captions' windows, with gaps of under 1.2 s
         bridged, so that the band does not blink off for a frame or two between two captions."""
         key = tuple(self.suppress)
         if getattr(self, "_spans_key", None) != key:
@@ -148,7 +151,7 @@ class Captions:
             for k, (a, b) in enumerate(self.win):
                 if self.suppressed(None, self.chunks[k]):
                     continue
-                if spans and a - spans[-1][1] < 0.7:
+                if spans and a - spans[-1][1] < 1.2:  # a shorter gap would read as a blink
                     spans[-1][1] = max(spans[-1][1], b)
                 else:
                     spans.append([a, b])
@@ -216,4 +219,4 @@ class Captions:
             ap = ease_out(progress(t, a, a + 0.18), 2)
             out = smooth(progress(t, b - 0.14, b))
             lay = self.chunk_layer(k, active, spoken)
-            paste(frame, lay, W / 2, CY + (1 - ap) * 14, ap * (1 - out))
+            paste(frame, lay, W / 2, self.cy[k] + (1 - ap) * 14, ap * (1 - out))

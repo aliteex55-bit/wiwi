@@ -138,7 +138,7 @@ def retime(segments):
 
 
 class Version:
-    def __init__(self, name, duration, segments, scenes, overlays, weather, flashes, suppress, music):
+    def __init__(self, name, duration, segments, scenes, overlays, weather, flashes, suppress, music, lift=()):
         # scenes, overlays, flashes, weather, suppress and music are given in design time
         self.name = name
         self.design_duration = duration
@@ -152,7 +152,8 @@ class Version:
         self.weather = Weather([(f(k[0]),) + tuple(k[1:]) for k in weather.keys], self.duration + 1)
         self.music = retime_music(music, f)
         self.words = map_words(load_words(), self.segments)    # output time
-        self.captions = Captions(self.words, [(f(a), f(b)) for a, b in suppress])
+        self.captions = Captions(self.words, [(f(a), f(b)) for a, b in suppress],
+                                 [(f(a), f(b), y) for a, b, y in lift])
         # each scene lasts until the next one has fully faded in
         for i, s in enumerate(scenes):
             if i + 1 < len(scenes):
@@ -196,7 +197,7 @@ def full():
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
-        EmberScene(11.6, key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.0, blur=0, sat=0.85, bright=0.72,
+        EmberScene(11.6, key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(17.3, fin=0.9),
         Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
@@ -208,9 +209,9 @@ def full():
         # the Vikings: how they really went east - small rowing boats on the rivers, then the route itself
         PaintingScene(48.2, "v_river_rus", (384, 672, 1344), (398, 748, 1080), fin=0.9, trans="dip", sat=0.92, bright=0.86),
         PaintingScene(51.05, "v_sword_x", (398, 450, 840), (398, 430, 700), fin=0.08, bright=0.95),
-        # "their ships": a sea-going ship with one mast and one square sail crossing the Baltic (framed below the masthead)
-        PaintingScene(52.1, "v_baltic_ship", (405, 790, 640), (405, 800, 580), fin=0.08, sat=0.92, bright=0.86),
-        VikingVoyage(52.9, fin=0.5),
+        # "their ships": the voyage map opens on the square-sailed ship at Birka (no AI still of a Viking sea-going
+        # ship came out right: they had booms, topmasts, painted hulls)
+        VikingVoyage(52.1, fin=0.5),
         # Sandberg's Mora painting: Vasa (top left) calls the Dalecarlians to rise, the start of the War of Liberation
         PaintingScene(60.2, "vasa", (600, 604, 1200), (560, 545, 1040), fin=0.4),
         # "the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns across Europe": his real German
@@ -222,7 +223,8 @@ def full():
         # of the Swedish Empire, on the snow-covered plains", then the retreat painting "of Ukraine, at Poltava"
         PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5),
         PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9),
-        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, regrade=(105.9, 107.2, 0.0, 0.45)),
+        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, even=True,
+                      regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
         PaintingScene(110.72, "m_now_stockholm_b", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
@@ -245,11 +247,11 @@ def full():
         # the jets sit low in the frame, under the lines of text
         PaintingScene(184.5, "gripen", (585, 470, 940), (588, 480, 860), fin=0.5, sat=0.5, bright=0.5),
         PaintingScene(187.9, "gripen", (1650, 745, 760), (1655, 760, 700), fin=0.35, sat=0.5, bright=0.5),
-        PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.5, sat=0.5, bright=0.42,
+        PaintingScene(190.6, "m_home_front", (384, 500, 1000), (384, 490, 960), fin=0.5, sat=0.5, bright=0.42,
                       regrade=(194.9, 196.8, 0.85, 0.62)),
         Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=200.6),
         # a real Swedish Visby-class stealth corvette, HSwMS Karlstad, under way in the Baltic (the camera follows her)
-        PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=0.5, sat=0.5, bright=0.62),
+        PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62),
         IcyEurope(213.4, fin=0.6),
         Book3DScene(220.3, "end", fin=0.9, trans="dip", start=0.4, sheen_at=222.6),
     ]
@@ -259,8 +261,8 @@ def full():
                                 color=(240, 214, 150))]),
         DateStamp(34.4, 40.1, "WORLD I", "THE IMMIGRANT'S PERSPECTIVE", y=305),
         DateStamp(40.9, 43.9, "WORLD II", "SWEDEN'S FORGOTTEN MEMORY"),
-        Lines(43.9, 48.0, [dict(text="BLOOD", t=44.05, y=880, size=170, gold=True, out=44.8, fin=0.2),
-                           dict(text="IRON", t=44.95, y=880, size=170, gold=True, out=45.45, fin=0.2),
+        Lines(43.9, 48.0, [dict(text="BLOOD", t=44.05, y=880, size=170, gold=True, out=44.78, fout=0.14, fin=0.2),
+                           dict(text="IRON", t=44.95, y=880, size=170, gold=True, out=45.42, fout=0.14, fin=0.2),
                            dict(text="DREAMS", t=45.6, y=820, size=140, gold=True, fin=0.3, sheen=46.0),
                            dict(text="OF EMPIRE", t=46.1, y=960, size=96, gold=True, fin=0.3)], band_mid=0.8),
         TitleCard(48.5, 51.0, "c. 800 – 1050", "THE VIKINGS", "Swords, ships and voyages east", y=470),
@@ -268,7 +270,7 @@ def full():
         TitleCard(65.4, 71.0, "GUSTAVUS ADOLPHUS · 1611 – 1632", "THE LION OF THE NORTH", "Campaigns across Europe"),
         TitleCard(74.4, 79.8, "CHARLES X GUSTAV · 1658", "THE MARCH ACROSS THE BELTS", "Over the frozen Danish straits"),
         TitleCard(82.0, 86.0, "1905", "NORWAY", "A peaceful divorce", y=470),
-        TitleCard(86.6, 92.8, "1709", "POLTAVA", "The fall of the Swedish Empire"),
+        TitleCard(91.0, 93.7, "1709", "POLTAVA", "The fall of the Swedish Empire"),
         TitleCard(94.3, 100.6, "THE WOMEN OF SWEDEN", "THE INVISIBLE DEFENSE", "Both the sword and the bread", y=440),
         YearRoll(105.95, 112.1, past_t=106.1, roll=(108.9, 110.55), now_t=110.76, band_mid=0.7),
         DateStamp(112.7, 116.3, "1814 – 2024", "TWO CENTURIES OF NON-ALIGNMENT"),
@@ -276,7 +278,7 @@ def full():
         DateStamp(124.7, 128.3, "7 MARCH 2024", "SWEDEN JOINS NATO"),
         DateStamp(128.8, 133.8, "AT THE SAME TIME", "A PROFOUND INTERNAL TRIAL"),
         Lines(138.8, 152.4, [dict(text="FOLKHEMMET", t=139.0, y=330, size=96, gold=True, sheen=139.4),
-                             dict(text="The People's Home", t=140.4, y=425, font="cormi", size=54, tracking=0)],
+                             dict(text="The People’s Home", t=140.4, y=425, font="cormi", size=54, tracking=0)],
               band_top=0.7),
         Labels(142.3, 152.4, [(FRACTURES[0], "RAPID DEMOGRAPHIC SHIFTS"), (FRACTURES[1], "SEGREGATED SUBURBS"),
                               (FRACTURES[2], "ESCALATING GANG CRIME"), (FRACTURES[3], "DEEP CLASHES OF VALUES"),
@@ -314,14 +316,16 @@ def full():
         (81.4, .62, 120, 1.3), (82.0, .15, 10, .7), (86.0, .15, 10, .7), (86.7, .48, 40, 1.0), (93.6, .48, 40, 1.0),
         (94.3, .4, 15, .8), (106.0, .4, 15, .8), (107.2, .2, 10, .6), (112, .12, 10, .6), (165.0, .12, 10, .6),
         (166.2, 1.0, 380, 2.2), (172.2, 1.0, 380, 2.2), (172.9, .3, 15, .8), (179.2, .3, 15, .8),
-        (179.7, .5, 5, .5), (184.4, .5, 5, .5), (185.0, .35, 15, .8), (208.4, .35, 15, .8), (209.6, .8, 300, 1.8),
+        (179.7, .5, 5, .5), (184.4, .5, 5, .5), (185.0, .35, 15, .8), (208.4, .35, 15, .8), (209.9, .8, 300, 1.8),
         (213.2, 1.0, 400, 2.2), (214.2, 1.0, -430, 2.0), (219.8, 1.0, -430, 2.0), (221.2, .4, 20, .7), (D + 1, .4, 20, .7),
     ], D + 1)
     flashes = [(11.6, 0.30, (255, 170, 110)), (44.0, 0.45, REDF), (44.92, 0.35, WHITE), (45.56, 0.35, GOLDF),
                (110.76, 0.45, GOLDF), (124.68, 0.14, GOLDF), (181.62, 0.26, GOLDF), (220.3, 0.20, WHITE)]
     suppress = [(43.5, 47.6), (105.9, 111.6), (142.2, 151.9), (179.6, 184.4), (184.7, 197.2)]
     music = full_music()
-    return Version("full", D, [(0.0, 222.38, 0.0)], scenes, overlays, weather, flashes, suppress, music)
+    # "The immigrant's perspective, which knows...": these two captions sit higher, on the empty snow, off the man
+    return Version("full", D, [(0.0, 222.38, 0.0)], scenes, overlays, weather, flashes, suppress, music,
+                   lift=[(34.8, 40.2, 1205)])
 
 
 def full_music():
@@ -380,7 +384,7 @@ def reel():
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
-        EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 672, 1344), k1=(384, 650, 1150), fin=0.0, blur=0, sat=0.85, bright=0.72,
+        EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
         ClothFlagScene(mB(17.3), fin=0.9),
         Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
@@ -400,7 +404,7 @@ def reel():
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
         Book3DScene(72.3, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=75.4),
-        PaintingScene(mG(208.5), "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=0.5, sat=0.5, bright=0.62),
+        PaintingScene(mG(208.5), "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62),
         IcyEurope(mG(213.4), fin=0.6),
         Book3DScene(mG(220.3), "end", fin=0.9, trans="dip", start=0.4, sheen_at=mG(222.6)),
     ]
@@ -410,8 +414,10 @@ def reel():
                                         tracking=8, color=(240, 214, 150))]),
         DateStamp(mC(34.4), mC(40.1), "WORLD I", "THE IMMIGRANT'S PERSPECTIVE", y=305),
         DateStamp(mC(40.9), mC(43.9), "WORLD II", "SWEDEN'S FORGOTTEN MEMORY"),
-        Lines(mC(43.9), mC(47.6), [dict(text="BLOOD", t=mC(44.05), y=880, size=170, gold=True, out=mC(44.8), fin=0.2),
-                                   dict(text="IRON", t=mC(44.95), y=880, size=170, gold=True, out=mC(45.45), fin=0.2),
+        Lines(mC(43.9), mC(47.6), [dict(text="BLOOD", t=mC(44.05), y=880, size=170, gold=True, out=mC(44.78),
+                                        fout=0.14, fin=0.2),
+                                   dict(text="IRON", t=mC(44.95), y=880, size=170, gold=True, out=mC(45.42),
+                                        fout=0.14, fin=0.2),
                                    dict(text="DREAMS", t=mC(45.6), y=820, size=140, gold=True, fin=0.3, sheen=mC(46.0)),
                                    dict(text="OF EMPIRE", t=mC(46.1), y=960, size=96, gold=True, fin=0.3)],
               band_mid=0.8),
@@ -434,7 +440,7 @@ def reel():
         (0, .38, 14, .8), (10.9, .38, 14, .8), (11.15, 0, 14, .8), (16.75, 0, 10, .8), (17.1, .3, 10, .7),
         (mC(33.5), .3, 10, .7), (mC(33.7), 0, 10, .7), (mC(40.2), 0, 10, .7), (mC(40.6), .4, 20, .9),
         (47.0, .4, 20, .9), (47.4, .3, 10, .7), (53.6, .2, 10, .6), (54.4, .12, 10, .6), (67.9, .12, 10, .6),
-        (68.3, .5, 5, .5), (72.2, .5, 5, .5), (72.7, .3, 15, .8), (mG(208.4), .3, 15, .8), (mG(209.6), .8, 300, 1.8),
+        (68.3, .5, 5, .5), (72.2, .5, 5, .5), (72.7, .3, 15, .8), (mG(208.4), .3, 15, .8), (mG(209.9), .8, 300, 1.8),
         (mG(213.2), 1.0, 400, 2.2), (mG(214.2), 1.0, -430, 2.0), (mG(219.8), 1.0, -430, 2.0), (mG(221.2), .4, 20, .7),
         (D + 1, .4, 20, .7),
     ], D + 1)
@@ -463,7 +469,8 @@ def reel():
             (72.3, 0.3), (mG(208.5), 0.7), (mG(213.4), 1.0), (mG(220.3), 0.45), (D, 0.2)]
     music = dict(chords=chords, hits=hits, risers=risers, pulse=pulse, wind=wind,
                  dips=[(47.3, mD(108.6), 0.35)], end=D)
-    return Version("reel", D, segs, scenes, overlays, weather, flashes, suppress, music)
+    return Version("reel", D, segs, scenes, overlays, weather, flashes, suppress, music,
+                   lift=[(mC(34.8), mC(40.2), 1205)])
 
 
 VERSIONS = {"full": full, "reel": reel}

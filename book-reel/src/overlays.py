@@ -139,7 +139,7 @@ class Lines(Overlay):
             ap = ease_out(progress(t, ln["t"], ln["t"] + ln.get("fin", 0.45)), 3)
             a = ap * (1 - out)
             if "out" in ln:
-                a *= 1 - smooth(progress(t, ln["out"], ln["out"] + 0.4))
+                a *= 1 - smooth(progress(t, ln["out"], ln["out"] + ln.get("fout", 0.4)))
             if "dim" in ln:
                 a *= lerp(1, 0.32, smooth(progress(t, ln["dim"], ln["dim"] + 0.5)))
             if a <= 0.01:
