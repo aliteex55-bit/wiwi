@@ -3,6 +3,7 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
+       SEED "final" repairs the committed <KEY>.jpg in place (for pictures whose seed file is gone)
 Committed: sword_x:13:sword_x, river_rus:12:river_rus, baltic_ship_b:12:baltic_ship (all in vikings/).
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
@@ -51,6 +52,13 @@ FIXES = {
         # a second guard plate and a leather band between it and the crossguard: a Viking sword has one guard,
         # and the blade runs straight up to it. Continue the blade from just below.
         dict(kind="clone", box=(640, 716, 962, 862), dy=124, feather=8),
+    ],
+    ("home_front", "final"): [
+        # a third arm in a grey knitted sleeve reaches across the old woman's coat: paint her dark coat back in
+        dict(poly=[(410, 1838), (470, 1832), (560, 1848), (600, 1900), (590, 1990), (540, 1995), (470, 1950),
+                   (410, 1945)], pad=130, strength=0.9, grow=10, feather=10, seed=4,
+             prompt="photograph, front of a dark brown wool winter coat, grey knitted scarf hanging down, dusk",
+             neg="hand, fingers, arm, sleeve, glove, cup, text, watermark, blurry, deformed"),
     ],
     ("river_rus", 12): [
         # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1
@@ -149,9 +157,10 @@ def main(argv):
     stage = ROOT / "build" / "inpaint"
     stage.mkdir(parents=True, exist_ok=True)
     for job in jobs:
-        key, seed, name = job[0], int(job[1]), job[2] if len(job) > 2 else job[0]
+        key, name = job[0], job[2] if len(job) > 2 else job[0]
+        seed = job[1] if job[1] == "final" else int(job[1])
         folder = spec(key)[2]
-        img = Image.open(folder / f"{key}_{seed}.jpg").convert("RGB")
+        img = Image.open(folder / (f"{key}.jpg" if seed == "final" else f"{key}_{seed}.jpg")).convert("RGB")
         for i, fix in enumerate(FIXES[(key, seed)]):
             if fix.get("kind") == "recolour":
                 img = recolour(img, fix)
