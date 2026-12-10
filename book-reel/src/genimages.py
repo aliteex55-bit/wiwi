@@ -213,6 +213,15 @@ SHOTS.update({
                "trees, forest, twin tail, twin engine, large side intakes"),
 })
 
+# "sailing ship" alone gave a three-masted 18th-century ship: the hull, the one mast and the oars lead now
+SHOTS["baltic_ship_b"] = dict(line="their ships,",
+                              prompt="oil painting, Viking ship at sea, long low open wooden hull without deck, single "
+                                     "mast with one large square striped wool sail, row of oars, Gokstad ship, bearded "
+                                     "crew, grey Baltic waves, low clouds",
+                              neg="tall ship, galleon, frigate, three masts, two masts, many sails, rigging, cannons, "
+                                  "flag, cabin",
+                              style=VIKING_STYLE, base_neg=SHIP_NEG, folder="vikings")
+
 # the first sword came out with a long two-hand grip and a ball pommel (13th-15th c.): a Viking-Age hilt has a grip
 # of one hand's width, a short thick guard and a lobed pommel (Petersen types); dirhams tie it to the east
 SHOTS["sword_v"] = viking("Their swords,",
