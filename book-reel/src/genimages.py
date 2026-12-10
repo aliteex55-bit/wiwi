@@ -10,7 +10,8 @@ A prompt (shot text + style) is cut at 77 CLIP tokens, so the decisive words com
 
 Seeds used for the committed images: fighter_jet 23, home_front 13, iraq_ruins 33, immigrant_view 13,
 winter_calm 44, river_boat 42 (retouched, see RETOUCH), river_boat_b 41 (committed as river_wide.jpg),
-sword 44, all others 11.
+sword 44, river_rus 12, sword_x 13, baltic_ship_b 12 (the last three repaired with src/inpaint.py),
+all others 11 (suburb_blocks_b included).
 Retouched by hand after review (OpenCV inpainting, see the commit): ski_patrol.jpg (a third ski pole beside the
 front skier's left pole), now_stockholm.jpg (roof vents that read as pseudo-letters).
 The police car is not generated here any more: src/police_car.py builds it with the real Swedish livery
