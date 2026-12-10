@@ -42,8 +42,11 @@ python3 src/render.py reel --range 40 52            # a clip for review: build/c
 python3 src/render.py reel --stills 12.5,48.6       # single frames to build/stills/ for review
 python3 src/thumbnail.py output/reel_cover.jpg      # Reel cover image
 
-ffmpeg -i build/video_reel.mp4 -i build/audio_reel.wav -map 0:v -map 1:a -c:v copy \
-       -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest output/reel.mp4
+# sound + delivery encode: the segments are near-lossless (the film grain makes them about 24 Mbit/s),
+# the file for the phone is about 10 Mbit/s
+ffmpeg -i build/video_reel.mp4 -i build/audio_reel.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 21 \
+       -tune film -profile:v high -level 4.2 -g 60 -bf 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 \
+       -color_trc bt709 -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest output/reel.mp4
 ```
 
 Requirements: Python 3 with numpy, scipy, Pillow, shapely, opencv-python-headless, numba; ffmpeg with libx264.
