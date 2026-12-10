@@ -719,8 +719,9 @@ def model_view(bpy, sc, ship, view, mathutils):
 
 # ----------------------------------------------------------------------------------------------- the storm
 # Baltic winter storm: steep, short seas (3-5 m, 40-60 m long). Ship heads +X, midships at the world origin.
-SEA = dict(spatial=400.0, res=24, repeat=4, spectrum="PIERSON_MOSKOWITZ", wind=9.0, scale=4.0, chop=2.0,
-           align=1.2, direction=math.radians(195), damping=0.5, foam=0.6, seed=11)
+SEA = dict(spatial=400.0, res=24, repeat=4, spectrum="PIERSON_MOSKOWITZ", wind=8.0, scale=4.2, chop=1.8,
+           align=0.3, direction=math.radians(195), damping=0.5, foam=0.6, seed=11)
+# (wave_alignment above ~0.5 makes the modifier's foam data saturate; 0.3 keeps it usable)
 CHOP = dict(spatial=60, res=16, wind=4.5, scale=0.9, chop=1.6, align=0.6, seed=5)   # wind sea on the swell
 MID = 36.0                         # ship X that sits at the world origin (pitch/heel pivot)
 # camera: bearing off the bow to starboard (deg), distance (m), height (m), lens (mm, 36 mm tall sensor),
@@ -863,13 +864,13 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     # foam: the ocean's own (breaking crests), wind streaks, and the ship's foam (bow wave, hull, wake)
     at = g.node("ShaderNodeAttribute", attribute_name="foam")
     lace = g.noise(W, 1.2, 8.0, 0.7, dist=0.5)
-    caps = g.math("MULTIPLY", g.smooth(at.outputs["Fac"], 0.35, 0.41), g.smooth(lace, 0.26, 0.5))
+    caps = g.math("MULTIPLY", g.smooth(at.outputs["Fac"], 0.352, 0.392), g.smooth(lace, 0.26, 0.5))  # top ~12 %
     # wind streaks (Beaufort 8-9): thin ridged lines of foam along the wind, denser in bands
     Ws = g.scale_vec(W, (0.022, 0.30, 0.30))
     n1 = g.noise(Ws, 1.0, 6.0, 0.62, dist=0.25)
     ridge = g.math("SUBTRACT", 1.0, g.math("ABSOLUTE", g.math("MULTIPLY_ADD", n1, 2.0, -1.0)))
     band = g.smooth(g.noise(W, 0.02, 2.0, 0.5), 0.38, 0.66)
-    streaks = g.math("MULTIPLY", g.smooth(ridge, 0.965, 0.995), g.math("MULTIPLY_ADD", band, 0.55, 0.2))
+    streaks = g.math("MULTIPLY", g.smooth(ridge, 0.982, 0.998), g.math("MULTIPLY_ADD", band, 0.45, 0.1))
     # old foam: patches left behind by earlier breakers, drawn out along the wind
     old = g.smooth(g.noise(g.scale_vec(W, (0.12, 0.35, 0.35)), 0.5, 6.0, 0.65, dist=0.5), 0.60, 0.80)
     old = g.math("MULTIPLY", old, g.math("MULTIPLY", g.smooth(lace, 0.35, 0.62), 0.55))
