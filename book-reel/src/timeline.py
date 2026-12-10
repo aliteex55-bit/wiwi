@@ -213,7 +213,10 @@ def full():
         PaintingScene(64.9, "charge", (880, 576, 1152), (1330, 560, 1030), fin=0.5),
         PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5),
         NorwayMap(81.7, None, split=83.3, fin=0.6),
-        PaintingScene(86.2, "poltava", (1560, 576, 1152), (1060, 640, 940), fin=0.5, sat=0.9),
+        # the owner's charge painting shows the Carolean army of c. 1700 (tricornes, bayonets): it carries "the fall
+        # of the Swedish Empire, on the snow-covered plains", then the retreat painting "of Ukraine, at Poltava"
+        PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5),
+        PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9),
         PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
