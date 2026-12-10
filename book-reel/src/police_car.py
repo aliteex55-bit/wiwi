@@ -395,6 +395,90 @@ def cmd_livery(src=None, scale=1, name="livery"):
     print("wrote", WORK / f"{name}.png", flush=True)
 
 
+# The diffusion model drew the grille badge as a melted "8" on a crooked strip. The 2017 V90 has vertical chrome
+# slats, the Volvo iron mark (a ring with an arrow to the upper right) in the middle, and a diagonal strip aligned
+# with the arrow (the 2014 redesign put strip and arrow in one direction). Fault and mark in 2x pixels of seed 43.
+GRILLE = (1100, 1066, 1285, 1127)          # inside of the grille opening (2x px)
+FAULT = [(1176, 1065), (1234, 1064), (1258, 1066), (1246, 1076), (1228, 1100), (1222, 1124), (1172, 1128), (1136, 1128),
+         (1176, 1094)]
+MARK = (1199, 1094)
+
+
+def grille(img):
+    """img float32 HxWx3 at 2x. Paint the melted badge out by continuing the vertical slats sideways, then draw
+    the V90 grille's iron mark: a chrome ring, its arrow to the upper right and the diagonal strip in line."""
+    import cv2
+    x0, y0, x1, y1 = GRILLE
+    band = img[y0 + 12:y1 - 15, x0:x0 + 72].mean(axis=(0, 2))      # a clean stretch left of the badge
+    row = band - band.mean()
+    ac = np.correlate(row, row, "full")[len(row) - 1:]
+    lag = 6 + int(np.argmax(ac[6:15]))
+    m = Image.new("L", (img.shape[1], img.shape[0]), 0)
+    ImageDraw.Draw(m).polygon(FAULT, fill=255)
+    m = cv2.dilate(np.asarray(m), np.ones((5, 5), np.uint8)) > 0
+    edge = np.zeros_like(m)                                     # the chrome surround of the opening: smooth,
+    edge[:y0 + 4] = True                                        # so its share of the fault is inpainted, not
+    edge[y1 - 6:] = True                                        # filled with slats
+    m_edge, m = m & edge, m & ~edge
+    out = img.copy()
+    ys, xs = np.nonzero(m)
+    for y, x in zip(ys, xs):
+        for n in range(1, 30):
+            for sx in (x - n * lag, x + n * lag):
+                if x0 <= sx < x1 and not m[y, sx]:
+                    out[y, x] = img[y, sx]
+                    break
+            else:
+                continue
+            break
+    u8 = np.clip(out, 0, 255).astype(np.uint8)
+    out = cv2.inpaint(u8, m_edge.astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA).astype(np.float32)
+    return out, lag
+
+
+def mark(img):
+    """Draw the iron mark of the 2017 V90 grille at MARK (2x px): ring, arrow to the upper right and the diagonal
+    strip in line with the arrow, from the lower edge of the opening to its upper edge."""
+    S = 4
+    cx, cy = MARK
+    box = (cx - 60, cy - 50, cx + 60, cy + 50)
+    w, h = (box[2] - box[0]) * S, (box[3] - box[1]) * S
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    c = ((cx - box[0]) * S, (cy - box[1]) * S)
+    r, t = 14.5 * S, 3.2 * S
+    ang = np.radians(-42)
+    u = np.array([np.cos(ang), np.sin(ang)])                  # toward the upper right
+    chrome, dark = (222, 225, 230, 255), (40, 42, 46, 255)
+    # diagonal strip: from the bottom edge of the grille to its top edge, in line with the arrow
+    def strip(p0, p1, wid):
+        d.line([tuple(p0), tuple(p1)], fill=dark, width=int(wid + 2 * S))
+        d.line([tuple(p0), tuple(p1)], fill=chrome, width=int(wid))
+    lo = np.array(c) - u * (r + 18 * S)
+    hi = np.array(c) + u * (r + 26 * S)
+    strip(lo, np.array(c) - u * r, 3.4 * S)
+    strip(np.array(c) + u * (r + 8 * S), hi, 3.4 * S)
+    # ring
+    d.ellipse([c[0] - r - S, c[1] - r - S, c[0] + r + S, c[1] + r + S], outline=dark, width=int(t + 2 * S))
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=chrome, width=int(t))
+    # arrow: shaft from the ring and a head
+    a0 = np.array(c) + u * (r - t / 2)
+    tip = np.array(c) + u * (r + 9 * S)
+    nrm = np.array([-u[1], u[0]])
+    head = [tuple(tip), tuple(tip - u * 6 * S + nrm * 4.2 * S), tuple(tip - u * 6 * S - nrm * 4.2 * S)]
+    d.line([tuple(a0), tuple(tip - u * 4 * S)], fill=chrome, width=int(t))
+    d.polygon(head, fill=chrome, outline=dark)
+    lay = lay.resize((w // S, h // S), Image.LANCZOS)
+    a = np.asarray(lay, np.float32)
+    sub = img[box[1]:box[3], box[0]:box[2]]
+    al = a[..., 3:] / 255
+    # clip to the grille opening so the strip ends at its edges
+    yy = np.arange(box[1], box[3])[:, None, None]
+    al = al * ((yy >= GRILLE[1] - 1) & (yy <= GRILLE[3] + 1))
+    img[box[1]:box[3], box[0]:box[2]] = sub * (1 - al) + a[..., :3] * 0.82 * al
+    return img
+
+
 def cmd_final():
     """Livery at 2x on the upscaled plain frame -> assets/images/modern/police_lights.jpg and police_lights_glow.png.
     Painting after the upscale keeps every edge and letter crisp; a little grain and soft film edges are all the
@@ -403,6 +487,7 @@ def cmd_final():
     img = np.asarray(Image.open(OUT / f"police_lights_{SEED}.jpg").convert("RGB"), dtype=np.float32)
     yy = np.arange(img.shape[0], dtype=np.float32)[:, None, None] / 2
     img *= 0.42 + 0.58 * np.clip(yy / 250, 0, 1) ** 0.8          # the outpainted top of the facade falls into the night
+    img = mark(grille(img)[0])
     out, glow = paint(img, 2)
     out += np.random.default_rng(SEED).normal(0, 1.5, out.shape[:2]).astype(np.float32)[..., None]   # grain binds film to photo
     Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8)).save(OUT / "police_lights.jpg", quality=92)
