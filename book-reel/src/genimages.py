@@ -14,7 +14,8 @@ ski_patrol_b 12 (snow suits made grey, src/inpaint.py), now_stockholm_b 12, stoc
 (suburb_blocks_b included). river_boat, river_boat_b, sword, sword_v, baltic_ship, baltic_ship_c, portage,
 suburb_blocks, ski_patrol, now_stockholm and stockholm_storm are kept as prompts but no longer used: a check
 against the real objects found hooded monks, tall ships, fantasy sword hilts, fused cars, civilian hikers and
-invented church spires in them.
+invented church spires in them. fighter_jet and baltic_corvette (an invented jet and an invented warship) are
+replaced by real public-domain photos of a JAS 39 Gripen and the Visby-class corvette HSwMS Karlstad (see README).
 The police car is not generated here any more: src/police_car.py builds it with the real Swedish livery
 (the "police_lights" entry below is only its starting picture). iraq_ruins_empty is not used in the film.
 The Iraq street shows a family walking away from the camera through rubble: no casualties.

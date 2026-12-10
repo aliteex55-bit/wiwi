@@ -115,6 +115,10 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
   during exercise Ramstein Flag, 16 June 2026. U.S. Air National Guard photo by Senior Airman Annaliese Billings,
   123rd Airlift Wing, via DVIDS (image 9762015), public domain. The appearance of U.S. Department of Defense (DoD)
   visual information does not imply or constitute DoD endorsement.
+- Visby-class corvette (`assets/images/visby_karlstad_baltops_2020.jpg`): the Swedish stealth corvette HSwMS
+  Karlstad (K35) and the Danish HDMS Esbern Snare (L17) in the Baltic Sea during exercise BALTOPS 2020,
+  15 June 2020. U.S. Navy photo by Mass Communication Specialist 2nd Class Damon Grosvenor, via DVIDS
+  (image 6242250), public domain; re-saved, otherwise unchanged. The same DoD non-endorsement notice applies.
 - Modern-day and Viking Age images (`assets/images/modern/`, `assets/images/vikings/`): generated for this video
   by `src/genimages.py` with
   [RealVisXL V5.0 Lightning](https://huggingface.co/SG161222/RealVisXL_V5.0_Lightning) (CreativeML Open RAIL++-M)

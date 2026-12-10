@@ -245,7 +245,8 @@ def full():
         PaintingScene(190.6, "m_home_front", (384, 672, 1344), (384, 620, 1200), fin=0.5, sat=0.5, bright=0.42,
                       regrade=(194.9, 196.8, 0.85, 0.62)),
         Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=200.6),
-        PaintingScene(208.5, "m_baltic_corvette", (384, 672, 1344), (384, 760, 1100), fin=0.5, sat=0.55, bright=0.7),
+        # a real Swedish Visby-class stealth corvette, HSwMS Karlstad, under way in the Baltic (the camera follows her)
+        PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=0.5, sat=0.5, bright=0.62),
         IcyEurope(213.4, fin=0.6),
         Book3DScene(220.3, "end", fin=0.9, trans="dip", start=0.4, sheen_at=222.6),
     ]
@@ -395,7 +396,7 @@ def reel():
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
         Book3DScene(72.3, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=75.4),
-        PaintingScene(mG(208.5), "m_baltic_corvette", (384, 672, 1344), (384, 760, 1100), fin=0.5, sat=0.55, bright=0.7),
+        PaintingScene(mG(208.5), "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=0.5, sat=0.5, bright=0.62),
         IcyEurope(mG(213.4), fin=0.6),
         Book3DScene(mG(220.3), "end", fin=0.9, trans="dip", start=0.4, sheen_at=mG(222.6)),
     ]

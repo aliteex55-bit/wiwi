@@ -28,12 +28,15 @@ PAINTINGS = {
     # public domain: U.S. Air National Guard photo by Senior Airman Annaliese Billings, 123rd Airlift Wing (DVIDS
     # 9762015): a Swedish JAS 39 Gripen (left) and a Czech one over Finland, Ramstein Flag 2026; see README
     "gripen": "gripen_ramstein_flag_2026.jpg",
+    # public domain: U.S. Navy photo by MC2 Damon Grosvenor (DVIDS 6242250): the Swedish Visby-class stealth
+    # corvette HSwMS Karlstad (K35) in the Baltic during BALTOPS 2020, with the Danish HDMS Esbern Snare; see README
+    "corvette": "visby_karlstad_baltops_2020.jpg",
 }
 # Modern-day images (src/genimages.py): stored already upscaled 2x (1536x2688), so they load at scale 1
 # and PaintingScene key frames are given in their native 768x1344 pixels, like the paintings' originals.
 MODERN = ["iraq_ruins", "now_stockholm_b", "metro_crowd", "suburb_blocks_b", "police_lights", "divided_square",
           "cracked_street", "together", "home_front", "immigrant_view", "stockholm_storm_b", "ski_patrol_b",
-          "baltic_corvette", "winter_calm"]
+          "winter_calm"]
 for _k in MODERN:
     PAINTINGS["m_" + _k] = ("modern/" + _k + ".jpg", 1.0)
 # The Viking journeys east (src/genimages.py, folder "vikings"), same size convention as the modern images.

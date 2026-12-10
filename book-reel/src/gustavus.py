@@ -12,13 +12,15 @@ Rain and Wemding):
   - the 'Priests' Alley': Halle, Erfurt, over the Thuringian Forest to Wuerzburg, down the Main to Frankfurt am Main,
     over the Rhine at Erfelden / Oppenheim and north along the left bank to MAINZ (Dec 1631, winter quarters);
   - 1632: Frankfurt, Wuerzburg, Nuremberg, the Danube at Donauwoerth, RAIN on the Lech (15 Apr 1632, 5 Apr O.S.),
-    Augsburg, Ingolstadt (a failed siege: a dot, no claim), MUNICH (May 1632, surrendered without a fight), back
-    north to the camp at Nuremberg (the Alte Veste), Erfurt, Naumburg and LUETZEN: 16 Nov 1632 (6 Nov O.S.), a
-    Swedish victory in which the king fell.
+    Augsburg, Ingolstadt (a failed siege: a dot, no claim, and no line through it afterwards), Landshut (occupied
+    early May) and Freising, MUNICH (May 1632, surrendered without a fight), in June back north by Donauwoerth to
+    the camp at Nuremberg (the Alte Veste), Erfurt, Naumburg and LUETZEN: 16 Nov 1632 (6 Nov O.S.), a Swedish
+    victory in which the king fell.
 Simplified as the brief allows: no winter zig-zags of 1630-31, no move to the Danube in Sep-Oct 1632.
 Line grammar: by ship = gold dashes with a small ship of c. 1630 (three masts, high stern, no flag); on the march =
 solid gold line. Where the army used the same road twice in opposite directions (the Main below Wuerzburg; the
-Thuringian Forest road) the two passes run side by side, each on its right. Battles: crossed swords.
+Thuringian Forest road; Nuremberg - Donauwoerth) the two passes run side by side, each on its right. Battles:
+crossed swords.
 Dates are New Style (the Gregorian calendar of the Catholic states and of most reference works) with Sweden's Old
 Style in brackets on every full date. No borders, no states: the Holy Roman Empire of 1630 had none of today's.
 
@@ -58,6 +60,8 @@ P = dict(
 )
 ARNSTADT, SCHLEUSINGEN, KONIGSHOFEN, SCHWEINFURT = (10.95, 50.83), (10.75, 50.51), (10.47, 50.30), (10.23, 50.05)
 ASCHAFFENBURG, HANAU = (9.15, 49.97), (8.92, 50.13)
+WEISSENBURG, MONHEIM = (10.97, 49.03), (10.86, 48.84)
+LANDSHUT, MOOSBURG, FREISING = (12.152, 48.537), (11.935, 48.47), (11.749, 48.401)
 
 # The voyage. No course was recorded: an open-water track (Landsort, between Gotland and Oeland, south of Oeland,
 # north of Bornholm and down its west side, Greifswalder Oie), then Geijer's crossing of the lagoon: the Peenestrom
@@ -76,7 +80,7 @@ MARCH = ([("stettin", *P["stettin"], 0, 0)] + [(None, lo, la, 0, 0) for lo, la i
     ("spandau", *P["spandau"], 0, 0), (None, 12.55, 52.41, 0, 0),          # Brandenburg
     (None, 11.97, 52.54, 0, 0),                   # the Elbe at Tangermuende
     ("werben", *P["werben"], 0, 1),               # the entrenched camp, Jul-Aug 1631; back south, east of the Elbe
-    (None, 12.24, 52.42, 0, 0), (None, 12.38, 52.08, 0, 0),
+    (None, 12.17, 52.70, 0, 0), (None, 12.32, 52.36, 0, 0), (None, 12.42, 52.06, 0, 0),
     ("wittenberg", *P["wittenberg"], 0, 0), ("duben", *P["duben"], 0, 0),
     ("breitenfeld", *P["breitenfeld"], 0, 1),     # 17 Sep 1631; then west
     ("halle", *P["halle"], 0, 0), ("erfurt", *P["erfurt"], 0, 0),
@@ -88,9 +92,12 @@ MARCH = ([("stettin", *P["stettin"], 0, 0)] + [(None, lo, la, 0, 0) for lo, la i
     ("mainz", *P["mainz"], 0, 1),                 # Dec 1631 - Mar 1632; then east
     (None, *P["ffm"], 0, 0), (None, *HANAU, 1, 0), (None, *ASCHAFFENBURG, 1, 0), (None, *P["wurzburg"], 1, 0),
     ("nuremberg", *P["nuremberg"], 0, 1),         # 31 Mar 1632; then south
-    (None, 10.97, 49.03, 0, 0), (None, 10.86, 48.84, 0, 0),               # Weissenburg, Monheim
+    (None, *WEISSENBURG, 1, 0), (None, *MONHEIM, 1, 0),
     ("donauworth", *P["donauworth"], 0, 1), ("rain", *P["rain"], 0, 1), ("augsburg", *P["augsburg"], 0, 1),
-    ("ingolstadt", *P["ingolstadt"], 0, 1), ("munich", *P["munich"], 0, 1),
+    ("ingolstadt", *P["ingolstadt"], 0, 1),       # given up early May; never through it
+    (None, *LANDSHUT, 0, 1), (None, *MOOSBURG, 0, 0), (None, *FREISING, 0, 0),
+    ("munich", *P["munich"], 0, 1),               # 17 May 1632; in June back north by Donauwoerth
+    (None, *P["donauworth"], 1, 0), (None, *MONHEIM, 1, 0), (None, *WEISSENBURG, 1, 0),
     ("alteveste", *P["alteveste"], 0, 1),         # the summer camp; the failed assault of 3-4 Sep 1632; then north
     (None, *SCHWEINFURT, 1, 0), (None, *KONIGSHOFEN, 1, 0), (None, *SCHLEUSINGEN, 1, 0), (None, *ARNSTADT, 1, 0),
     ("erfurt2", *P["erfurt"], 0, 1),
@@ -240,6 +247,18 @@ def swords_sprite():
     return _premult(_halo(im.reduce(S // 2), 5, 0.75).reduce(2))
 
 
+@lru_cache(maxsize=1)
+def cross_sprite():
+    """A small ivory Latin cross: where the king fell at Luetzen."""
+    S = 8
+    im = Image.new("RGBA", (30 * S, 40 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    ivory = (246, 240, 226, 255)
+    d.rectangle([13.6 * S, 6 * S, 16.4 * S, 34 * S], fill=ivory)
+    d.rectangle([7.5 * S, 12.6 * S, 22.5 * S, 15.4 * S], fill=ivory)
+    return _premult(_halo(im.reduce(S // 2), 4, 0.8).reduce(2))
+
+
 @lru_cache(maxsize=64)
 def tag_sprite(name, lines=(), size=30, align="l", lsize=26):
     """Label block: the place name in Cinzel, then one or two italic lines (date, gloss). Returns (sprite, offset
@@ -303,21 +322,24 @@ DATE = dict(land="6 Jul 1630 (26 Jun O.S.)", breit="17 Sep 1631 (7 Sep O.S.)", r
 # Labels: (key, name, lines, place, dx, dy, align, size). dx, dy: screen offset of the reference point.
 LABELS = [
     ("alvsnabben", "ÄLVSNABBEN", ("the fleet sails, Jun 1630",), P["alvsnabben"], 22, -6, "l", 26),
-    ("peenemunde", "USEDOM · PEENEMÜNDE", ("landing, " + DATE["land"], "about 13,000 men"), P["peenemunde"], 24, -8, "l", 28),
-    ("stettin", "STETTIN", ("Jul 1630 · today Szczecin",), P["stettin"], 22, -4, "l", 26),
-    ("ffo", "FRANKFURT AN DER ODER", ("stormed, Apr 1631",), P["ffo"], 26, -4, "l", 26),
-    ("breitenfeld", "BREITENFELD", (DATE["breit"],), P["breitenfeld"], 30, 0, "l", 30),
-    ("mainz", "MAINZ", ("on the Rhine, Dec 1631",), P["mainz"], -22, -4, "r", 30),
+    ("peenemunde", "USEDOM · PEENEMÜNDE", ("landing, " + DATE["land"], "about 13,000 men"), P["peenemunde"],
+     -46, -8, "r", 27),
+    ("stettin", "STETTIN", ("Jul 1630 · today Szczecin",), P["stettin"], -22, 4, "r", 26),
+    ("ffo", "FRANKFURT", ("an der Oder, Apr 1631",), P["ffo"], 0, 40, "c", 27),       # the other Frankfurt is
+    ("breitenfeld", "BREITENFELD", (DATE["breit"],), P["breitenfeld"], 26, 6, "l", 29),  # left unnamed
+    ("mainz", "MAINZ", ("on the Rhine", "Dec 1631"), P["mainz"], -22, -6, "r", 29),
     ("nuremberg", "NUREMBERG", ("1632",), P["nuremberg"], 22, -4, "l", 26),
-    ("rain", "RAIN", ("on the Lech", DATE["rain"]), P["rain"], -30, -4, "r", 30),
-    ("munich", "MUNICH", ("May 1632",), P["munich"], 22, -2, "l", 30),
-    ("lutzen", "LÜTZEN", (DATE["lutzen"], "victory · † the king falls"), P["lutzen"], -30, 6, "r", 32),
+    ("rain", "RAIN", ("on the Lech", DATE["rain"]), P["rain"], -26, -4, "r", 29),
+    ("munich", "MUNICH", ("May 1632",), P["munich"], 22, -2, "l", 29),
+    ("lutzen", "LÜTZEN", (DATE["lutzen"], "a victory · the king falls"), P["lutzen"], 34, 62, "c", 32),
     ("baltic", "Baltic Sea", (), (16.15, 55.05), 0, 0, "c", 30),
+    ("elbe", "Elbe", (), (11.12, 53.12), 0, 0, "c", 26),
+    ("rhine", "Rhine", (), (8.36, 49.36), 0, 0, "c", 26),
+    ("danube", "Danube", (), (12.55, 48.86), 0, 0, "c", 26),
 ]
-WATER_LABELS = {"baltic"}
-DOTS = ["alvsnabben", "peenemunde", "stettin", "spandau", "werben", "wittenberg", "duben", "halle", "erfurt",
-        "wurzburg", "ffm", "oppenheim", "mainz", "nuremberg", "donauworth", "augsburg", "ingolstadt", "munich",
-        "alteveste", "naumburg"]
+WATER_LABELS = {"baltic", "elbe", "rhine", "danube"}
+DOTS = ["alvsnabben", "peenemunde", "stettin", "spandau", "werben", "wittenberg", "erfurt", "wurzburg", "ffm",
+        "oppenheim", "mainz", "nuremberg", "augsburg", "ingolstadt", "munich", "naumburg"]
 BATTLES = ["ffo", "breitenfeld", "rain", "lutzen"]
 
 
@@ -335,7 +357,7 @@ class GustavusCampaign(Scene):
         self.relief = map3d.Relief("period")              # loaded here, before the render workers fork
         self.legs, self.s_land, self.stops = routes()
         self._tl = {}
-        ship_sprite(), swords_sprite(), glow_sprite(), coast()
+        ship_sprite(), swords_sprite(), cross_sprite(), glow_sprite(), coast()
         for lb in LABELS:
             self._label(lb)
 
@@ -383,7 +405,8 @@ class GustavusCampaign(Scene):
 
         tl["at"] = {k: when(v) for k, v in st.items()}
         on = {k: tl["at"].get(k, 0.0) - 0.05 for k in P}
-        on.update(alvsnabben=T0 - 1.0, peenemunde=Tl - 0.1, stettin=Ts - 0.12, baltic=T0 + 0.1)
+        on.update(alvsnabben=T0 - 1.0, peenemunde=Tl - 0.1, stettin=Ts - 0.12, baltic=T0 + 0.1,
+                  elbe=Tc1 + 0.1, rhine=Tc1 + 0.2, danube=Tc1 + 0.45)
         tl["on"] = on
         tl["off"] = dict(baltic=Tl + 0.4)
         # the flight: down the Baltic behind the ship, the landing, Pomerania, then the whole campaign region in the
@@ -401,8 +424,8 @@ class GustavusCampaign(Scene):
         tl["path"] = map3d.CamPath([
             (T0 - 0.6, map3d.Cam(18.05, 58.85, 0.135, pitch=46, heading=3, fov=40, cx=560, cy=900)),
             (T0 + 0.55, map3d.Cam(16.7, 56.55, 0.16, pitch=48, heading=4, fov=40, cx=540, cy=930)),
-            (Tl - 0.05, map3d.Cam(14.15, 54.05, 0.115, pitch=50, heading=6, fov=40, cx=520, cy=960)),
-            (Ts + 0.2, map3d.Cam(14.2, 53.55, 0.112, pitch=51, heading=6.5, fov=40, cx=540, cy=1010)),
+            (Tl - 0.05, map3d.Cam(14.15, 54.05, 0.115, pitch=50, heading=6, fov=40, cx=590, cy=960)),
+            (Ts + 0.2, map3d.Cam(14.2, 53.55, 0.112, pitch=51, heading=6.5, fov=40, cx=600, cy=1010)),
             (Tm1 - 0.1, frame(sweep, (190, 860, 930, 1215), 53)),
             (Tw0 + 0.5 * dw, frame(sweep, (190, 860, 930, 1215), 53, 1.02)),
             (Tw0 + 0.78 * dw, frame(whole, (200, 330, 900, 1225), 57)),
@@ -483,22 +506,26 @@ class GustavusCampaign(Scene):
             if z > 1e-3:
                 big = key in ("peenemunde",)
                 stamp(out, ring_sprite(6 if big else 4.5, big), sx, sy, alpha(key, 0.2) * self._band(sy - 8, sy + 8, card))
+        # the march's head: a bright point that goes out at Luetzen, where a small cross marks the king's death
+        done = smooth((T - tl["at"]["lutzen"] - 0.1) / 0.6)
         sw = swords_sprite()
         for key in BATTLES:
             sx, sy, z = cam.ll(*P[key])
             if z > 1e-3:
-                a = alpha(key, 0.18)
+                a = alpha(key, 0.18) * (1 - 0.8 * done if key == "lutzen" else 1)
                 pop = 1 + 0.35 * math.exp(-max(0.0, T - on[key]) / 0.12) * (T >= on[key])
-                stamp(out, sw, sx, sy, a * self._band(sy - 16, sy + 16, card), 0.78 * pop)
+                stamp(out, sw, sx, sy, a * self._band(sy - 16, sy + 16, card), 0.64 * pop)
 
-        # the march's head: a bright point; at the end a quiet white light where the king fell
         if 0 < s_march:
             head = L["march"].point(s_march)[0]
             sx, sy, z = cam.screen(head[None])
             if z[0] > 1e-3:
-                done = smooth((T - tl["at"]["lutzen"]) / 0.5)
-                k = 0.34 + 0.12 * math.sin(T * 3.0) * done
-                stamp(out, glow_sprite(), sx[0], sy[0], 0.9, k, add=True)
+                stamp(out, glow_sprite(), sx[0], sy[0], 0.9 * (1 - 0.75 * done), 0.34, add=True)
+        if done > 0:                                       # on Luetzen's own swords, never beside Breitenfeld's
+            sx, sy, z = cam.ll(*P["lutzen"])
+            if z > 1e-3:
+                stamp(out, glow_sprite(), sx, sy - 3, 0.3 * done, 0.26, add=True)
+                stamp(out, cross_sprite(), sx, sy - 3, done, 0.82)
         # the ship: sails ahead of its wake; it faces the way it is going
         if 0 < s_ship:
             leg = L["ship"]
