@@ -3,19 +3,22 @@ for faults the review found that OpenCV inpainting cannot fix (an object that sh
 
 Usage: python3 src/inpaint.py MODEL_DIR KEY:SEED[:NAME] ...
        reads assets/images/<folder>/<KEY>_<SEED>.jpg, writes assets/images/<folder>/<NAME or KEY>.jpg
-Committed: sword_v:12:sword_v (vikings/sword_v.jpg).
+Committed: sword_v:12:sword_v (vikings/sword_v.jpg), river_rus:12:river_rus (vikings/river_rus.jpg).
 
 For each fix in FIXES a square window around its box is cut out of the 1536x2688 picture, enlarged to
 1024x1024, repainted inside a feathered mask of the box and put back through the same feathered mask, so the
 rest of the picture keeps its pixels. Fixes run in order, each on the result of the one before.
+A fix with kind="recolour" repaints nothing: it moves the colour of a polygon onto that of a reference box
+(in Lab), for a part of an object the model drew in the wrong material. It needs no model.
 """
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 import torch
 from diffusers import AutoencoderKL, DPMSolverSDEScheduler, StableDiffusionXLInpaintPipeline, UNet2DConditionModel
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,6 +28,11 @@ PAINT_NEG = ("photograph, text, letters, watermark, signature, deformed, disfigu
              "deformed eyes, eye patch, extra fingers, extra limbs")
 SWORD_NEG = "jewel, gemstone, gold, letters, inscription, text, watermark, blurry, deformed"
 
+# the near half of the river boat's hull came out light grey, like painted metal; the far half is tarred oak
+HULL = [(166, 1380), (210, 1395), (290, 1450), (345, 1530), (440, 1588), (520, 1605), (660, 1612), (860, 1615),
+        (860, 1790), (760, 1775), (620, 1750), (480, 1715), (360, 1675), (270, 1630), (210, 1580), (180, 1520),
+        (168, 1450)]
+
 # box (x0, y0, x1, y1) in the 1536x2688 picture; pad: context around the box; strength: how much is repainted;
 # grow/feather: mask margin and softness in picture pixels
 FIXES = {
@@ -32,6 +40,11 @@ FIXES = {
         # a black stone set in the middle of the guard: plain forged iron
         dict(box=(716, 530, 776, 592), pad=120, strength=0.6, grow=6, feather=8, seed=3, neg=SWORD_NEG,
              prompt="plain forged iron sword crossguard, dark wool background, museum photograph"),
+    ],
+    ("river_rus", 12): [
+        # grey sample: the light near hull; ref: the oak of the far hull. The colour fades out between ramp x0..x1
+        dict(kind="recolour", poly=HULL, grey=(200, 1450, 450, 1700), ref=(820, 1640, 1050, 1740), ramp=(520, 780),
+             light=(0.42, 6), feather=5),
     ],
 }
 
@@ -41,6 +54,23 @@ def feathered(size, box, grow, feather):
     x0, y0, x1, y1 = box
     m.paste(255, (x0 - grow, y0 - grow, x1 + grow, y1 + grow))
     return m.filter(ImageFilter.GaussianBlur(feather)) if feather else m
+
+
+def recolour(img, fix):
+    W, H = img.size
+    m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).polygon(fix["poly"], fill=255)
+    m = cv2.GaussianBlur(np.asarray(m, np.float32) / 255, (0, 0), fix["feather"])
+    r0, r1 = fix["ramp"]
+    w = (m * np.clip((r1 - np.arange(W)) / (r1 - r0), 0, 1)[None, :])[..., None]
+    lab = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2LAB).astype(np.float32)
+    gx0, gy0, gx1, gy1 = fix["grey"]
+    rx0, ry0, rx1, ry1 = fix["ref"]
+    g, r = lab[gy0:gy1, gx0:gx1].reshape(-1, 3), lab[ry0:ry1, rx0:rx1].reshape(-1, 3)
+    t = (lab - g.mean(0)) / (g.std(0) + 1e-3) * r.std(0) + r.mean(0)
+    t[..., 0] = lab[..., 0] * fix["light"][0] + fix["light"][1]
+    out = np.clip(lab * (1 - w) + t * w, 0, 255).astype(np.uint8)
+    return Image.fromarray(cv2.cvtColor(out, cv2.COLOR_LAB2RGB))
 
 
 def load(model_dir):
@@ -82,7 +112,7 @@ def repaint(pipe, img, fix):
 def main(argv):
     model_dir, jobs = argv[0], [a.split(":") for a in argv[1:]]
     torch.set_num_threads(4)
-    pipe = load(model_dir)
+    pipe = None
     stage = ROOT / "build" / "inpaint"
     stage.mkdir(parents=True, exist_ok=True)
     for job in jobs:
@@ -90,7 +120,11 @@ def main(argv):
         folder = spec(key)[2]
         img = Image.open(folder / f"{key}_{seed}.jpg").convert("RGB")
         for i, fix in enumerate(FIXES[(key, seed)]):
-            img = repaint(pipe, img, fix)
+            if fix.get("kind") == "recolour":
+                img = recolour(img, fix)
+            else:
+                pipe = pipe or load(model_dir)
+                img = repaint(pipe, img, fix)
             img.save(stage / f"{name}_fix{i}.jpg", quality=93)      # each stage, for review
             print(f"{key}_{seed}: fix {i} done", flush=True)
         img.save(folder / f"{name}.jpg", quality=93)
