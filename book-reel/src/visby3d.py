@@ -719,18 +719,21 @@ def model_view(bpy, sc, ship, view, mathutils):
 
 # ----------------------------------------------------------------------------------------------- the storm
 # Baltic winter storm: steep, short seas (3-5 m, 40-60 m long). Ship heads +X, midships at the world origin.
-SEA = dict(spatial=400.0, res=20, repeat=3, spectrum="PIERSON_MOSKOWITZ", wind=9.0, scale=2.3, chop=1.5,
-           align=0.3, direction=math.radians(195), damping=0.4, foam=0.5, seed=11)
+SEA = dict(spatial=400.0, res=24, repeat=4, spectrum="PIERSON_MOSKOWITZ", wind=9.0, scale=4.0, chop=2.0,
+           align=1.2, direction=math.radians(195), damping=0.5, foam=0.6, seed=11)
+CHOP = dict(spatial=60, res=16, wind=4.5, scale=0.9, chop=1.6, align=0.6, seed=5)   # wind sea on the swell
 MID = 36.0                         # ship X that sits at the world origin (pitch/heel pivot)
 # camera: bearing off the bow to starboard (deg), distance (m), height (m), lens (mm, 36 mm tall sensor),
 # look-at point (ship X, Z) and lens shift (x, y) to place the ship in the lower-middle third
-CAM = dict(bearing=36.0, dist=135.0, height=17.0, lens=32.0, look=(38.0, 5.0), shift=(0.0, 0.10))
+CAM = dict(bearing=36.0, dist=105.0, height=10.0, lens=32.0, look=(38.0, 6.0), shift=(0.0, 0.08))
 # low sun behind the overcast: azimuth from the view direction (deg, + = left), elevation (deg)
-SUN = dict(az=38.0, el=3.5, power=1.2, angle=6.0, col=(0.86, 0.91, 1.0))
+SUN = dict(az=38.0, el=3.5, power=0.8, angle=6.0, col=(0.86, 0.91, 1.0))
 FOG_COL = (0.060, 0.068, 0.082)    # horizon / haze colour (linear)
 GLOW_COL = (0.55, 0.53, 0.50)      # extra light in the sky toward the hidden sun
 FOG_DIST = 750.0                   # haze e-folding distance (m)
-EXPOSURE = 0.6
+SKY_THIN = (0.050, 0.055, 0.066)   # overcast where it is thin ...
+SKY_THICK = (0.013, 0.015, 0.020)  # ... and under the thick, dark cloud masses
+EXPOSURE = 0.9
 
 
 def sun_vectors(mathutils):
@@ -785,22 +788,22 @@ def sky_world(bpy, sc, NB, sun_d, sun_h):
     dx, dy, dz = g.sep(D)
     h = g.math("MAXIMUM", dz, 0.0)
     fogc = fog_color_nodes(g, D, sun_h)
-    # cloud deck: noise on a plane above the sea, so the clouds crowd together toward the horizon
-    inv = g.math("DIVIDE", 1.0, g.math("ADD", h, 0.035))
+    # cloud deck: noise on a plane above the sea, so the cloud masses crowd together toward the horizon
+    inv = g.math("DIVIDE", 1.0, g.math("ADD", h, 0.04))
     P = g.comb(g.math("MULTIPLY", dx, inv), g.math("MULTIPLY", dy, inv), 0.0)
-    big = g.noise(P, 0.55, 9.0, 0.62, dist=0.5)
-    low = g.noise(g.scale_vec(P, (1.0, 2.2, 1.0)), 2.6, 8.0, 0.66, dist=0.9, dims="4D", w=1.7)   # ragged scud
-    dens = g.math("ADD", g.math("MULTIPLY", g.smooth(big, 0.36, 0.66), 0.75),
-                  g.math("MULTIPLY", g.smooth(low, 0.45, 0.70), 0.45))
-    dens = g.math("MINIMUM", dens, 1.0)
+    big = g.noise(P, 0.30, 3.0, 0.5, dist=0.35)
+    mid = g.noise(g.scale_vec(P, (1.0, 1.7, 1.0)), 1.3, 5.0, 0.58, dist=0.7, dims="4D", w=1.7)
+    thick = g.math("ADD", g.math("MULTIPLY", g.smooth(big, 0.30, 0.72), 0.62),
+                   g.math("MULTIPLY", g.smooth(mid, 0.32, 0.72), 0.38))
+    skyc = g.mix(thick, SKY_THIN + (1,), SKY_THICK + (1,))
     c = g.math("MAXIMUM", g.vmath("DOT_PRODUCT", D, tuple(sun_d)), 0.0)
-    lit = g.math("ADD", g.math("MULTIPLY", g.math("POWER", c, 3.0), 0.9), 0.25)
-    gap = g.vmath("ADD", (0.075, 0.082, 0.095), g.vmath("MULTIPLY", GLOW_COL, g.comb(lit, lit, lit)))
-    cloud = g.mix(g.math("POWER", c, 5.0), (0.020, 0.023, 0.030, 1), (0.07, 0.07, 0.075, 1))
-    skyc = g.mix(dens, gap, cloud)
-    zen = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(dz, 0.05, 0.7), 0.45))
+    glow = g.math("ADD", g.math("MULTIPLY", g.math("POWER", c, 6.0), 0.45),
+                  g.math("MULTIPLY", g.math("POWER", c, 40.0), 1.4))
+    glow = g.math("MULTIPLY", glow, g.math("SUBTRACT", 1.0, g.math("MULTIPLY", thick, 0.85)))
+    skyc = g.vmath("ADD", skyc, g.vmath("MULTIPLY", GLOW_COL, g.comb(glow, glow, glow)))
+    zen = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(dz, 0.04, 0.6), 0.45))
     skyc = g.vmath("MULTIPLY", skyc, g.comb(zen, zen, zen))
-    col = g.mix(g.smooth(dz, 0.0, 0.11), fogc, skyc)
+    col = g.mix(g.smooth(dz, 0.0, 0.09), fogc, skyc)
     below = g.vmath("MULTIPLY", fogc, (0.55, 0.6, 0.65))
     col = g.mix(g.smooth(dz, -0.02, 0.0), below, col)
     g.put(bg.inputs["Color"], col)
@@ -859,9 +862,18 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     g.put(b.inputs["Normal"], bump.outputs["Normal"])
     # foam: the ocean's own (breaking crests), wind streaks, and the ship's foam (bow wave, hull, wake)
     at = g.node("ShaderNodeAttribute", attribute_name="foam")
-    sea_foam = g.smooth(at.outputs["Fac"], 0.08, 0.55)
-    streak = g.noise(g.scale_vec(W, (0.035, 0.6, 0.6)), 1.0, 7.0, 0.62)
-    streaks = g.math("MULTIPLY", g.smooth(streak, 0.56, 0.74), 0.55)
+    lace = g.noise(W, 1.2, 8.0, 0.7, dist=0.5)
+    caps = g.math("MULTIPLY", g.smooth(at.outputs["Fac"], 0.35, 0.41), g.smooth(lace, 0.26, 0.5))
+    # wind streaks (Beaufort 8-9): thin ridged lines of foam along the wind, denser in bands
+    Ws = g.scale_vec(W, (0.022, 0.30, 0.30))
+    n1 = g.noise(Ws, 1.0, 6.0, 0.62, dist=0.25)
+    ridge = g.math("SUBTRACT", 1.0, g.math("ABSOLUTE", g.math("MULTIPLY_ADD", n1, 2.0, -1.0)))
+    band = g.smooth(g.noise(W, 0.02, 2.0, 0.5), 0.38, 0.66)
+    streaks = g.math("MULTIPLY", g.smooth(ridge, 0.965, 0.995), g.math("MULTIPLY_ADD", band, 0.55, 0.2))
+    # old foam: patches left behind by earlier breakers, drawn out along the wind
+    old = g.smooth(g.noise(g.scale_vec(W, (0.12, 0.35, 0.35)), 0.5, 6.0, 0.65, dist=0.5), 0.60, 0.80)
+    old = g.math("MULTIPLY", old, g.math("MULTIPLY", g.smooth(lace, 0.35, 0.62), 0.55))
+    sea_foam = g.math("MAXIMUM", caps, g.math("MAXIMUM", streaks, old))
     tcs = g.node("ShaderNodeTexCoord", object=ship)
     sx, sy, sz = g.sep(tcs.outputs["Object"])
     X0, X1, Y0, Y1 = fb
@@ -873,9 +885,6 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     brk = g.noise(W, 0.55, 8.0, 0.68, dist=0.6)
     ship_foam = g.math("MULTIPLY", img.outputs["Color"], g.smooth(brk, 0.32, 0.62))
     ship_foam = g.math("MINIMUM", g.math("MULTIPLY", ship_foam, 1.6), 1.0)
-    lace = g.noise(W, 1.6, 8.0, 0.7, dist=0.4)
-    sea_foam = g.math("MULTIPLY", g.math("ADD", sea_foam, g.math("MULTIPLY", streaks, crest)),
-                      g.smooth(lace, 0.30, 0.55))
     foam = g.math("MINIMUM", g.math("ADD", sea_foam, ship_foam), 1.0)
     fb_ = g.node("ShaderNodeBsdfPrincipled")
     fb_.inputs["Base Color"].default_value = (0.62, 0.66, 0.70, 1)
@@ -886,6 +895,12 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     nt.links.new(b.outputs[0], mix.inputs[1])
     nt.links.new(fb_.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    dbg = os.environ.get("VISBY_DEBUG")
+    if dbg:                                     # show one foam component as a grey level
+        em = g.node("ShaderNodeEmission")
+        g.put(em.inputs["Color"], g.comb(*([{"caps": caps, "streaks": streaks, "old": old, "ship": ship_foam,
+                                             "foam": foam}[dbg]] * 3)))
+        nt.links.new(em.outputs[0], out.inputs["Surface"])
     return m
 
 
@@ -991,13 +1006,30 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
     om.use_foam = True
     om.foam_layer_name = "foam"
     om.foam_coverage = SEA["foam"]
-    # the tile around the camera's view: centred between the camera and a point beyond the ship
+    om2 = ocean.modifiers.new("chop", "OCEAN")       # short, steep wind waves riding on the big seas
+    om2.geometry_mode = "DISPLACE"
+    om2.resolution = om2.viewport_resolution = CHOP["res"]
+    om2.spatial_size = CHOP["spatial"]
+    om2.spectrum = "PHILLIPS"
+    om2.wind_velocity = CHOP["wind"]
+    om2.wave_scale = CHOP["scale"]
+    om2.choppiness = CHOP["chop"]
+    om2.wave_alignment = CHOP["align"]
+    om2.wave_direction = SEA["direction"] + 0.35
+    om2.damping = 0.6
+    om2.random_seed = CHOP["seed"]
+    om2.use_normals = True
+    # the tiles around the camera's view: the camera well inside the near edge, most of it beyond the ship
     b = math.radians(CAM["bearing"])
     camxy = mathutils.Vector((CAM["dist"] * math.cos(b), -CAM["dist"] * math.sin(b)))
-    ocean.location = (camxy.x * 0.1, camxy.y * 0.1, 0.0)
+    look = mathutils.Vector((-math.cos(b), math.sin(b)))
+    S = SEA["spatial"]
+    half = S * SEA["repeat"] / 2
+    centre = camxy + look * (half - 360.0)
+    base = mathutils.Vector((centre.x - half + S / 2, centre.y - half + S / 2))
+    ocean.location = (base.x, base.y, 0.0)
     if a.time is not None:
-        om.time = a.time
-    dg = bpy.context.evaluated_depsgraph_get()
+        om.time = om2.time = a.time
 
     def heights():
         ev = ocean.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -1005,8 +1037,52 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
         co = np.zeros(len(mm.vertices) * 3)
         mm.vertices.foreach_get("co", co)
         ev.to_mesh_clear()
-        co = co.reshape(-1, 3) + np.array(ocean.location)
-        return co
+        return co.reshape(-1, 3) + np.array(ocean.location)
+    co = heights()
+    # where to put the ship in this sea: the periodic sea is the same under every tile, so search one tile
+    # for the spot where she rides bow-up on a crest that is just reaching her bow (the moment of the slam)
+    if SEA.get("place") is None:
+        x0, y0 = co[:, 0].min(), co[:, 1].min()
+        ix = ((co[:, 0] - x0) // 1.0).astype(int)
+        iy = ((co[:, 1] - y0) // 1.0).astype(int)
+        nx, ny = ix.max() + 1, iy.max() + 1
+        hsum = np.bincount(ix * ny + iy, co[:, 2], nx * ny)
+        hcnt = np.bincount(ix * ny + iy, None, nx * ny)
+        hmap = (hsum / np.maximum(hcnt, 1)).reshape(nx, ny)
+        fx, fy = np.meshgrid(np.arange(0, 67), np.arange(-5, 6), indexing="ij")
+        keep = np.abs(fy) <= np.interp(fx, WL_X, WL_HB)
+        fx, fy = fx[keep], fy[keep]
+        A = np.stack([np.ones(len(fx)), fx - MID, fy], 1)
+        pinv = np.linalg.pinv(A)
+        bowsel = fx > 56
+        cx0 = int(round(-x0)) + 200
+        cy0 = int(round(-y0)) + 200
+        best = None
+        for px in range(cx0 - 200, cx0 + 200, 3):
+            if px + 70 >= nx or px - 40 < 0:
+                continue
+            for py in range(cy0 - 200, cy0 + 200, 3):
+                if py + 8 >= ny or py - 8 < 0:
+                    continue
+                hh = hmap[px + fx - int(MID), py + fy]
+                c = pinv @ hh
+                res = hh - A @ c
+                pitch = math.degrees(math.atan(c[1]))
+                heel = math.degrees(math.atan(c[2]))
+                bowr = res[bowsel].mean()
+                score = -abs(pitch - 3.2) * 1.0 - max(0, abs(heel) - 4) + 2.0 * min(bowr, 1.2) - 0.3 * res.std()
+                if best is None or score > best[0]:
+                    best = (score, px, py, pitch, heel, bowr)
+        _, px, py, pitch, heel, bowr = best
+        wx, wy = px + x0 - 0.5 + 1.0, py + y0 - 0.5 + 1.0
+        print(f"placement: ship at sea point ({wx:.0f}, {wy:.0f}): pitch {pitch:.1f}, heel {heel:.1f}, "
+              f"bow crest {bowr:.2f} m", flush=True)
+        SEA["place"] = (wx, wy)
+    wx, wy = SEA["place"]
+    shift = mathutils.Vector((-wx, -wy))                 # move the sea so that point comes under the ship ...
+    shift.x -= S * round(shift.x / S)                    # ... by less than one tile (the sea repeats)
+    shift.y -= S * round(shift.y / S)
+    ocean.location = (base.x + shift.x, base.y + shift.y, 0.0)
     co = heights()
     print("ocean bounds", co.min(0).round(1), co.max(0).round(1), len(co), "verts", flush=True)
     # fit the ship to the sea under her: heave, pitch, heel from a plane through the waterline footprint
@@ -1014,16 +1090,27 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
     near = (sx > 0) & (sx < STEM_WL) & (np.abs(co[:, 1]) < np.interp(sx, WL_X, WL_HB))
     A = np.stack([np.ones(near.sum()), co[near, 0], co[near, 1]], 1)
     c0, cx, cy = np.linalg.lstsq(A, co[near, 2], rcond=None)[0]
-    bow = co[near & (sx > 52), 2].mean()
     pitch, heel = math.degrees(math.atan(cx)), math.degrees(math.atan(cy))
     print(f"sea under the ship: heave {c0:.2f} m, pitch {pitch:.1f} deg (bow up +), heel {heel:.1f} deg, "
-          f"bow water {bow:.2f} m, time {om.time:.2f}", flush=True)
+          f"time {om.time:.2f}", flush=True)
     pose = bpy.data.objects.new("pose", None)
     sc.collection.objects.link(pose)
-    pose.location = (0, 0, c0 + 0.15)
-    pose.rotation_euler = (math.radians(max(-5, min(5, heel))), -math.radians(max(-5, min(5, pitch))), 0)
+    pose.location = (0, 0, c0 + 0.1)
+    pose.rotation_euler = (math.radians(max(-5, min(5, heel))), -math.radians(max(-1, min(5, pitch))), 0)
     ship.parent = pose
     ship.location = (-MID, 0, 0)
+    bpy.context.view_layer.update()
+    # the water line along the hull in ship coordinates (for the white water on the bow and the spray)
+    inv = ship.matrix_world.inverted()
+    band = (np.abs(co[:, 0]) < 60) & (np.abs(co[:, 1]) < 14)
+    loc = np.array([inv @ mathutils.Vector(p) for p in co[band]])
+    side = np.abs(loc[:, 1]) - np.interp(loc[:, 0], WL_X, WL_HB)
+    wl = []
+    for xs in np.arange(0.0, 73.0, 1.0):
+        sel = (np.abs(loc[:, 0] - xs) < 1.0) & (side > 0.0) & (side < 2.5)
+        wl.append(np.median(loc[sel, 2]) if sel.sum() > 3 else 0.0)
+    SEA["waterline"] = np.array(wl)
+    print("waterline along the hull (ship z, every 8 m):", np.round(SEA["waterline"][::8], 2), flush=True)
 
     # far sea beyond the tile, under the haze
     ext = co[:, :2].min(0), co[:, :2].max(0)
@@ -1059,7 +1146,7 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
         pv.inputs["Color"].default_value = (0.85, 0.88, 0.92, 1)
         pv.inputs["Anisotropy"].default_value = 0.45
         dn = g.noise(g.node("ShaderNodeTexCoord").outputs["Object"], 0.35, 6.0, 0.6, dist=0.5)
-        g.put(pv.inputs["Density"], g.math("MULTIPLY", g.smooth(dn, 0.35, 0.75), 0.22))
+        g.put(pv.inputs["Density"], g.math("MULTIPLY", g.smooth(dn, 0.35, 0.75), 0.035))
         nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
         point_cloud(bpy, "mist", mist, mr, ship, vm, volume=0.3)
     # ---- haze on every surface material
@@ -1089,6 +1176,10 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
     tgt = pose.matrix_world @ mathutils.Vector((CAM["look"][0] - MID, 0, CAM["look"][1]))
     cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.shift_x, cam.data.shift_y = CAM["shift"]
+    if os.environ.get("VISBY_TOP"):                       # debug: straight down over the ship
+        cam.location = (0, 0, 160)
+        cam.rotation_euler = (0, 0, 0)
+        cam.data.shift_x = cam.data.shift_y = 0
 
 
 def bmesh_ring(bpy, ext, size):
