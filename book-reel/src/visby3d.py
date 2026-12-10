@@ -3,8 +3,8 @@
 Replaces assets/images/modern/baltic_corvette.jpg (an AI picture of an invented warship). The film shows it at
 208.5 s under "history's dark winds of war are once again blowing icy cold across the entire European continent",
 graded darker (sat 0.55, bright 0.7) and with its own snow laid over it; the push-in ends on the lower middle of the
-picture, so the ship sits in the lower-middle third, about 65 % of the picture wide, seen from low off the
-starboard bow (camera 95 m out, 36 deg off the bow, 10 m up).
+picture, so the ship sits in the lower-middle third, about two thirds of the picture wide (stern at x ~240, stem
+head at x ~1260 of 1536), seen from low off the starboard bow (camera 115 m out, 36 deg off the bow, 12.5 m up).
 
 usage:
     PYTHONPATH=BPY_DIR python3 src/visby3d.py OUT.jpg [--size 1536x2688] [--spp 128] [--view storm]
@@ -12,9 +12,14 @@ usage:
         --view storm      the film's picture (default)
         --view side|bow|front|top|stern   the bare ship on a grey ground, for checking the model
         --spp, --threads, --seed, --time (ocean phase, s), --no-spray, --keep-png
-    test:  nice -n 10 ... --size 384x672 --spp 24
-    final: flock /tmp/heavy.lock nice -n 5 ... OUT.jpg --size 1536x2688 --spp 128
-    Writes OUT (JPEG quality 93 when it ends in .jpg, else PNG); the raw render goes to OUT.png.
+        --depth D.png     also write the film's depth map (as depthfx.py makes them: 16-bit, near = bright, long
+                          side 1024) from a second, flat render of the camera distance; spray takes the depth behind it
+        --border x0,y0,x1,y1   test: render only that region of the picture (pixels), at full resolution
+        VISBY_DEBUG=rgb|caps|streaks|old|ship|foam|cap|lee   show the sea's foam components instead of the sea
+    test:  nice -n 10 ... --size 384x672 --spp 16
+    final: flock /tmp/heavy.lock nice -n 5 ... OUT.jpg --size 1536x2688 --spp 128 --depth DEPTH.png
+    Writes OUT (JPEG quality 93 when it ends in .jpg, else PNG); the raw render goes to OUT.png. The script prints
+    where the stern, stem head, mast top and cupola land in the picture.
 
 What is modelled (metres; X forward from the transom top, Y to port, Z up from the design waterline):
   hull      LOA 72.7, beam 10.4 at the deck knuckle, draught 2.4; stations from the brief's table: a deep-V bottom
@@ -34,17 +39,30 @@ What is modelled (metres; X forward from the transom top, Y to port, Z up from t
   gun       the Bofors 57 mm Mk3 in its low faceted stealth cupola on the foredeck centreline (centre X 59.5,
             0.18 L from the stem), barrel retracted (stealth/transit mode).
   helideck  the flat aft third of the deck, unmarked; flush hatch seams (anchor and mooring hatches, weapon-deck
-            hatches) as faint lines.
-  paint     matte FMV greys: 032M "Gra hav" NCS S 4005-R80B (#8F959C) base with straight-edged patches of 033M
-            "Morkgra hav" S 5005-R80B (#7A8087) on the upper hull and superstructure, a darker deck grey
-            (#5E646B), near-black antifouling; wet (runs, glossier) and lightly worn, snow on the decks and roofs.
-            No pennant number, no name, no flag (stealth posture at sea; no source shows where she flies it).
-  sea       Blender's Ocean modifier (Pierson-Moskowitz storm sea, Hs ~5 m, ~50 m waves, choppiness, plus a
-            short chop layer; whitecaps from its foam data, wind streaks, old foam), the ship placed where the
-            sea under her pitches her bow-up onto a crest and heaved, pitched and heeled to fit it, white water
-            along her actual waterline, bow wave, wake and foam arms around the hull, spray thrown from the bow
-            flare (ballistic droplets, wind-dragged aft, as spheres plus sheet, plume and mist volumes), low cold
-            light under a heavy procedural overcast with snow showers at dusk, distance haze.
+            hatches) 2 cm wide and a few per cent darker, so that, like the real ones, they vanish at a distance.
+  paint     matte FMV greys ("as matt as possible": roughness 0.6-0.8, specular 0.3): 032M "Gra hav" NCS S
+            4005-R80B (#8F959C) base with large straight-edged splinters of 033M "Morkgra hav" S 5005-R80B
+            (#7A8087), 8-18 m long, crossing the deck knuckle onto the superstructure walls and mast (about 45 % of
+            each side, different splinters to port and starboard, hardly any below 1.5 m); a darker deck grey
+            (#5E646B) on all upward faces; near-black antifouling. Faint tone variation, fine water rivulets under
+            the deck edge and roof edges, a little salt along them. In the storm the lower hull and the bow flare
+            are wet and glossy, the superstructure only damp, green water washes the foredeck round the cupola,
+            thin snow lies on the decks, roofs and cupola top. No pennant number, no name, no flag (stealth posture
+            at sea; no source shows where she flies it).
+  sea       Blender's Ocean modifier (Pierson-Moskowitz storm sea, Hs ~5 m, ~50 m waves, choppiness 2.1, plus a
+            short wind-sea layer), frozen into a mesh with whitecaps baked on it (the highest, most compressed and
+            most peaked crests, in breaking patches, spilling down their downwind faces) and old foam where
+            breakers have passed (a faint lacy net); foam is white or absent, with fibrous edges; long straight
+            wind streaks of foam filaments along the wind; spindrift blown off the crests. The ship is placed where
+            the sea under her pitches her bow-up onto a crest, heaved, pitched and heeled to fit it, with white
+            water along her actual waterline, darker water in her lee, bow-wave arms and the flat waterjet wake.
+  spray     only from the bow flare forward of X 63.5, so the cupola and bridge windows stay clear: solid white
+            water heaped round the stem, low wide sheets thrown out on our side, higher sheets and the slam plume on
+            the far side (they show above the bow, the cupola dark against them), droplets in clumps at the sheets'
+            leading edges (stretched along their flight), a little mist close round the bow; ballistic paths,
+            dragged aft by the head wind; scattering volumes with only a small glow, so the shaded side goes grey.
+  light     the sun just below a heavy procedural overcast at dusk (no shading direction, only a brighter horizon),
+            snow-shower curtains, distance haze that brightens toward the sun only far out, cold cast.
 
 Sources (the brief's research, text only): Saab product page and brochure (72.7 x 10.4 x 2.4 m, LPP 61.5, 650 t,
 CODOG, 2 KaMeWa 125 SII waterjets); naval-technology (flat angled surfaces, helideck without hangar, 57 mm Mk3);
@@ -918,7 +936,7 @@ GLOW_COL = (0.55, 0.53, 0.50)      # extra light in the sky toward the hidden su
 FOG_DIST = 750.0                   # haze e-folding distance (m)
 SKY_THIN = (0.075, 0.082, 0.095)   # overcast where it is thin ...
 SKY_THICK = (0.024, 0.027, 0.034)  # ... and under the thick, dark cloud masses
-SKY_FILL = (2.4, 1.6)              # extra overcast brightness behind the camera / high overhead (out of frame)
+SKY_FILL = (3.4, 1.6)              # extra overcast brightness behind the camera / high overhead (out of frame)
 EXPOSURE = 1.05
 SPRAY_GLOW = 0.10                  # stand-in for the light multiply scattered inside dense spray
 SPRAY_COL = (0.90, 0.93, 0.96)
@@ -1055,7 +1073,7 @@ def foam_image(path):
     f_wake = (X < 0) * np.exp(-t / 120) * np.clip(1 - (np.abs(Y) / ww) ** 4, 0, 1)
     jets = (X < 0) * np.exp(-((np.abs(Y) - 2.1 - 0.025 * t) / (0.9 + 0.035 * t)) ** 2) * np.exp(-t / 60)
     f = np.maximum.reduce([f_hull, 0.75 * f_arm, 0.8 * f_wake, jets])
-    contact = np.exp(-np.maximum(d, 0) / 1.5) * (X > -3) * (X < STEM_WL + 3)
+    contact = np.exp(-np.maximum(d, 0) / 2.0) * (X > -3) * (X < STEM_WL + 3)
     rgb = np.stack([f, contact, np.zeros_like(f)], -1)
     Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).save(path)
     return X0, X1, Y0, Y1
@@ -1091,7 +1109,7 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     # water: dark body, glassy surface; light passes through thin crests (green-grey); darker in the ship's lee
     crest = g.smooth(wz, 0.6, 2.8)
     body = g.mix(crest, (0.018, 0.029, 0.033, 1), (0.036, 0.062, 0.062, 1))
-    lk = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", lee, 0.3))
+    lk = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", lee, 0.45))
     body = g.vmath("MULTIPLY", body, g.comb(lk, lk, lk))
     g.put(b.inputs["Base Color"], body)
     b.inputs["IOR"].default_value = 1.333
@@ -1180,7 +1198,7 @@ def sea_material(bpy, NB, ship, foam_path, fb):
     return m
 
 
-def bake_sea(bpy, ocean, mathutils):
+def bake_sea(bpy, ocean):
     """Freeze the ocean modifiers into a plain mesh and bake per-vertex foam data on it:
     'cap'  whitecap strength: the highest, most compressed (choppy) and most peaked crests, spilling 1.5-3 m down
            their downwind faces (about the top 10 % of the surface);
@@ -1356,13 +1374,13 @@ def spray(seed, waterline):
 
     out = {}
     # the sheets off the flare
-    sp_, sv, sa = launch(60000, 63.5, 68.5, (3.5, 8.5), (3.0, 7.5), 1.1, 0.5, (1.0, 2.5), (1.5, 4.0), (0.3, 2.2),
+    sp_, _, sa = launch(60000, 63.5, 68.5, (3.5, 8.5), (3.0, 7.5), 1.1, 0.5, (1.0, 2.5), (1.5, 4.0), (0.3, 2.2),
                          vz_star=(1.5, 4.5))
     young = sa < rng.uniform(0.25, 0.6, len(sa))              # a ragged leading edge, not a flat top
     sp_, sa = keep(sp_[young], sa[young])
     out["sheet"] = (sp_, 0.13 + 0.35 * sa)
     # the slam plume off the stem
-    pp_, pv, pa = launch(12000, 66.5, 69.5, (1.0, 3.5), (6.0, 11.0), 1.4, 0.0, (0.3, 1.2), (0.5, 2.0), (0.0, 1.0))
+    pp_, _, pa = launch(12000, 66.5, 69.5, (1.0, 3.5), (6.0, 11.0), 1.4, 0.0, (0.3, 1.2), (0.5, 2.0), (0.0, 1.0))
     pp_, pa = keep(pp_, pa)
     out["plume"] = (pp_, 0.22 + 0.5 * pa)
     # solid white water heaped round the stem and the forward flare
@@ -1610,7 +1628,7 @@ def storm_scene(bpy, sc, ship, a, mathutils, work):
 
     set_lut(bpy.data.images["waterline"], SEA["waterline"])
     # freeze the sea and bake its whitecaps; far sea beyond the tile, under the haze
-    crest_pts, _ = bake_sea(bpy, ocean, mathutils)
+    crest_pts, _ = bake_sea(bpy, ocean)
     ext = co[:, :2].min(0), co[:, :2].max(0)
     bm = bmesh_ring(bpy, ext, 6000.0)
     far = bpy.data.objects.new("far", bm)
