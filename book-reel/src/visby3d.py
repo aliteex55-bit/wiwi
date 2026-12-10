@@ -717,5 +717,393 @@ def model_view(bpy, sc, ship, view, mathutils):
     cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
 
 
+# ----------------------------------------------------------------------------------------------- the storm
+# Baltic winter storm: steep, short seas (3-5 m, 40-60 m long). Ship heads +X, midships at the world origin.
+SEA = dict(spatial=400.0, res=20, repeat=3, spectrum="PIERSON_MOSKOWITZ", wind=9.0, scale=2.3, chop=1.5,
+           align=0.3, direction=math.radians(195), damping=0.4, foam=0.5, seed=11)
+MID = 36.0                         # ship X that sits at the world origin (pitch/heel pivot)
+# camera: bearing off the bow to starboard (deg), distance (m), height (m), lens (mm, 36 mm tall sensor),
+# look-at point (ship X, Z) and lens shift (x, y) to place the ship in the lower-middle third
+CAM = dict(bearing=36.0, dist=135.0, height=17.0, lens=32.0, look=(38.0, 5.0), shift=(0.0, 0.10))
+# low sun behind the overcast: azimuth from the view direction (deg, + = left), elevation (deg)
+SUN = dict(az=38.0, el=3.5, power=1.2, angle=6.0, col=(0.86, 0.91, 1.0))
+FOG_COL = (0.060, 0.068, 0.082)    # horizon / haze colour (linear)
+GLOW_COL = (0.55, 0.53, 0.50)      # extra light in the sky toward the hidden sun
+FOG_DIST = 750.0                   # haze e-folding distance (m)
+EXPOSURE = 0.6
+
+
+def sun_vectors(mathutils):
+    b = math.radians(CAM["bearing"])
+    look = mathutils.Vector((-math.cos(b), math.sin(b), 0.0))
+    az, el = math.radians(SUN["az"]), math.radians(SUN["el"])
+    h = mathutils.Matrix.Rotation(az, 3, "Z") @ look
+    return mathutils.Vector((h.x * math.cos(el), h.y * math.cos(el), math.sin(el))).normalized(), h
+
+
+def fog_color_nodes(g, direction, sun_h):
+    """Haze colour seen along `direction`: cold grey, brighter toward the hidden sun."""
+    dx, dy, dz = g.sep(direction)
+    hor = g.vmath("NORMALIZE", g.comb(dx, dy, 0.0))
+    c = g.math("MAXIMUM", g.vmath("DOT_PRODUCT", hor, tuple(sun_h)), 0.0)
+    glow = g.math("ADD", g.math("MULTIPLY", g.math("POWER", c, 4.0), 0.55),
+                  g.math("MULTIPLY", g.math("POWER", c, 30.0), 0.9))
+    up = g.math("EXPONENT", g.math("MULTIPLY", g.math("MAXIMUM", dz, 0.0), -9.0))
+    glow = g.math("MULTIPLY", glow, up)
+    return g.vmath("ADD", FOG_COL, g.vmath("MULTIPLY", GLOW_COL, g.comb(glow, glow, glow)))
+
+
+def fogify(bpy, mat, sun_h, NB, volume=False):
+    """Mix a material's surface toward the haze colour with the camera distance."""
+    nt = mat.node_tree
+    g = NB(nt)
+    out = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0]
+    if not out.inputs["Surface"].links:
+        return
+    src = out.inputs["Surface"].links[0].from_socket
+    geo = g.node("ShaderNodeNewGeometry")
+    view = g.vmath("SCALE", geo.outputs["Incoming"], scale=-1.0)
+    cam = g.node("ShaderNodeCameraData")
+    fac = g.math("SUBTRACT", 1.0, g.math("EXPONENT", g.math("DIVIDE", cam.outputs["View Distance"], -FOG_DIST)))
+    em = g.node("ShaderNodeEmission")
+    g.put(em.inputs["Color"], fog_color_nodes(g, view, sun_h))
+    mix = g.node("ShaderNodeMixShader")
+    g.put(mix.inputs[0], fac)
+    nt.links.new(src, mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
+def sky_world(bpy, sc, NB, sun_d, sun_h):
+    world = bpy.data.worlds.new("sky")
+    sc.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    g = NB(nt)
+    bg = nt.nodes["Background"]
+    D = g.node("ShaderNodeTexCoord").outputs["Generated"]
+    dx, dy, dz = g.sep(D)
+    h = g.math("MAXIMUM", dz, 0.0)
+    fogc = fog_color_nodes(g, D, sun_h)
+    # cloud deck: noise on a plane above the sea, so the clouds crowd together toward the horizon
+    inv = g.math("DIVIDE", 1.0, g.math("ADD", h, 0.035))
+    P = g.comb(g.math("MULTIPLY", dx, inv), g.math("MULTIPLY", dy, inv), 0.0)
+    big = g.noise(P, 0.55, 9.0, 0.62, dist=0.5)
+    low = g.noise(g.scale_vec(P, (1.0, 2.2, 1.0)), 2.6, 8.0, 0.66, dist=0.9, dims="4D", w=1.7)   # ragged scud
+    dens = g.math("ADD", g.math("MULTIPLY", g.smooth(big, 0.36, 0.66), 0.75),
+                  g.math("MULTIPLY", g.smooth(low, 0.45, 0.70), 0.45))
+    dens = g.math("MINIMUM", dens, 1.0)
+    c = g.math("MAXIMUM", g.vmath("DOT_PRODUCT", D, tuple(sun_d)), 0.0)
+    lit = g.math("ADD", g.math("MULTIPLY", g.math("POWER", c, 3.0), 0.9), 0.25)
+    gap = g.vmath("ADD", (0.075, 0.082, 0.095), g.vmath("MULTIPLY", GLOW_COL, g.comb(lit, lit, lit)))
+    cloud = g.mix(g.math("POWER", c, 5.0), (0.020, 0.023, 0.030, 1), (0.07, 0.07, 0.075, 1))
+    skyc = g.mix(dens, gap, cloud)
+    zen = g.math("SUBTRACT", 1.0, g.math("MULTIPLY", g.smooth(dz, 0.05, 0.7), 0.45))
+    skyc = g.vmath("MULTIPLY", skyc, g.comb(zen, zen, zen))
+    col = g.mix(g.smooth(dz, 0.0, 0.11), fogc, skyc)
+    below = g.vmath("MULTIPLY", fogc, (0.55, 0.6, 0.65))
+    col = g.mix(g.smooth(dz, -0.02, 0.0), below, col)
+    g.put(bg.inputs["Color"], col)
+    bg.inputs["Strength"].default_value = 1.0
+
+
+def foam_image(path):
+    """Foam the ship makes, in plan view (ship coordinates): along the hull, bow-wave arms, waterjet wake."""
+    import numpy as np
+    from PIL import Image
+    X0, X1, Y0, Y1, PX = -180.0, 110.0, -70.0, 70.0, 4
+    W, H = int((X1 - X0) * PX), int((Y1 - Y0) * PX)
+    X, Y = np.meshgrid(X0 + (np.arange(W) + 0.5) / PX, Y1 - (np.arange(H) + 0.5) / PX)
+    hw = np.interp(X, WL_X, WL_HB)
+    d = np.abs(Y) - hw
+    d = np.where(X > STEM_WL, np.hypot(X - STEM_WL, Y), d)
+    d = np.where(X < 0, np.hypot(X, np.maximum(np.abs(Y) - 4.5, 0)), d)
+    fwd = np.clip((X - 15) / 52, 0, 1)
+    f_hull = np.exp(-np.maximum(d, 0) / (1.0 + 3.5 * fwd)) * (0.35 + 0.65 * fwd) * (X > -1)
+    s = STEM_WL - 2 - X
+    arm = 2.5 + s * math.tan(math.radians(21))
+    f_arm = np.exp(-((np.abs(Y) - arm) / (1.2 + 0.1 * np.maximum(s, 0))) ** 2) * np.exp(-np.maximum(s, 0) / 55)
+    f_arm *= (s > 0)
+    t = np.maximum(-X, 0)
+    ww = 4.8 + 0.13 * t
+    f_wake = (X < 0) * np.exp(-t / 120) * np.clip(1 - (np.abs(Y) / ww) ** 4, 0, 1)
+    jets = (X < 0) * np.exp(-((np.abs(Y) - 2.1 - 0.025 * t) / (0.9 + 0.035 * t)) ** 2) * np.exp(-t / 60)
+    f = np.maximum.reduce([f_hull, 0.75 * f_arm, 0.8 * f_wake, jets])
+    Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8)).save(path)
+    return X0, X1, Y0, Y1
+
+
+def sea_material(bpy, NB, ship, foam_path, fb):
+    m = bpy.data.materials.new("sea")
+    m.use_nodes = True
+    nt = m.node_tree
+    g = NB(nt)
+    b = nt.nodes["Principled BSDF"]
+    out = nt.nodes["Material Output"]
+    P = g.node("ShaderNodeTexCoord").outputs["Object"]
+    W = g.node("ShaderNodeNewGeometry").outputs["Position"]
+    wx, wy, wz = g.sep(W)
+    # water: dark body, glassy surface; light passes through thin crests (green-grey)
+    crest = g.smooth(wz, 0.6, 2.8)
+    body = g.mix(crest, (0.004, 0.009, 0.011, 1), (0.018, 0.040, 0.040, 1))
+    g.put(b.inputs["Base Color"], body)
+    b.inputs["IOR"].default_value = 1.333
+    b.inputs["Specular IOR Level"].default_value = 0.5
+    r1 = g.noise(W, 0.08, 3.0, 0.5)
+    g.put(b.inputs["Roughness"], g.math("ADD", 0.05, g.math("MULTIPLY", r1, 0.12)))
+    # small wind waves and ripples on the big swell
+    rip = g.math("ADD", g.math("MULTIPLY", g.noise(g.scale_vec(W, (0.55, 1.0, 1.0)), 0.9, 6.0, 0.6), 1.0),
+                 g.math("MULTIPLY", g.noise(W, 4.0, 4.0, 0.55), 0.25))
+    bump = g.node("ShaderNodeBump", inputs={"Strength": 0.35, "Distance": 0.25})
+    g.put(bump.inputs["Height"], rip)
+    g.put(b.inputs["Normal"], bump.outputs["Normal"])
+    # foam: the ocean's own (breaking crests), wind streaks, and the ship's foam (bow wave, hull, wake)
+    at = g.node("ShaderNodeAttribute", attribute_name="foam")
+    sea_foam = g.smooth(at.outputs["Fac"], 0.08, 0.55)
+    streak = g.noise(g.scale_vec(W, (0.035, 0.6, 0.6)), 1.0, 7.0, 0.62)
+    streaks = g.math("MULTIPLY", g.smooth(streak, 0.56, 0.74), 0.55)
+    tcs = g.node("ShaderNodeTexCoord", object=ship)
+    sx, sy, sz = g.sep(tcs.outputs["Object"])
+    X0, X1, Y0, Y1 = fb
+    img = g.node("ShaderNodeTexImage", extension="CLIP")
+    img.image = bpy.data.images.load(foam_path)
+    img.image.colorspace_settings.name = "Non-Color"
+    g.put(img.inputs["Vector"], g.comb(g.math("DIVIDE", g.math("SUBTRACT", sx, X0), X1 - X0),
+                                       g.math("DIVIDE", g.math("SUBTRACT", sy, Y0), Y1 - Y0), 0.0))
+    brk = g.noise(W, 0.55, 8.0, 0.68, dist=0.6)
+    ship_foam = g.math("MULTIPLY", img.outputs["Color"], g.smooth(brk, 0.32, 0.62))
+    ship_foam = g.math("MINIMUM", g.math("MULTIPLY", ship_foam, 1.6), 1.0)
+    lace = g.noise(W, 1.6, 8.0, 0.7, dist=0.4)
+    sea_foam = g.math("MULTIPLY", g.math("ADD", sea_foam, g.math("MULTIPLY", streaks, crest)),
+                      g.smooth(lace, 0.30, 0.55))
+    foam = g.math("MINIMUM", g.math("ADD", sea_foam, ship_foam), 1.0)
+    fb_ = g.node("ShaderNodeBsdfPrincipled")
+    fb_.inputs["Base Color"].default_value = (0.62, 0.66, 0.70, 1)
+    fb_.inputs["Roughness"].default_value = 0.85
+    fb_.inputs["Subsurface Weight"].default_value = 0.0
+    mix = g.node("ShaderNodeMixShader")
+    g.put(mix.inputs[0], foam)
+    nt.links.new(b.outputs[0], mix.inputs[1])
+    nt.links.new(fb_.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def point_cloud(bpy, name, pts, rad, parent, mat, volume=None):
+    """Points as rendered spheres (or, with volume=voxel size, as a fog volume) via geometry nodes."""
+    import numpy as np
+    me = bpy.data.meshes.new(name)
+    me.vertices.add(len(pts))
+    me.vertices.foreach_set("co", np.asarray(pts, dtype=np.float32).ravel())
+    at = me.attributes.new("radius", "FLOAT", "POINT")
+    at.data.foreach_set("value", np.asarray(rad, dtype=np.float32))
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = parent
+    ng = bpy.data.node_groups.new(name + "_gn", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi, go = ng.nodes.new("NodeGroupInput"), ng.nodes.new("NodeGroupOutput")
+    ra = ng.nodes.new("GeometryNodeInputNamedAttribute")
+    ra.data_type = "FLOAT"
+    ra.inputs["Name"].default_value = "radius"
+    mp = ng.nodes.new("GeometryNodeMeshToPoints")
+    ng.links.new(gi.outputs[0], mp.inputs["Mesh"])
+    ng.links.new(ra.outputs["Attribute"], mp.inputs["Radius"])
+    geo = mp.outputs[0]
+    if volume:
+        pv = ng.nodes.new("GeometryNodePointsToVolume")
+        ng.links.new(geo, pv.inputs["Points"])
+        ng.links.new(ra.outputs["Attribute"], pv.inputs["Radius"])
+        pv.inputs["Density"].default_value = 1.0
+        if "Resolution Mode" in pv.inputs:
+            pv.inputs["Resolution Mode"].default_value = "Size"
+        else:
+            pv.resolution_mode = "VOXEL_SIZE"
+        pv.inputs["Voxel Size"].default_value = volume
+        geo = pv.outputs[0]
+    sm = ng.nodes.new("GeometryNodeSetMaterial")
+    ng.links.new(geo, sm.inputs["Geometry"])
+    sm.inputs["Material"].default_value = mat
+    ng.links.new(sm.outputs[0], go.inputs[0])
+    mod = ob.modifiers.new("gn", "NODES")
+    mod.node_group = ng
+    return ob
+
+
+def spray(seed):
+    """Spray thrown off the bow flare and a slam plume at the stem, as droplets at random ages along ballistic
+    paths (relative to the ship: water leaves the hull moving aft, the head wind drags it further aft).
+    Returns (drop points, drop radii, mist points, mist radii) in ship coordinates."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+
+    def launch(n, xa, xb, vh, vz, tmax, star=0.65):
+        x0 = np.clip(STEM_WL + 0.5 - rng.gamma(1.6, (STEM_WL - xa) / 3.2, n), xa, xb)
+        s = np.where(rng.random(n) < star, -1.0, 1.0)                    # -1 = starboard (camera side)
+        hw = np.interp(x0, WL_X, WL_HB)
+        dh = (np.interp(x0 + 0.5, WL_X, WL_HB) - np.interp(x0 - 0.5, WL_X, WL_HB))
+        nx, ny = -dh, s * 1.0
+        ln = np.hypot(nx, ny)
+        nx, ny = nx / ln, ny / ln
+        p0 = np.stack([x0, s * (hw + 0.15), rng.uniform(-0.2, 0.9, n)], 1)
+        sp = rng.uniform(*vh, n)
+        v = np.stack([nx * sp - rng.uniform(2.0, 5.0, n), ny * sp, rng.uniform(*vz, n)], 1)
+        t = tmax * rng.random(n) ** 0.8
+        drag = rng.uniform(4.0, 11.0, n)                                 # aft pull of the head wind (m/s^2)
+        p = p0 + v * t[:, None] + 0.5 * np.stack([-drag, 0 * drag, np.full(n, -9.81)], 1) * (t ** 2)[:, None]
+        return p, t
+    sheet, ts = launch(260000, 50.0, 67.8, (5.0, 12.0), (2.5, 8.5), 1.5)
+    plume, tp = launch(160000, 60.0, 68.5, (2.0, 7.0), (8.0, 16.0), 1.9, star=0.6)
+    pts = np.concatenate([sheet, plume])
+    age = np.concatenate([ts / 1.5, tp / 1.9])
+    keep = pts[:, 2] > -0.3
+    pts, age = pts[keep], age[keep]
+    rad = np.exp(rng.uniform(np.log(0.008), np.log(0.035), len(pts))) * (1.0 - 0.5 * age)
+    # mist: the finer spray, as soft volume blobs along the older parts of the same paths
+    sel = rng.choice(len(pts), 9000, replace=False)
+    mist = pts[sel] + rng.normal(0, 0.6, (len(sel), 3))
+    mr = 0.9 + 1.6 * age[sel]
+    return pts, rad, mist, mr
+
+
+def storm_scene(bpy, sc, ship, a, mathutils, work):
+    import numpy as np
+    sun_d, sun_h = sun_vectors(mathutils)
+    # ---- sea
+    ocean = bpy.data.objects.new("ocean", bpy.data.meshes.new("ocean"))
+    sc.collection.objects.link(ocean)
+    om = ocean.modifiers.new("ocean", "OCEAN")
+    om.geometry_mode = "GENERATE"
+    om.resolution = om.viewport_resolution = SEA["res"]
+    om.spatial_size = int(SEA["spatial"])
+    om.repeat_x = om.repeat_y = SEA["repeat"]
+    om.spectrum = SEA["spectrum"]
+    om.wind_velocity = SEA["wind"]
+    om.wave_scale = SEA["scale"]
+    om.choppiness = SEA["chop"]
+    om.wave_alignment = SEA["align"]
+    om.wave_direction = SEA["direction"]
+    om.damping = SEA["damping"]
+    om.random_seed = SEA["seed"]
+    om.use_normals = True
+    om.use_foam = True
+    om.foam_layer_name = "foam"
+    om.foam_coverage = SEA["foam"]
+    # the tile around the camera's view: centred between the camera and a point beyond the ship
+    b = math.radians(CAM["bearing"])
+    camxy = mathutils.Vector((CAM["dist"] * math.cos(b), -CAM["dist"] * math.sin(b)))
+    ocean.location = (camxy.x * 0.1, camxy.y * 0.1, 0.0)
+    if a.time is not None:
+        om.time = a.time
+    dg = bpy.context.evaluated_depsgraph_get()
+
+    def heights():
+        ev = ocean.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        mm = ev.to_mesh()
+        co = np.zeros(len(mm.vertices) * 3)
+        mm.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(-1, 3) + np.array(ocean.location)
+        return co
+    co = heights()
+    print("ocean bounds", co.min(0).round(1), co.max(0).round(1), len(co), "verts", flush=True)
+    # fit the ship to the sea under her: heave, pitch, heel from a plane through the waterline footprint
+    sx = co[:, 0] + MID
+    near = (sx > 0) & (sx < STEM_WL) & (np.abs(co[:, 1]) < np.interp(sx, WL_X, WL_HB))
+    A = np.stack([np.ones(near.sum()), co[near, 0], co[near, 1]], 1)
+    c0, cx, cy = np.linalg.lstsq(A, co[near, 2], rcond=None)[0]
+    bow = co[near & (sx > 52), 2].mean()
+    pitch, heel = math.degrees(math.atan(cx)), math.degrees(math.atan(cy))
+    print(f"sea under the ship: heave {c0:.2f} m, pitch {pitch:.1f} deg (bow up +), heel {heel:.1f} deg, "
+          f"bow water {bow:.2f} m, time {om.time:.2f}", flush=True)
+    pose = bpy.data.objects.new("pose", None)
+    sc.collection.objects.link(pose)
+    pose.location = (0, 0, c0 + 0.15)
+    pose.rotation_euler = (math.radians(max(-5, min(5, heel))), -math.radians(max(-5, min(5, pitch))), 0)
+    ship.parent = pose
+    ship.location = (-MID, 0, 0)
+
+    # far sea beyond the tile, under the haze
+    ext = co[:, :2].min(0), co[:, :2].max(0)
+    bm = bmesh_ring(bpy, ext, 6000.0)
+    far = bpy.data.objects.new("far", bm)
+    sc.collection.objects.link(far)
+
+    fb = foam_image(os.path.join(work, "visby_foam.png"))
+    seam = sea_material(bpy, NB, ship, os.path.join(work, "visby_foam.png"), fb)
+    ocean.data.materials.append(seam)
+    far.data.materials.append(seam)
+    for ob in (ocean, far):
+        for p in ob.data.polygons:
+            p.use_smooth = True
+
+    # ---- spray
+    if not a.no_spray:
+        pts, rad, mist, mr = spray(a.seed)
+        dm = bpy.data.materials.new("spray")
+        dm.use_nodes = True
+        bsdf = dm.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (0.78, 0.82, 0.86, 1)
+        bsdf.inputs["Roughness"].default_value = 0.35
+        point_cloud(bpy, "drops", pts, rad, ship, dm)
+        vm = bpy.data.materials.new("mist")
+        vm.use_nodes = True
+        nt = vm.node_tree
+        for n in list(nt.nodes):
+            if n.type == "BSDF_PRINCIPLED":
+                nt.nodes.remove(n)
+        g = NB(nt)
+        pv = g.node("ShaderNodeVolumePrincipled")
+        pv.inputs["Color"].default_value = (0.85, 0.88, 0.92, 1)
+        pv.inputs["Anisotropy"].default_value = 0.45
+        dn = g.noise(g.node("ShaderNodeTexCoord").outputs["Object"], 0.35, 6.0, 0.6, dist=0.5)
+        g.put(pv.inputs["Density"], g.math("MULTIPLY", g.smooth(dn, 0.35, 0.75), 0.22))
+        nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+        point_cloud(bpy, "mist", mist, mr, ship, vm, volume=0.3)
+    # ---- haze on every surface material
+    for m in bpy.data.materials:
+        if m.name not in ("mist",):
+            fogify(bpy, m, sun_h, NB)
+
+    # ---- sky and light
+    sky_world(bpy, sc, NB, sun_d, sun_h)
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy, sun.data.angle = SUN["power"], math.radians(SUN["angle"])
+    sun.data.color = SUN["col"]
+    sun.rotation_euler = (-sun_d).to_track_quat("-Z", "Y").to_euler()
+    sc.collection.objects.link(sun)
+    sc.view_settings.exposure = EXPOSURE
+
+    # ---- camera
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.location = (camxy.x, camxy.y, CAM["height"])
+    cam.data.sensor_fit = "VERTICAL"
+    cam.data.sensor_height = 36.0
+    cam.data.lens = CAM["lens"]
+    cam.data.clip_end = 20000
+    bpy.context.view_layer.update()
+    tgt = pose.matrix_world @ mathutils.Vector((CAM["look"][0] - MID, 0, CAM["look"][1]))
+    cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.data.shift_x, cam.data.shift_y = CAM["shift"]
+
+
+def bmesh_ring(bpy, ext, size):
+    """A big flat square with a hole: the sea beyond the ocean tile."""
+    (x0, y0), (x1, y1) = ext
+    m = 6.0                                   # tuck the hole's edge under the tile's border
+    x0, y0, x1, y1 = x0 + m, y0 + m, x1 - m, y1 - m
+    V = [(-size, -size, 0), (size, -size, 0), (size, size, 0), (-size, size, 0),
+         (x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)]
+    F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    me = bpy.data.meshes.new("far")
+    me.from_pydata(V, [], F)
+    me.update()
+    return me
+
+
 if __name__ == "__main__":
     main()
