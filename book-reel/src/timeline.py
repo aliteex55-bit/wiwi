@@ -191,11 +191,46 @@ REDF = (255, 90, 70)
 # ======================================================================= motion layers on the stills (src/motion.py;
 # masks: src/motion_masks.py). Positions in key-frame px, speeds in key px per second.
 # the river runs past the moored boat: ripples travel over the mirror, the reflections stay and wobble
+# and mist drifts through the far forest behind the boat (only at far depths, so it passes behind the near trunks)
 RIVER_RUS = [dict(kind="water_ripple", mask="water", hold="hold", horizon=560, scale=40, amp=2.0, drift=(-14, 0),
-                  squash=3.0, shimmer=0.04)]
+                  squash=3.0, shimmer=0.04),
+             dict(kind="mist", mask="mist", flow=(10, 0), scale=70, stretch=2.5, opacity=0.3, cover=0.6, soft=1.4,
+                  evolve=0.04)]
 # the smoke over the far end of the street rises and churns behind the palms
 IRAQ_SMOKE = [dict(kind="smoke_drift", mask="smoke", hold="hold", layers="bg", flow=(-3.5, -12), period=3.5,
                    spread=0.02, axis=480, turb=2.5, turb_scale=50, turb_speed=0.15)]
+# the opening's winter evening: small wind ripples on the mirror-calm lake, firelight in the cabin's open door
+# flickering together with its reflection
+WINTER_CALM = [dict(kind="water_ripple", mask="water", horizon=640, bottom=1000, scale=40, amp=1.6, drift=(-4, 6),
+                    squash=2.5, shimmer=0.03),
+               dict(kind="fire_flicker", mask="light", amp=0.07, rate=1.2, sync=1.0, bloom=0.25, dance=0.0)]
+# thin smoke from three chimneys of the village, leaning left with the evening breeze
+_CHIMNEY = dict(kind="plume", mask="smoke", masked=True, rise=7.0, scale=10.0, lean=-0.35, base=0.06, core=0.8,
+                color=(196, 202, 212))
+IMMIGRANT_SMOKE = [dict(_CHIMNEY, seed=1, source=(177, 685), height=85, width=(2.5, 20), opacity=1.0),
+                   dict(_CHIMNEY, seed=2, source=(203, 676), height=70, width=(2.5, 16), opacity=0.8),
+                   dict(_CHIMNEY, seed=3, source=(303.5, 608), height=95, width=(2.5, 20), opacity=1.0)]
+# the march across the Belts: mist blowing over the far ice and the columns, spindrift skimming the near floes
+ICE_MIST = [dict(kind="mist", mask="haze", seed=1, flow=(-30, 0), scale=110, stretch=3.0, opacity=0.35, cover=0.5,
+                 soft=2.5, evolve=0.05),
+            dict(kind="mist", mask="drift", seed=2, horizon=400, bottom=1792, flow=(-120, 0), scale=22, stretch=7.0,
+                 opacity=0.35, cover=0.45, soft=0.9, evolve=0.3, color=(236, 242, 250))]
+# the charge: the regimental flag waves in the storm (its outline moves over the sky), the clouds race left; the
+# pike, the sword and the rider never move
+CHARGE_FLAG = [dict(kind="flag_wave", mask="flag", hold="hold", matte=True, pole=((1018, 150), (980, 325)),
+                    fly=(-0.977, -0.212), length=290, wavelength=140, speed=230, amp=3.5, grow=1.3, shade=0.10),
+               dict(kind="sky_drift", mask="sky", hold="hold", flow=(-14, 2), period=4.0, turb=1.5, turb_scale=80)]
+# Poltava: the smoke of the burning camp rises and churns, the small fires flicker
+POLTAVA_SMOKE = [dict(kind="smoke_drift", mask="smoke", flow=(2.5, -9), period=3.5, turb=1.6, turb_scale=22,
+                      turb_speed=0.2),
+                 dict(kind="fire_flicker", mask="fire", amp=0.18, rate=2.5, sync=0.2, bloom=0.35, dance=0.0)]
+# the women: steam rises from the pot (behind the hands, the ladle and the handle), the camp burns behind
+WOMEN_STEAM = [dict(kind="plume", mask="steam", hold="hold", masked=True, source=(650, 714), height=220,
+                    width=(48, 85), rise=14.0, scale=24.0, opacity=0.5, core=0.25, base=0.08, lean=0.06,
+                    color=(206, 208, 210)),
+               dict(kind="smoke_drift", mask="smoke", flow=(2.0, -8.0), period=3.5, turb=1.6, turb_scale=22,
+                    turb_speed=0.2),
+               dict(kind="fire_flicker", mask="fire", amp=0.18, rate=2.5, sync=0.2, bloom=0.35, dance=0.0)]
 
 
 # ======================================================================= FULL
@@ -206,12 +241,14 @@ def full():
     D = 227.5
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
-        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
+        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7,
+                      animate=WINTER_CALM),
         EmberScene(11.6, key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0, animate=IRAQ_SMOKE),
         ClothFlagScene(17.3, fin=0.9),
         Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
-        PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
+        PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84,
+                      animate=IMMIGRANT_SMOKE),
         # bokeh=0 on the close-ups of faces: no out-of-focus snow disc drifts over an eye (fx.draw_snow)
         PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78, bokeh=0.0),
         # hard cuts on the flashes (a 0.06 s dissolve left one double-exposed frame of the two paintings)
@@ -230,13 +267,14 @@ def full():
         # "the Lion of the North, Gustavus Adolphus, and his revolutionary campaigns across Europe": his real German
         # campaign of 1630-32 drawn on a relief map of the time, from the landing on Usedom to his death at Lutzen
         GustavusCampaign(64.9, fin=0.5),
-        PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5),
+        PaintingScene(73.9, "ice", (640, 640, 1250), (640, 1150, 1450), fin=0.5, animate=ICE_MIST),
         NorwayMap(81.7, None, split=83.3, fin=0.6),
         # the owner's charge painting shows the Carolean army of c. 1700 (tricornes, bayonets): it carries "the fall
         # of the Swedish Empire, on the snow-covered plains", then the retreat painting "of Ukraine, at Poltava"
-        PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5),
-        PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9),
+        PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5, animate=CHARGE_FLAG),
+        PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9, animate=POLTAVA_SMOKE),
         PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, even=True, bokeh=0.0,
+                      animate=WOMEN_STEAM,
                       regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
@@ -397,12 +435,14 @@ def reel():
     desat = (47.3, 50.6, 0.0, 0.45)
     scenes = [
         # "peace is taken for granted": a quiet winter evening under the counter
-        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
+        PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7,
+                      animate=WINTER_CALM),
         EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
                    tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0, animate=IRAQ_SMOKE),
         ClothFlagScene(mB(17.3), fin=0.9),
         Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
-        PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
+        PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84,
+                      animate=IMMIGRANT_SMOKE),
         PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78, bokeh=0.0),
         PaintingScene(mC(44.0), "charge", (380, 820, 680), (430, 800, 600), fin=0.0, tint=(1.18, 0.88, 0.84),
                       bokeh=0.0),

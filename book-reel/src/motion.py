@@ -18,6 +18,8 @@ Common parameters of every effect
     hold     mask name or list of names of things in front that must never move (boat, palms, a pole): they stay
              exactly as they are and the motion is filled in behind them (union over all effects of the scene)
     layers   "both" (default), "fg" or "bg": which depth layer is displaced (the other stays still)
+    seed     any value: another noise pattern for effects that share a mask and kind (default: none)
+    matte    True: the foreground matte moves with the displacement (a flag whose outline waves over the sky)
 
 kinds
   water_ripple   still or slow water: wind ripples that travel over a mirror surface. Reflections stay where they are
@@ -34,8 +36,14 @@ kinds
   smoke_drift    a plume that rises and churns: flow loop along flow=(vx, vy) (up = negative vy), spread= (sideways
   steam          growth rate 1/s away from axis=x), turb= / turb_scale= / turb_speed= (swirl of a curl-noise field
                  carried with the smoke), period=; billow=dict(source=(x, y), height=, width=(w0, w1), rise=, opacity=,
-                 scale=, color=None (from the picture), depth="behind" | "front", lean=) adds a procedural plume of
-                 advected fractal noise that grows out of source and fades
+                 scale=, color=None (from the picture), depth="behind" | "front", lean=, core=0 (0..1: a continuous
+                 column near the source), masked=False (True: drawn only inside the mask)) adds a procedural plume
+                 of advected fractal noise that grows out of source and fades
+  plume          that procedural plume alone, its parameters given in the effect (chimney smoke, steam over a pot)
+  mist           drifting mist, haze or blowing snow drawn over the picture (no pixel moves): flow=(vx, vy), scale=
+                 (puff size), stretch= (elongation along x), opacity=, cover= (0..1 misty share), soft=, evolve=
+                 (rate of change of shape), color=None (the brighter quarter of the picture in the mask), horizon= /
+                 bottom= (a ground plane: puffs shrink and slow down toward the horizon, and fade before they alias)
   fire_flicker   lamps, windows, candles, fires: brightness modulated by smooth noise, each blob of the mask on its own
   light_flicker  phase; amp= (share of brightness), rate= (Hz), floor=, bloom= (glow gain), color= (glow colour; None:
                  the lamps' own colour), dance= (px of rising heat shimmer, fires only), sync= (0..1 shared flicker)
@@ -170,7 +178,7 @@ class Effect:
 
     def __init__(self, motion, spec):
         self.m, self.spec = motion, dict(spec)
-        self.seed = zlib.crc32(f"{motion.key}{spec.get('mask')}{spec['kind']}".encode()) & 0xFFFF
+        self.seed = zlib.crc32(f"{motion.key}{spec.get('mask')}{spec['kind']}{spec.get('seed', '')}".encode()) & 0xFFFF
         self.region = motion.mask(spec["mask"])
         self.layers = spec.get("layers", "both")
         self.r4 = cv2.resize(self.region, motion.quarter, interpolation=cv2.INTER_AREA)
@@ -343,6 +351,8 @@ class Billow:
         self.front = spec.get("depth", "behind") == "front"
         self.base = spec.get("base", 0.15)                  # share of the height over which it fades in at the source
         self.seed = parent.seed
+        self.masked = spec.get("masked", False)             # True: drawn only inside the effect's mask
+        self.core = spec.get("core", 0.0)                   # 0..1: a continuous column at the source (thin wisps)
         c = spec.get("color")
         if c is None:                                       # the colour of the denser part of the picture's smoke
             img = motion.L.img
@@ -375,8 +385,15 @@ class Billow:
         u = gx * k + w1[..., 0] * 22.0
         v = (y + rise) * k + w1[..., 0] * 14.0
         a = sample(tex, u, v)[..., 0] + 0.45 * sample(tex, u * 2.03 + 97.0, v * 2.03 + rise * k * 0.6)[..., 0]
-        dens = np.clip((a + 0.6) / 2.6, 0, 1) ** 1.3 * env
+        dens = np.clip((a + 0.6) / 2.6, 0, 1) ** 1.3
+        if self.core > 0:                                   # solid near the source, breaking up as it rises
+            dens = dens + (self.core * np.clip(1 - h / 0.5, 0, 1) ** 2) * (1 - dens)
+        dens = dens * env
         alpha = np.clip(dens * self.opacity, 0, 1)
+        if self.masked:
+            k4 = self.m.quarter[0] / self.m.size[0]
+            alpha *= cv2.remap(self.parent.r4, (x + 0.5) * k4 - 0.5, (y + 0.5) * k4 - 0.5, cv2.INTER_LINEAR,
+                               borderMode=cv2.BORDER_CONSTANT)
         return self.color, alpha, self.front
 
 
@@ -493,6 +510,77 @@ KINDS = {"water_ripple": Ripple, "water_flow": FlowLoop, "sky_drift": FlowLoop, 
          "cloth_sway": FlagWave}
 
 
+class Plume(Effect):
+    """A procedural plume on its own (chimney smoke, steam over a pot): the billow of smoke_drift without moving
+    any picture pixel. The billow parameters are given in the effect itself (source=, height=, width=, ...)."""
+
+    def __init__(self, motion, spec):
+        super().__init__(motion, spec)
+        self.billow = Billow(motion, spec, self)
+
+    def layer(self, x, y, T):
+        return self.billow.layer(x, y, T)
+
+
+class Mist(Effect):
+    """Procedural mist, drifting haze or blowing snow over the picture inside the mask: soft fractal noise carried
+    along flow and slowly changing shape. No picture pixel moves (nothing slides); the veil thickens and thins as
+    it passes. With horizon= the puffs shrink and slow down toward it (a ground plane)."""
+
+    def __init__(self, motion, spec):
+        super().__init__(motion, spec)
+        self.flow = np.array(self.p("flow", (-8.0, 0.0)), np.float32) * U
+        self.scale = self.p("scale", 80.0) * U
+        self.stretch = self.p("stretch", 2.5)
+        self.opacity = self.p("opacity", 0.25)
+        self.cover = self.p("cover", 0.5)
+        self.soft = self.p("soft", 1.0)
+        self.evolve = self.p("evolve", 0.05)
+        self.yh = self.p("horizon", None)
+        self.yb = self.p("bottom", motion.size[1] / U) * U
+        self.front = self.p("depth", "behind") == "front"
+        self.xc = motion.size[0] / 2
+        c = self.p("color")
+        if c is None:                                       # the brighter quarter of the picture in the mask
+            img = motion.L.img
+            reg = cv2.resize(self.region, (img.shape[1], img.shape[0])) > 0.5
+            px = img[reg].astype(np.float32)
+            if len(px):
+                lum = px @ np.array([0.299, 0.587, 0.114], np.float32)
+                c = px[lum >= np.percentile(lum, 75)].mean(0)
+            else:
+                c = (200, 205, 210)
+        self.color = np.array(c, np.float32)
+
+    def layer(self, x, y, T):
+        k4 = self.m.quarter[0] / self.m.size[0]
+        reg = cv2.remap(self.r4, (x + 0.5) * k4 - 0.5, (y + 0.5) * k4 - 0.5, cv2.INTER_LINEAR,
+                        borderMode=cv2.BORDER_CONSTANT)
+        tex = noise_tex("smoke", seed=7 + self.seed % 17)
+        kk = tex.shape[0] / 4.0                             # texture px per puff
+        sx, sy = self.scale * self.stretch, self.scale
+        fade = 1.0
+        if self.yh is None:
+            u, v = (x - self.xc) / sx, y / sy
+        else:                                               # on a ground plane: across = x / s, along = -1 / s
+            s = _persp(y, self.yh * U, self.yb)
+            u, v = (x - self.xc) / (s * sx), -(self.yb - self.yh * U) / (s * sy)
+            fade = np.clip((sy * s * s * self.m.zoom - 4.0) / 8.0, 0, 1)    # puffs under ~4 output px: gone
+        u = u - self.flow[0] * T / sx
+        v = v - self.flow[1] * T / sy
+        a = sample(tex, u * kk, v * kk)[..., 0]
+        b = sample(tex, (u * 2.03 - self.evolve * T) * kk + 157.0, (v * 2.03 + 0.6 * self.evolve * T) * kk + 61.0)
+        d = (a + 0.5 * b[..., 0]) / 1.12
+        th = 1.6 * (0.5 - self.cover)
+        dens = np.clip((d - th) / self.soft + 0.5, 0, 1)
+        dens = dens * dens * (3 - 2 * dens)
+        return self.color, np.clip(dens * reg * fade * self.opacity, 0, 1).astype(np.float32), self.front
+
+
+KINDS["plume"] = Plume
+KINDS["mist"] = Mist
+
+
 # ---------------------------------------------------------------- per-still engine
 class Motion:
     """The effects of one still. apply(shot, T) redraws the moving regions of the shot in place (before the
@@ -534,6 +622,8 @@ class Motion:
         self.loop = [e for e in self.fx if e.loop]
         self.period = self.loop[0].period if self.loop else 4.0
         self.phase_tex = noise_tex("soft", seed=11)
+        # matte=True on an effect (a flag in front of the sky): the foreground's silhouette moves with the cloth
+        self.warp_matte = any(s.get("matte") for s in specs)
 
     def mask(self, name):
         if name not in self._masks:
@@ -621,6 +711,8 @@ class Motion:
             if p is not None:
                 pic.append((p, name, box))
         up = lambda a: cv2.resize(a, (ww, hh), interpolation=cv2.INTER_LINEAR)  # noqa: E731
+        if self.warp_matte and name == "fg":
+            self._dfg = (up(dx), up(dy))
         if vx is None:
             img = cv2.remap(src, mx + up(dx), my + up(dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
             img = img.astype(np.float32)
@@ -645,6 +737,14 @@ class Motion:
             self._apply(shot, T, boxes)
         return shot
 
+    def _plain(self, name, box, shot):
+        """One depth layer inside box exactly as shoot() drew it (no motion) -> float32 (h, w, 3)."""
+        y0, y1, x0, x1 = box
+        i = 0 if name == "fg" else 2
+        src = self.L.img if name == "fg" else self.L.plate
+        return cv2.remap(src, shot.maps[i][y0:y1, x0:x1], shot.maps[i + 1][y0:y1, x0:x1], cv2.INTER_CUBIC,
+                         borderMode=cv2.BORDER_REFLECT_101).astype(np.float32)
+
     def _apply(self, shot, T, boxes):
         bs = list(boxes.values())
         y0, y1 = min(b[0] for b in bs), max(b[1] for b in bs)
@@ -660,8 +760,8 @@ class Motion:
             img = self._layer(name, (b0, b1, b2, b3), shot, T, pic)
             if (b0, b1, b2, b3) == (y0, y1, x0, x1):
                 res[name] = img
-            else:               # outside its box a layer has no weight: the frame as it is stands in
-                lay = cur.copy()
+            else:               # outside its box the layer does not move: the still layer stands in
+                lay = self._plain(name, (y0, y1, x0, x1), shot)
                 lay[b0 - y0:b1 - y0, b2 - x0:b3 - x0] = img
                 res[name] = lay
         # procedural layers: behind -> on the background layer only, front -> over both
@@ -671,13 +771,24 @@ class Motion:
                 if front or nm == name:
                     r = res[nm][b0 - y0:b1 - y0, b2 - x0:b3 - x0]
                     r[...] = cv2.blendLinear(np.full_like(r, 0) + np.asarray(color, np.float32), r, a, 1 - a)
+        if self.warp_matte and "fg" in boxes:
+            # the matte follows the foreground's displacement (picture px -> output px), so the edge of a waving
+            # flag moves out over the sky and back instead of clipping the cloth at its old outline
+            b0, b1, b2, b3 = boxes["fg"]
+            ddx = np.zeros(A.shape, np.float32)
+            ddy = np.zeros(A.shape, np.float32)
+            ddx[b0 - y0:b1 - y0, b2 - x0:b3 - x0] = self._dfg[0] * self.zoom
+            ddy[b0 - y0:b1 - y0, b2 - x0:b3 - x0] = self._dfg[1] * self.zoom
+            gx = np.arange(x1 - x0, dtype=np.float32)[None, :] + ddx
+            gy = np.arange(y1 - y0, dtype=np.float32)[:, None] + ddy
+            A = cv2.remap(A, gx, gy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         B1 = 1 - A
         if "fg" in res and "bg" in res:
             mov = cv2.blendLinear(res["fg"], res["bg"], A, B1)
-        elif "fg" in res:
-            mov = cv2.blendLinear(res["fg"], cur, A, B1)
+        elif "fg" in res:       # the other layer as it is (not the frame: they mix where the matte is soft)
+            mov = cv2.blendLinear(res["fg"], self._plain("bg", (y0, y1, x0, x1), shot), A, B1)
         else:
-            mov = cv2.blendLinear(cur, res["bg"], A, B1)
+            mov = cv2.blendLinear(self._plain("fg", (y0, y1, x0, x1), shot), res["bg"], A, B1)
         if self.has_hold:
             sl = (slice(y0, y1), slice(x0, x1))
             fx_, fy, bx, by = (m[sl] for m in shot.maps)
