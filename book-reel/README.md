@@ -24,6 +24,11 @@ What gives the picture its depth:
 - **Cloth flag** (`src/flag3d.py`): a mass-spring cloth simulation with a fabric shader.
 - **Relief map flight** (`src/map3d.py`, `src/vikings.py`, `src/gustavus.py`): the Viking journeys east and
   Gustavus Adolphus's German campaign, drawn over real terrain.
+- **Motion layers on the stills** (`src/motion.py`): cinemagraph movement inside masks, drawn in the picture's own
+  coordinates so it rides the depth camera. The river runs past the moored Rus boat (ripples travel over the mirror,
+  the reflections stay and wobble) and the smoke over the street in Iraq rises and churns behind the palms. People,
+  boats and trees in front are held still by "hold" masks. Effects: water ripples, flowing water, drifting clouds,
+  smoke and steam (with an optional procedural plume), lamp and fire flicker with bloom, flags and cloth waving.
 - **Finishing** (`src/finish.py`): tone curve, halation, film grain and dithering, the same on every frame.
 
 ## Pipeline
@@ -32,6 +37,7 @@ What gives the picture its depth:
 python3 src/genimages.py MODEL_DIR RealESRGAN_x2.pth   # AI stills (already committed in assets/images/modern, vikings)
 python3 src/police_car.py ...                          # the Swedish police car (see its docstring; committed)
 python3 src/depthfx.py build                           # depth maps for new stills (committed in assets/depth)
+python3 src/motion_masks.py                            # masks of the motion layers (committed in assets/motion)
 python3 src/book3d.py build BPY_DIR                    # 3D book shots, ~35 min on 4 cores (committed in assets/book3d)
 python3 src/transcribe.py /path/to/whisper-small   # build/transcript.json (needs faster-whisper; already committed)
 python3 src/align.py                                # build/words.json: script words with word timings (committed)
@@ -113,6 +119,8 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 
 - `src/timeline.py`: both cuts: voice segments, scenes, titles, weather, flashes and music cues
 - `src/scenes.py`, `src/maps.py`, `src/fx.py`, `src/overlays.py`, `src/captions.py`: the visual layers
+- `src/motion.py`, `src/motion_masks.py`: motion layers on the stills (water, smoke, clouds, flames, cloth) and the
+  recipes their masks are rebuilt from
 - `src/depthfx.py`, `src/book3d.py`, `src/flag3d.py`, `src/map3d.py`, `src/vikings.py`, `src/lower3.py`,
   `src/finish.py`: depth camera, 3D book, cloth flag, relief map, Viking voyage, lower-third labels, finishing
 - `src/render.py`: frame compositor; it pipes raw frames into ffmpeg from parallel workers
@@ -156,6 +164,9 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
   look like real people's; each repaired still keeps its unrepaired base as `<name>_base.jpg`.
 - Depth maps (`assets/depth/`): [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf)
   (Apache-2.0).
+- Motion masks (`assets/motion/`): drawn from recipes in `src/motion_masks.py` (polygons, colour and depth thresholds)
+  and, for the boat, its rowers and oars and for the palms, [Segment Anything](https://huggingface.co/facebook/sam-vit-base)
+  (`facebook/sam-vit-base`, Apache-2.0) from point prompts.
 - Terrain of the relief map (`assets/geo/gmted2010_2arcmin.png`): GMTED2010, U.S. Geological Survey, public domain.
 - 3D book (`assets/book3d/`): rendered for this video with [Blender](https://www.blender.org/) Cycles from the
   supplied cover. The spine is a mock-up in the cover's colours; the printed book's spine may differ.

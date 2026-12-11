@@ -12,6 +12,7 @@ from common import (ASSETS, CRIMSON, GOLD, GOLD_LIGHT, H, ICE, NATO_BLUE, NAVY, 
 import depthfx
 import fx
 import maps
+import motion as motionfx
 from maps import Camera, Route, draw_map, lerp_cam, project, route_layer
 
 
@@ -71,6 +72,9 @@ def preload():
         painting(k)
         if k in used:
             depth_layers(k)
+    for s in (render.V.scenes if getattr(render, "V", None) else []):
+        if getattr(s, "animate", None) and s.parallax > 0 and depth_layers(s.key) is not None:
+            motionfx.motion_for(s.key, depth_layers(s.key), s.animate)
     maps.geodata()
     fx.fog_texture()
     fx.vignette_map()
@@ -144,7 +148,11 @@ class PaintingScene(Scene):
       dof        0..1 depth of field, sharp at focus = "near" / "far" / depth value
       depth_fog  haze on far things (fog_color), graded with the picture
       glow       dict(mask="modern/x_glow.png", color=(r, g, b), rate=Hz[, gain=, bloom=]): pulsing lamps from a
-                 greyscale mask aligned with the still (alternating double flashes; a missing file is ignored)"""
+                 greyscale mask aligned with the still (alternating double flashes; a missing file is ignored)
+      animate    list of motion layers, dict(kind="water_ripple" | "water_flow" | "sky_drift" | "smoke_drift" |
+                 "steam" | "fire_flicker" | "light_flicker" | "flag_wave" | "cloth_sway", mask=..., ...): water,
+                 smoke, clouds, flames and cloth that move inside masks, locked to the depth camera (src/motion.py;
+                 masks from src/motion_masks.py). Empty: the still does not move."""
     fog = 0.10
     sat = 1.0
     bright = 1.0
@@ -163,6 +171,7 @@ class PaintingScene(Scene):
     soft_near = 1.0     # share of `blur` that the focus plane keeps (EmberScene: softness from depth)
     depth_fog = 0.08
     glow = None
+    animate = ()
 
     def __init__(self, t0, key, k0, k1, **kw):
         super().__init__(t0, None, **kw)
@@ -220,6 +229,9 @@ class PaintingScene(Scene):
             view = tuple(lerp(p, q, u) for p, q in zip(v0, v1))
             c = u - 0.5                                             # the middle of the scene is the neutral pose
             shot = depthfx.shoot(L, view, (dx * c * view[2], dy * c * view[3], dz * c), self.pivot)
+            if self.animate:
+                mot = motionfx.motion_for(self.key, L, self.animate)
+                mot.apply(shot, self.out_time(t))
             self.last_matte, self.last_depth = shot.matte, shot.depth
             sig = self.blur + 14.0 * self.dof
             if sig > 0:
@@ -236,6 +248,8 @@ class PaintingScene(Scene):
             v = smooth(progress(t, ta, tb))
             sat, bright = lerp(sat, s2, v), lerp(bright, b2, v)
         out = fx.grade_array(a, sat=sat, bright=bright, tint=self.tint)
+        if shot is not None and self.animate:
+            mot.light(out, shot, self.out_time(t))
         if shot is not None and self.glow:
             g = depthfx.glow_mask(self.key, self.glow["mask"], L)
             if g is not None:

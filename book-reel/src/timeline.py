@@ -188,6 +188,16 @@ WHITE = (255, 255, 255)
 REDF = (255, 90, 70)
 
 
+# ======================================================================= motion layers on the stills (src/motion.py;
+# masks: src/motion_masks.py). Positions in key-frame px, speeds in key px per second.
+# the river runs past the moored boat: ripples travel over the mirror, the reflections stay and wobble
+RIVER_RUS = [dict(kind="water_ripple", mask="water", hold="hold", horizon=560, scale=40, amp=2.0, drift=(-14, 0),
+                  squash=3.0, shimmer=0.04)]
+# the smoke over the far end of the street rises and churns behind the palms
+IRAQ_SMOKE = [dict(kind="smoke_drift", mask="smoke", hold="hold", layers="bg", flow=(-3.5, -12), period=3.5,
+                   spread=0.02, axis=480, turb=2.5, turb_scale=50, turb_speed=0.15)]
+
+
 # ======================================================================= FULL
 FRACTURES = [142.4, 144.08, 144.96, 147.16, 149.36]
 
@@ -198,7 +208,7 @@ def full():
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
         EmberScene(11.6, key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
-                   tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
+                   tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0, animate=IRAQ_SMOKE),
         ClothFlagScene(17.3, fin=0.9),
         Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
         PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
@@ -209,7 +219,8 @@ def full():
         PaintingScene(44.92, "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.0),
         PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.0),
         # the Vikings: how they really went east - small rowing boats on the rivers, then the route itself
-        PaintingScene(48.2, "v_river_rus", (384, 672, 1344), (398, 748, 1080), fin=0.9, trans="dip", sat=0.92, bright=0.86),
+        PaintingScene(48.2, "v_river_rus", (384, 672, 1344), (398, 748, 1080), fin=0.9, trans="dip", sat=0.92, bright=0.86,
+                      animate=RIVER_RUS),
         PaintingScene(51.05, "v_sword_x", (398, 450, 840), (398, 430, 700), fin=0.08, bright=0.95),
         # "their ships": the voyage map opens on the square-sailed ship at Birka (no AI still of a Viking sea-going
         # ship came out right: they had booms, topmasts, painted hulls)
@@ -388,7 +399,7 @@ def reel():
         # "peace is taken for granted": a quiet winter evening under the counter
         PaintingScene(0.0, "m_winter_calm", (384, 672, 1344), (384, 704, 1236), fin=0.0, sat=0.9, bright=0.7),
         EmberScene(mB(11.6), key="m_iraq_ruins", k0=(384, 769, 1150), k1=(384, 844, 1000), fin=0.0, blur=0, sat=0.85, bright=0.72,
-                   tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0),
+                   tint=(1.12, 0.95, 0.8), fog=0.22, embers=0.0, animate=IRAQ_SMOKE),
         ClothFlagScene(mB(17.3), fin=0.9),
         Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
         PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
