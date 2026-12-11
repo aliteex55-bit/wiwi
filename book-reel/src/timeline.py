@@ -207,8 +207,8 @@ NOW_STOCKHOLM = [dict(kind="water_ripple", mask="water", horizon=-800, bottom=39
                       squash=2.0, aspect=3.0, chop=0.5, shimmer=0.06)]
 # Stockholm in a storm: wind-driven chop travels over the harbour, the clouds roll in from the right (faster
 # overhead); the quay, the boats, the roofs, chimneys and antennas never move
-STORM = [dict(kind="water_flow", mask="water", hold="hold", flow=(-12, 3), horizon=700, period=4.0,
-              ripple=dict(horizon=700, scale=55, amp=3.0, drift=(-22, 5), squash=3.0, chop=0.6, shimmer=0.06)),
+STORM = [dict(kind="water_flow", mask="water", hold="hold", flow=(-8, 2), horizon=700, period=3.0,
+              ripple=dict(horizon=700, scale=55, amp=1.0, drift=(-16, 4), squash=3.0, chop=0.3, shimmer=0.06)),
          dict(kind="sky_drift", mask="sky", hold="hold", field="skyflow", vmax=20, period=4.0, turb=1.5, turb_scale=90,
               turb_speed=0.1)]
 # the police car: wind ripples run over the puddles, so the reflections of the lamp and the blue lights shimmer
@@ -246,7 +246,7 @@ IMMIGRANT_SMOKE = [dict(_CHIMNEY, seed=1, source=(177, 685), height=85, width=(2
                    dict(_CHIMNEY, seed=2, source=(203, 676), height=70, width=(2.5, 16), opacity=0.8),
                    dict(_CHIMNEY, seed=3, source=(303.5, 608), height=95, width=(2.5, 20), opacity=1.0)]
 # the march across the Belts: mist blowing over the far ice and the columns, spindrift skimming the near floes
-ICE_MIST = [dict(kind="mist", mask="haze", seed=1, flow=(-30, 0), scale=110, stretch=3.0, opacity=0.35, cover=0.5,
+ICE_MIST = [dict(kind="mist", mask="haze", seed=1, flow=(-18, 0), scale=110, stretch=3.0, opacity=0.15, cover=0.55,
                  soft=2.5, evolve=0.05),
             dict(kind="mist", mask="drift", seed=2, horizon=400, bottom=1792, flow=(-120, 0), scale=22, stretch=7.0,
                  opacity=0.35, cover=0.45, soft=0.9, evolve=0.3, color=(236, 242, 250))]
@@ -255,10 +255,6 @@ ICE_MIST = [dict(kind="mist", mask="haze", seed=1, flow=(-30, 0), scale=110, str
 CHARGE_FLAG = [dict(kind="flag_wave", mask="flag", hold="hold", matte=True, pole=((1018, 150), (980, 325)),
                     fly=(-0.977, -0.212), length=290, wavelength=140, speed=230, amp=3.5, grow=1.3, shade=0.10),
                dict(kind="sky_drift", mask="sky", hold="hold", flow=(-14, 2), period=4.0, turb=1.5, turb_scale=80)]
-# Poltava: the smoke of the burning camp rises and churns, the small fires flicker
-POLTAVA_SMOKE = [dict(kind="smoke_drift", mask="smoke", flow=(2.5, -9), period=3.5, turb=1.6, turb_scale=22,
-                      turb_speed=0.2),
-                 dict(kind="fire_flicker", mask="fire", amp=0.18, rate=2.5, sync=0.2, bloom=0.35, dance=0.0)]
 # the women: steam rises from the pot (behind the hands, the ladle and the handle), the camp burns behind
 WOMEN_STEAM = [dict(kind="plume", mask="steam", hold="hold", masked=True, source=(650, 714), height=220,
                     width=(48, 85), rise=14.0, scale=24.0, opacity=0.5, core=0.25, base=0.08, lean=0.06,
@@ -307,7 +303,7 @@ def full():
         # the owner's charge painting shows the Carolean army of c. 1700 (tricornes, bayonets): it carries "the fall
         # of the Swedish Empire, on the snow-covered plains", then the retreat painting "of Ukraine, at Poltava"
         PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5, animate=CHARGE_FLAG),
-        PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9, animate=POLTAVA_SMOKE),
+        PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9),
         PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, even=True, bokeh=0.0,
                       animate=WOMEN_STEAM,
                       regrade=(105.9, 107.2, 0.0, 0.45)),

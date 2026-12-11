@@ -95,6 +95,14 @@ a Swedish JAS 39 Gripen with its Czech wingman, and the Visby-class stealth corv
 credits). A 3D model of the Visby class (`src/visby3d.py`, Blender) was built first and replaced by the
 photograph, which looks more real; the script is kept.
 
+## Motion in the stills
+
+Many stills carry cinemagraph motion (`src/motion.py`; per-scene `animate=[...]` in `src/timeline.py`; masks in
+`assets/motion/`, rebuilt from recipes by `src/motion_masks.py`). Water flows and ripples, smoke and mist drift,
+steam rises, fires and lamps flicker, clouds roll and the charge painting's flag waves. Only the masked region
+moves: people, faces, boats, ships and buildings are held exactly still. Motion is drawn in picture space
+through the depth camera's sampling maps, so it stays locked to the parallax.
+
 ## Narration takes and design time
 
 The edit was authored against the first narration take (`assets/narration_v1.mp3`, word timings in
