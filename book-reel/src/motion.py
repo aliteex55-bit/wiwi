@@ -150,6 +150,14 @@ def _fill(img, hole):
     """Paint img (uint8 RGB) where hole (bool) by spreading the colours around it (normalised convolution at half
     size, coarse to fine): what moving water or smoke shows when it slides out from behind a held object."""
     h, w = hole.shape
+    if h * w > 12e6:            # a big photo with a small held thing (the corvette): fill only around it, the
+        ys, xs = np.nonzero(hole)   # picture far away has no weight (the margin is 4 times the widest blur)
+        if len(ys) and (np.ptp(ys) + 1) * (np.ptp(xs) + 1) < 0.25 * h * w:
+            y0, y1 = max(0, ys.min() - 800), min(h, ys.max() + 801)
+            x0, x1 = max(0, xs.min() - 800), min(w, xs.max() + 801)
+            res = img.copy()
+            res[y0:y1, x0:x1] = _fill(np.ascontiguousarray(img[y0:y1, x0:x1]), hole[y0:y1, x0:x1])
+            return res
     sm = cv2.resize(img, (w // 2, h // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
     ok = cv2.resize((~hole).astype(np.float32), (w // 2, h // 2), interpolation=cv2.INTER_AREA)
     ok = (ok > 0.999).astype(np.float32)

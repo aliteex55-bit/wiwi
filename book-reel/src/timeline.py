@@ -196,9 +196,44 @@ RIVER_RUS = [dict(kind="water_ripple", mask="water", hold="hold", horizon=560, s
                   squash=3.0, shimmer=0.04),
              dict(kind="mist", mask="mist", flow=(10, 0), scale=70, stretch=2.5, opacity=0.3, cover=0.6, soft=1.4,
                   evolve=0.04)]
-# the smoke over the far end of the street rises and churns behind the palms
+# the smoke over the far end of the street rises and churns behind the palms; a faint dust haze drifts over the far
+# street (far depth only: it never crosses the walkers or the cars)
 IRAQ_SMOKE = [dict(kind="smoke_drift", mask="smoke", hold="hold", layers="bg", flow=(-3.5, -12), period=3.5,
-                   spread=0.02, axis=480, turb=2.5, turb_scale=50, turb_speed=0.15)]
+                   spread=0.02, axis=480, turb=2.5, turb_scale=50, turb_speed=0.15),
+              dict(kind="mist", mask="dust", flow=(12, 0), scale=60, stretch=3.0, opacity=0.14, cover=0.5, soft=1.0,
+                   evolve=0.06)]
+# Stockholm at night from above: the reflected city lights shimmer in the channel (the moored boats stay still)
+NOW_STOCKHOLM = [dict(kind="water_ripple", mask="water", horizon=-800, bottom=390, scale=22, amp=1.6, drift=(-9, 0),
+                      squash=2.0, aspect=3.0, chop=0.5, shimmer=0.06)]
+# Stockholm in a storm: wind-driven chop travels over the harbour, the clouds roll in from the right (faster
+# overhead); the quay, the boats, the roofs, chimneys and antennas never move
+STORM = [dict(kind="water_flow", mask="water", hold="hold", flow=(-12, 3), horizon=700, period=4.0,
+              ripple=dict(horizon=700, scale=55, amp=3.0, drift=(-22, 5), squash=3.0, chop=0.6, shimmer=0.06)),
+         dict(kind="sky_drift", mask="sky", hold="hold", field="skyflow", vmax=20, period=4.0, turb=1.5, turb_scale=90,
+              turb_speed=0.1)]
+# the police car: wind ripples run over the puddles, so the reflections of the lamp and the blue lights shimmer
+POLICE_PUDDLES = [dict(kind="water_ripple", mask="water", horizon=500, scale=30, amp=1.6, drift=(-6, 3), squash=3.0,
+                       chop=0.6, shimmer=0.04)]
+# the cracked street: meltwater ripples run down the crack toward us (the ice slabs and snow banks stay still),
+# the distant street lights twinkle softly
+CRACKED_STREET = [dict(kind="water_ripple", mask="water", hold="hold", horizon=350, scale=30, amp=1.8, drift=(0, 22),
+                       squash=3.0, aspect=2.0, chop=0.6, shimmer=0.05),
+                  dict(kind="light_flicker", mask="bokeh", amp=0.07, rate=0.45, sync=0.15, bloom=0.0)]
+# the ski patrol: thin mist drifts among the far pines (far depth only: never over the near trunks or the skiers)
+SKI_MIST = [dict(kind="mist", mask="mist", flow=(-9, 0), scale=70, stretch=3.0, opacity=0.22, cover=0.45, soft=0.9,
+                 evolve=0.06)]
+# the home front: steam curls up from the two open cups and fades below the faces
+_CUP = dict(kind="plume", mask="steam", depth="front", masked=True, width=(5, 18), rise=10, opacity=0.6, scale=12,
+            core=0.4, base=0.12, color=(215, 212, 208))
+HOME_STEAM = [dict(_CUP, seed=1, source=(300, 845), height=42),
+              dict(_CUP, seed=2, source=(457, 773), height=55, lean=0.1)]
+# HSwMS Karlstad (a real photo): the sea's wavelets travel and shimmer, the waterjets' foam streams off the transom
+# and the spray churns; the ship, her masts and antennas never move
+_SEA_RIPPLE = dict(horizon=-3000, scale=14, amp=0.8, drift=(-6, 2), squash=1.5, aspect=2.0, chop=0.5, shimmer=0.02)
+CORVETTE = [dict(kind="water_flow", mask="sea", hold="hold", flow=(-5, 1.5), period=2.5, ripple=_SEA_RIPPLE),
+            dict(kind="water_flow", mask="wake", hold="hold", field="wakeflow", vmax=40),
+            dict(kind="smoke_drift", mask="spray", hold="hold", flow=(-16, -7), turb=3.0, turb_scale=22,
+                 turb_speed=0.3)]
 # the opening's winter evening: small wind ripples on the mirror-calm lake, firelight in the cabin's open door
 # flickering together with its reflection
 WINTER_CALM = [dict(kind="water_ripple", mask="water", horizon=640, bottom=1000, scale=40, amp=1.6, drift=(-4, 6),
@@ -278,19 +313,24 @@ def full():
                       regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
-        PaintingScene(110.72, "m_now_stockholm_b", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85),
+        PaintingScene(110.72, "m_now_stockholm_b", (384, 700, 1344), (384, 660, 1190), fin=0.12, sat=0.95, bright=0.85,
+                      animate=NOW_STOCKHOLM),
         NatoMap(112.5, None, dict(out=(113.6, 117.4), invasion=116.54, abandon=121.82, nato=124.68, zoom=(125.9, 128.3)), fin=0.6),
-        PaintingScene(127.9, "m_stockholm_storm_b", (384, 700, 1344), (384, 610, 1110), fin=0.5, sat=0.75, bright=0.78),
+        PaintingScene(127.9, "m_stockholm_storm_b", (384, 700, 1344), (384, 610, 1110), fin=0.5, sat=0.75, bright=0.78,
+                      animate=STORM),
         SwedenFracture(134.0, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=1.0),
         # each fracture of the list cuts to an image of it
         PaintingScene(142.4, "m_metro_crowd", (384, 960, 760), (384, 970, 740), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(144.08, "m_suburb_blocks_b", (384, 672, 1344), (384, 690, 1270), fin=0.1, sat=0.6, bright=0.55),
         PaintingScene(144.96, "m_police_lights", (384, 672, 1344), (390, 690, 1240), fin=0.1, sat=0.85, bright=0.7,
-                      glow=dict(mask="modern/police_lights_glow.png", color=(70, 120, 255), rate=1.4)),
+                      glow=dict(mask="modern/police_lights_glow.png", color=(70, 120, 255), rate=1.4),
+                      animate=POLICE_PUDDLES),
         PaintingScene(147.16, "m_divided_square", (384, 672, 1344), (384, 672, 1210), fin=0.1, sat=0.6, bright=0.55),
-        PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55),
+        PaintingScene(149.36, "m_cracked_street", (384, 700, 1344), (384, 720, 1180), fin=0.1, sat=0.6, bright=0.55,
+                      animate=CRACKED_STREET),
         SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),
-        PaintingScene(165.2, "m_ski_patrol_b", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72),
+        PaintingScene(165.2, "m_ski_patrol_b", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72,
+                      animate=SKI_MIST),
         Book3DScene(172.5, "hero", fin=0.9, trans="dip", push=(1.0, 1.05), sheen_at=173.3),
         PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8,
                       bokeh=0.0),
@@ -300,10 +340,11 @@ def full():
         PaintingScene(184.5, "gripen", (585, 470, 940), (588, 480, 860), fin=0.5, sat=0.5, bright=0.5),
         PaintingScene(187.9, "gripen", (1650, 745, 760), (1655, 760, 700), fin=0.35, sat=0.5, bright=0.5),
         PaintingScene(190.6, "m_home_front", (384, 500, 1000), (384, 490, 960), fin=0.5, sat=0.5, bright=0.42,
-                      regrade=(194.9, 196.8, 0.85, 0.62), bokeh=0.0),
+                      regrade=(194.9, 196.8, 0.85, 0.62), bokeh=0.0, animate=HOME_STEAM),
         Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=200.6),
         # a real Swedish Visby-class stealth corvette, HSwMS Karlstad, under way in the Baltic (the camera follows her)
-        PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62),
+        PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62,
+                      animate=CORVETTE),
         IcyEurope(213.4, fin=0.6),
         Book3DScene(220.3, "end", fin=0.9, trans="dip", start=0.4, sheen_at=222.6),
     ]
@@ -454,12 +495,14 @@ def reel():
         PaintingScene(49.1, "poltava", (1060, 640, 940), (1020, 630, 860), fin=0.2, regrade=desat),
         PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat, bokeh=0.0),
         Dark(mD(108.75), fin=0.5),
-        PaintingScene(mD(110.72), "m_now_stockholm_b", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85),
+        PaintingScene(mD(110.72), "m_now_stockholm_b", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85,
+                      animate=NOW_STOCKHOLM),
         NatoMap(mE(111.9) + 0.7, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),
                                             nato=mE(124.68)), fin=0.6),
         Dark(mF(180.2), fin=0.5),
         Book3DScene(72.3, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=75.4),
-        PaintingScene(mG(208.5), "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62),
+        PaintingScene(mG(208.5), "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62,
+                      animate=CORVETTE),
         IcyEurope(mG(213.4), fin=0.6),
         Book3DScene(mG(220.3), "end", fin=0.9, trans="dip", start=0.4, sheen_at=mG(222.6)),
     ]
