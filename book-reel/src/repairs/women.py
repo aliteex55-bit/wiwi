@@ -4,14 +4,17 @@ The film shows the HD copy: after a run, `flock /tmp/heavy.lock python3 src/dept
 The eight faces are all good and are left alone. The shots that show these hands: the full cut's long pan under
 'THE INVISIBLE DEFENSE' (it holds on the bandaging scene for about 5 s) and the reel's 1 s black-and-white shot of
 it; both cuts' 2.9 s shot of the bowl woman, the wounded man and the right officer (about 2.1x to 2.4x).
-Each window lies clear of every other fix's mask, except the last: it repaints the pot hand again on top of the
-fix before it, so those two must stay in this order.
+Each window lies clear of every other fix's mask, except the last two: the sixth repaints the pot hand again on
+top of the fix before it, and the seventh (the pot itself, a modern stainless-steel stockpot made period iron) has
+the repaired hand in its window, so these must stay in this order and at the end.
 """
 
 NEG = ("photograph, text, letters, watermark, signature, deformed, disfigured, blurry, bad anatomy, deformed eyes, "
        "eye patch, extra fingers, extra limbs")
 HAND_NEG = NEG + ", fused fingers, missing fingers, mitten, glove, claw, blob, lump, six fingers"
 TUCK_NEG = HAND_NEG + ", merged hands, one hand with two arms, ring, hook, loop, chain, rope"
+POT_NEG = (NEG + ", stainless steel, chrome, aluminium, polished silver metal, shiny steel, modern stockpot, "
+           "saucepan, riveted handles, loop handles, side handles, two handles, plastic, enamel, hand, fingers")
 STYLE = "18th-century oil painting, realistic, muted winter colours"
 
 FIXES = {("women", "faces"): [
@@ -66,4 +69,20 @@ FIXES = {("women", "faces"): [
          prompt="oil painting, " + STYLE + ", a peasant woman's hand from a rolled-back brown wool sleeve gripping "
                 "the thin wire bail of a steaming pot, fingers curled round the wire; behind her hand a second "
                 "woman's grey linen sleeve, her hand hidden behind the first, steam"),
+    # the soup pot between the two women was a modern stainless-steel stockpot with riveted loop handles (two
+    # stacked on its right side): wrong for a Swedish home front of about 1700-1720. Now a sooty, rounded cast-iron
+    # pot with a thick rim and small ears, the kind hung over the fire by an iron bail; the bail and the hand on it
+    # (the two fixes above) are outside the mask and stay as they were (full cut's pan, about 82-86 s). A small
+    # hook still hangs from the rim on the left: three small repaints of it (0.5, 0.8, 0.9) left it, or made it a
+    # ring or a shorter tab, so it stays. Tried: a hammered copper kettle (seed 1: the soup turned into a bare empty
+    # pot, the ladle a club); a shorter prompt (seed 2: a smaller pot, the bail ending in mid-air; seed 3: a rusty
+    # straight-sided stockpot with loop handles again). CLIP drops the prompt's last words (over 77 tokens).
+    dict(poly=[(558, 730), (566, 715), (585, 705), (615, 699), (650, 696), (690, 697), (716, 700), (734, 706),
+               (752, 710), (755, 744), (737, 750), (734, 790), (720, 807), (690, 816), (650, 819), (612, 815),
+               (588, 807), (577, 790), (575, 754), (558, 749)],
+         pad=90, strength=0.8, grow=4, feather=5, seed=1, neg=POT_NEG,
+         prompt="oil painting, " + STYLE + ", a heavy old blackened cast-iron cooking pot with a rounded belly and "
+                "a thick rim, sooty dull black iron, a small cast ear at each side of the rim holding a thin iron "
+                "wire bail, full of brown soup, a wooden ladle in the soup, steam rising, soft warm highlights on "
+                "the iron, winter daylight"),
 ]}

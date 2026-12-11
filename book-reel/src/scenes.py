@@ -83,6 +83,8 @@ class Scene:
     fog = 0.0          # fog amount
     fog_color = (150, 170, 200)
     embers = 0.0
+    bokeh = 1.0        # opacity of the out-of-focus near snow discs on this scene; 0 where faces fill the frame,
+                       # so a disc never drifts over an eye like a cataract (the in-focus snow is unchanged)
     band = True        # caption band allowed
     last_matte = None  # after render(): float32 (H, W) matte of the frame's foreground (far snow falls behind it)
     last_depth = None  # after render(): float32 (H/4, W/4) depth of the frame, 1 = near (fog thickens with distance)

@@ -129,7 +129,11 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
 
 - Fonts: Cinzel, Cormorant and EB Garamond, all under the SIL Open Font License (`assets/fonts/OFL.txt`)
 - Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain. Crimea is drawn as part of Ukraine.
-- Paintings, book cover and narration: supplied by the author
+- Paintings, book cover and narration: supplied by the author. In three of the paintings (charge, Poltava, the
+  women at home) faces and hands that the image generator had melted or fused were repainted with SDXL
+  inpainting (`src/inpaint.py`, every fix listed in `src/repairs/<name>.py`), and the modern steel stockpot in
+  the women's painting became a cast-iron pot of the period. The untouched originals are kept in
+  `assets/images/original/`.
 - Gustav Vasa (`assets/images/vasa_mora_sandberg.jpg`): Johan Gustaf Sandberg, *Gustav Vasa addressing the men of
   Dalarna in Mora* (1836), Nationalmuseum, Stockholm, from its public-domain reproduction on Wikimedia Commons
   (the painter died in 1854). Trimmed at the edges, otherwise unchanged.
@@ -147,7 +151,9 @@ current take it cuts the loudness range from 8.1 to 6.3 LU.
   and upscaled with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause).
   Each prompt in the script illustrates one line of the narration. Every real object shown in them (ships,
   swords, buildings, vehicles) was checked against what it really looks like; pictures that failed were made
-  again or repaired with `src/inpaint.py` (SDXL inpainting, colour transfer and cloning, each fix listed there).
+  again or repaired with `src/inpaint.py` (SDXL inpainting, colour transfer and cloning, each fix listed there
+  or in `src/repairs/`). Faces, hands and bodies were audited in every picture and repaired where they did not
+  look like real people's; each repaired still keeps its unrepaired base as `<name>_base.jpg`.
 - Depth maps (`assets/depth/`): [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf)
   (Apache-2.0).
 - Terrain of the relief map (`assets/geo/gmted2010_2arcmin.png`): GMTED2010, U.S. Geological Survey, public domain.

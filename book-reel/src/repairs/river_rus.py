@@ -9,6 +9,8 @@ light-brown hair, D the big rower on the right in three-quarter view.
 All four faces and four hands the review found are repaired: every man now has two open, matching eyes and a
 closed mouth, and every hand five fingers. B's hand comes after C's face and its window holds that face's mask,
 and the same goes for A's face, so a change to either face repaints B's hand as well.
+The last two fixes take out two things that do not belong in the 9th-10th century, both on D: a pale wire hanging
+from his earlobe and a knitted rib cuff on his oar arm.
 """
 
 STYLE = "oil painting, painterly realism, cold muted blue-grey palette, soft overcast misty light"
@@ -74,4 +76,21 @@ FIXES = {("river_rus", "faces"): [
          neg=HAND_NEG2 + ", box, phone, lighter, metal, object",
          prompt=STYLE + ", a man's hand with five fingers loosely gripping the front edge of his dark brown wool "
                 "cloak at his chest, clear knuckles"),
+    # D's ear: a thin pale kinked line hangs from his earlobe down into his beard, like an earphone cable or a
+    # modern wire. Now plain dark beard below the ear. At 0.45 (seed 1, asking for "long brown hair") the pale line
+    # stayed, read as a light strand of hair; seed 2 at 0.6 also cleared it but reddened the ear.
+    dict(box=(765, 1233, 782, 1265), pad=70, strength=0.55, grow=2, feather=3, seed=3,
+         neg=NEG2 + ", wire, cable, earphone, earring, jewelry, string, thread, cord",
+         prompt=STYLE + ", side of a Viking Age man's head in shadow, his ear half hidden by long dark brown hair, "
+                "a full dark red-brown beard below the ear, plain hair and beard strands"),
+    # D's sleeve above his oar hand: the hand's repaint (above) gave it a dark grey knitted rib cuff like a modern
+    # sweater. Now a plain dark wool sleeve end with a soft fold and no ribbing; the mask stops short of the hand,
+    # which keeps its pixels. Asked for light brown, the model kept the dark colour even at 0.75; there seed 2 drew
+    # a crisp double hem like neoprene and seed 3 left faint vertical ribs.
+    dict(poly=[(838, 1378), (842, 1370), (852, 1365), (866, 1365), (878, 1371), (886, 1381), (890, 1396),
+               (888, 1410), (882, 1420), (872, 1426), (869, 1416), (869, 1402), (866, 1392), (860, 1385),
+               (850, 1380), (840, 1381)], pad=80, strength=0.65, grow=1, feather=2, seed=1,
+         neg=NEG2 + ", knitted, ribbed cuff, ribbing, knitwear, sweater, elastic, stripes, glove",
+         prompt=STYLE + ", the loose end of a plain woven light-brown wool tunic sleeve at a man's wrist, soft "
+                "folds of coarse homespun cloth, shadow under the sleeve"),
 ]}

@@ -202,10 +202,12 @@ def full():
         ClothFlagScene(17.3, fin=0.9),
         Book3DScene(23.2, "reveal", fin=0.9, sheen_at=26.0),
         PaintingScene(33.6, "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
-        PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78),
-        PaintingScene(44.0, "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
-        PaintingScene(44.92, "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
-        PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
+        # bokeh=0 on the close-ups of faces: no out-of-focus snow disc drifts over an eye (fx.draw_snow)
+        PaintingScene(40.3, "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78, bokeh=0.0),
+        # hard cuts on the flashes (a 0.06 s dissolve left one double-exposed frame of the two paintings)
+        PaintingScene(44.0, "charge", (380, 820, 680), (430, 800, 600), fin=0.0, tint=(1.18, 0.88, 0.84), bokeh=0.0),
+        PaintingScene(44.92, "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.0),
+        PaintingScene(45.56, "cover", (540, 870, 820), (540, 860, 760), fin=0.0),
         # the Vikings: how they really went east - small rowing boats on the rivers, then the route itself
         PaintingScene(48.2, "v_river_rus", (384, 672, 1344), (398, 748, 1080), fin=0.9, trans="dip", sat=0.92, bright=0.86),
         PaintingScene(51.05, "v_sword_x", (398, 450, 840), (398, 430, 700), fin=0.08, bright=0.95),
@@ -223,7 +225,7 @@ def full():
         # of the Swedish Empire, on the snow-covered plains", then the retreat painting "of Ukraine, at Poltava"
         PaintingScene(86.2, "charge", (1000, 576, 1152), (1280, 565, 1040), fin=0.5),
         PaintingScene(90.5, "poltava", (1250, 600, 1100), (1060, 640, 960), fin=0.5, sat=0.9),
-        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, even=True,
+        PaintingScene(93.8, "women", (560, 576, 1152), (1480, 600, 1060), fin=0.5, even=True, bokeh=0.0,
                       regrade=(105.9, 107.2, 0.0, 0.45)),
         Dark(106.9, fin=0.9),
         # ---- modern day: photographic images (src/genimages.py) from here on
@@ -241,14 +243,15 @@ def full():
         SwedenFracture(152.4, None, cracks=FRACTURES, dims=[(141.9, 142.6, 0.62), (152.6, 153.6, 0.4)], fin=0.8),
         PaintingScene(165.2, "m_ski_patrol_b", (384, 700, 1344), (400, 720, 1150), fin=0.5, sat=0.6, bright=0.72),
         Book3DScene(172.5, "hero", fin=0.9, trans="dip", push=(1.0, 1.05), sheen_at=173.3),
-        PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8),
+        PaintingScene(175.6, "m_together", (384, 672, 1344), (384, 749, 1190), fin=0.5, sat=0.8, bright=0.8,
+                      bokeh=0.0),
         Dark(179.4, fin=0.6),
         # a real Swedish Gripen ("advanced weapons"), then the allied Czech Gripen flying with it ("foreign alliances"):
         # the jets sit low in the frame, under the lines of text
         PaintingScene(184.5, "gripen", (585, 470, 940), (588, 480, 860), fin=0.5, sat=0.5, bright=0.5),
         PaintingScene(187.9, "gripen", (1650, 745, 760), (1655, 760, 700), fin=0.35, sat=0.5, bright=0.5),
         PaintingScene(190.6, "m_home_front", (384, 500, 1000), (384, 490, 960), fin=0.5, sat=0.5, bright=0.42,
-                      regrade=(194.9, 196.8, 0.85, 0.62)),
+                      regrade=(194.9, 196.8, 0.85, 0.62), bokeh=0.0),
         Book3DScene(197.5, "rise", fin=0.9, trans="dip", start=0.4, push=(1.0, 1.025), sheen_at=200.6),
         # a real Swedish Visby-class stealth corvette, HSwMS Karlstad, under way in the Baltic (the camera follows her)
         PaintingScene(208.5, "corvette", (1300, 800, 1400), (1352, 776, 1200), fin=1.4, sat=0.5, bright=0.62),
@@ -389,15 +392,16 @@ def reel():
         ClothFlagScene(mB(17.3), fin=0.9),
         Book3DScene(mC(23.2), "reveal", fin=0.9, sheen_at=mC(26.0)),
         PaintingScene(mC(33.6), "m_immigrant_view", (384, 672, 1344), (392, 690, 1290), fin=0.5, sat=0.95, bright=0.84),
-        PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78),
-        PaintingScene(mC(44.0), "charge", (380, 820, 680), (430, 800, 600), fin=0.06, tint=(1.18, 0.88, 0.84)),
-        PaintingScene(mC(44.92), "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.06),
-        PaintingScene(mC(45.56), "cover", (540, 870, 820), (540, 860, 760), fin=0.06),
+        PaintingScene(mC(40.3), "women", (1700, 640, 900), (1610, 620, 800), fin=0.5, sat=0.5, bright=0.78, bokeh=0.0),
+        PaintingScene(mC(44.0), "charge", (380, 820, 680), (430, 800, 600), fin=0.0, tint=(1.18, 0.88, 0.84),
+                      bokeh=0.0),
+        PaintingScene(mC(44.92), "ice", (1080, 1150, 680), (1030, 1130, 600), fin=0.0),
+        PaintingScene(mC(45.56), "cover", (540, 870, 820), (540, 860, 760), fin=0.0),
         # 'not just a book about the past': the eras flash by and drain of colour
         PaintingScene(47.25, "ice", (640, 700, 1250), (640, 900, 1150), fin=0.25, regrade=desat),
         PaintingScene(48.2, "charge", (1300, 560, 1050), (1250, 560, 950), fin=0.2, regrade=desat),
         PaintingScene(49.1, "poltava", (1060, 640, 940), (1020, 630, 860), fin=0.2, regrade=desat),
-        PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat),
+        PaintingScene(50.0, "women", (1480, 600, 1060), (1450, 600, 980), fin=0.2, regrade=desat, bokeh=0.0),
         Dark(mD(108.75), fin=0.5),
         PaintingScene(mD(110.72), "m_now_stockholm_b", (384, 700, 1344), (384, 670, 1250), fin=0.12, sat=0.95, bright=0.85),
         NatoMap(mE(111.9) + 0.7, None, dict(out=(mE(113.6), mE(117.4)), invasion=mE(116.54), abandon=mE(121.82),

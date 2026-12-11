@@ -78,6 +78,7 @@ def render_frame(T):
     acc = None
     fog_n = None
     emb = 0.0
+    bok = 1.0           # opacity of the near snow's out-of-focus discs, cross-faded with the scenes
     band_ok = 0.0
     matte = None        # foreground of the still(s) on screen: far snow falls behind it
     for s in active:
@@ -98,6 +99,7 @@ def render_frame(T):
             if matte is not None or m is not None:      # cross-fade the mattes with the pictures
                 matte = (0 if matte is None else matte * keep) + (0 if m is None else m * a)
         emb = emb * keep + s.embers * a if acc is not img else s.embers
+        bok = s.bokeh if acc is img or bok == s.bokeh else bok * keep + s.bokeh * a
         band_ok = band_ok * keep + (1.0 if s.band else 0.0) * a
     acc *= fx.vignette_map()
     # legibility bands
@@ -121,7 +123,7 @@ def render_frame(T):
     fx.draw_snow(frame, T, V.weather, layer="far", matte=matte)
     if emb > 0.01:
         fx.draw_embers(frame, T, emb)
-    fx.draw_snow(frame, T, V.weather, layer="near")
+    fx.draw_snow(frame, T, V.weather, layer="near", bokeh=bok)
     for o in V.overlays:
         if o.active(t):
             o.draw(frame, t)

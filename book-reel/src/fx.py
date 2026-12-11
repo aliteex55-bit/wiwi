@@ -170,10 +170,10 @@ def flake_sprite(size_q, blur_q, alpha_q, length_q=0, angle_q=0, disc=False):
     return Image.fromarray(rgba, "RGBA")
 
 
-def draw_snow(frame, t, weather, extra_density=0.0, layer="all", matte=None):
+def draw_snow(frame, t, weather, extra_density=0.0, layer="all", matte=None, bokeh=1.0):
     """Snow in depth. layer "far": the distant flakes, hidden where matte (float32 (H, W), the foreground of the
     still underneath) covers them; "near": the flakes in front of everything, the nearest ones as large soft
-    bokeh discs; "all": both."""
+    bokeh discs; "all": both. bokeh scales the opacity of those discs (0: none; Scene.bokeh, for close faces)."""
     dens, wind, speed, X, Y = weather.at(t)
     dens = clamp(dens + extra_density, 0, 1.0)
     if dens <= 0.005:
@@ -201,6 +201,8 @@ def draw_snow(frame, t, weather, extra_density=0.0, layer="all", matte=None):
     alpha = (0.30 + 0.62 * d) * np.clip((dens - S["r"]) * 12, 0, 1)
     bok = np.clip((d - SNOW_BOKEH) / (1 - SNOW_BOKEH), 0, 1)        # 0..1 over the few nearest flakes
     alpha = alpha * (1 - 0.74 * np.minimum(bok * 4, 1))             # a defocused flake spreads its light
+    if bokeh != 1.0:
+        alpha = np.where(bok > 0, alpha * bokeh, alpha)
     if matte is not None and layer != "near":                       # far flakes fall behind the foreground
         hid = matte[np.clip(y, 0, H - 1).astype(int), np.clip(x, 0, W - 1).astype(int)]
         alpha = np.where(d < SNOW_SPLIT, alpha * (1 - hid), alpha)
