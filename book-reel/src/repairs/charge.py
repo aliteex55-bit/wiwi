@@ -43,11 +43,15 @@ FIXES = {("charge", "faces"): [
          prompt="oil painting, " + STYLE + ", a wounded soldier's left hand with five fingers pressed against "
                 "his temple, fingers spread over his brown hair, thumb visible, grey wool coat sleeve, stormy "
                 "winter light"),
-    # ... and his other hand on the snow beside the dropped bayonet is a pink smear
-    dict(box=(885, 1062, 968, 1108), pad=60, strength=0.6, grow=4, feather=6, seed=2,
-         neg=HAND_NEG + ", bracelet, wristband, studs, rivets, armour, gauntlet",
-         prompt="oil painting, " + STYLE + ", a man's bare hand with five fingers lying open on the snow, palm "
-                "down, beside a fallen bayonet, plain grey wool coat sleeve, dim winter light"),
+    # ... and his other hand on the snow beside the dropped bayonet is a pink smear, with a brown smudge under the
+    # bayonet socket. The box covers both: a smaller one (885,1062-968,1108 at 0.6) left a second set of finger
+    # ridges over the knuckles and the smudge beside them, so it read as two hands. At 0.75 he makes a fist.
+    dict(box=(880, 1056, 998, 1110), pad=60, strength=0.75, grow=4, feather=6, seed=1,
+         neg=HAND_NEG + ", bracelet, wristband, studs, rivets, armour, gauntlet, two hands, overlapping hands, "
+                        "second hand",
+         prompt="oil painting, " + STYLE + ", a single bare hand with five fingers lying palm down on the snow, "
+                "fingers together, fingertips just touching the dark iron socket of a fallen bayonet, plain grey "
+                "wool coat sleeve, only one hand, dim winter light"),
     # the left front Carolean's hand on the musket is a pink lump
     dict(box=(700, 644, 748, 692), pad=60, strength=0.6, grow=4, feather=6, seed=1, neg=HAND_NEG,
          prompt="oil painting, " + STYLE + ", a Swedish Carolean soldier's hand with five fingers firmly gripping "
